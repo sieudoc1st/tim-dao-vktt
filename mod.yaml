@@ -1,0 +1,96 @@
+id: tim_dao
+name: Tìm Đạo
+version: 2.4.0
+api_version: 1
+game_version: "0.3.2"
+author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.6 của Mèo Lão Tổ (với sự cho phép của tác giả)
+description: |
+  Trợ thủ tu luyện, bản 2.0 GỘP CHUNG Hỗ Trợ Tân Thủ 4.6 (Mèo Lão Tổ) vào một menu: một nút mèo nổi trên màn hình (kéo để dời), 6 nhóm ở dưới (Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm), mục ở trên. Giữ đủ tính năng của Hỗ Trợ Tân Thủ 4.6. Nếu đang cài Hỗ Trợ Tân Thủ riêng, gỡ nó ở Cấu hình → Mods rồi tải lại trang (để nguyên thì Tìm Đạo tự chạy riêng với nút 道).
+  ✨ Cơ duyên (đứng đầu Tu luyện): cơ duyên ra tu vi quanh bạn, chọn gì, được bao nhiêu, đi mất bao lâu. Chỉ liệt kê cái CÒN khi bạn tới nơi. Khi mọc cơ duyên mới: hiện một dòng cạnh nút mèo, nút có số cơ duyên đang chờ.
+  🆕 2.4.0:
+  · 🔄 Tự động cập nhật online qua GitHub (`sieudoc1st/tim-dao-vktt`): tự kiểm tra `version.json` mỗi 3 tiếng và khi mở game, xác minh SHA-256 từng tệp trước khi nạp, tự cài ngầm lúc rảnh vào kho mod của game (`IndexedDB: tu-tien-mods`) để lần mở game sau tự áp dụng (hoặc bấm `↻ Dùng ngay` / `⬇ Cập nhật ngay` ở Thêm → Cài đặt).
+  · ↩ Sao lưu & Rollback an toàn: luôn giữ bản trước trong `tim-dao-cap-nhat`; có nút `↩ Quay về bản cũ`, tự động khôi phục bản trước nếu bản mới lỗi khi khởi động > 2 lần liên tiếp kèm nút cứu hộ `道!`.
+  🆕 2.3.9:
+  · 🎯 Sửa chuẩn Canh đồ & Săn đồ với sự kiện thoắt ẩn thoắt hiện / chợ lưu động (như Chợ đêm thú cổ, Chợ ám đêm, Du đan sư, Đấu giá hội…): bỏ báo nhầm "Đang bán" khi tiệm lưu động chưa xuất hiện ở thành đó, đồng thời đưa các chợ lưu động đã mở vào Cơ duyên & thẻ Sự kiện.
+  · 🎲 Đo chính xác 4 tầng từ dữ liệu & luồng RNG `director` của game (chỉ đọc, không sửa save): ① Đang mở tại điểm bản đồ / địa danh / thế cục · ② Lượt bốc RNG kế tiếp tại từng địa danh (phân biệt rõ đi thẳng / bay phù vs đi bộ qua làm mới bản đồ, báo rõ năm mở nếu chưa tới nhịp 5 năm) · ③ Lịch thế cục sắp mở (`theGioi.lich`) · ④ Thời gian hồi chiêu cá nhân còn lại & cảnh báo trung thực khi lượt RNG hiện tại không bốc trúng (vì ghé nơi khác sẽ xáo lại RNG).
+  🆕 2.3.8:
+  · ☠ Làm lại gợi ý & cân bằng Nạp – Đốt Ma niệm (Build → Tà đạo): sửa lại thứ tự & công thức chọn bộ mảnh cân bằng (ưu tiên 2 chiêu Nạp hồi 0 + 1–2 chiêu Đốt + chiêu Ma hóa không đốt, tự động mượn chiêu Nạp hợp linh căn/Vô sắc khi phái ở cảnh giới đó thiếu chiêu Nạp); cảnh báo rõ khi lưới đang thừa Đốt thiếu Nạp kèm nút tìm chiêu Nạp ngay và hiển thị lưu lượng Nạp/Đốt mỗi lượt.
+  · 🤖 Tự động xếp chiêu Nạp – Đốt khi Tự chiến đấu (bọc `core/combat/playerAutomation` + thanh điều khiển đầu trận): tự đảo thứ tự ưu tiên chiêu theo từng lượt tùy mức Ma niệm với 3 chế độ (⚖ Cân bằng giữ Ma hóa 80%–100%, 🔥 Nạp đủ là Đốt, 🧊 Hạ Ma niệm), kèm xem trước thứ tự chiêu và nút 1 chạm áp thứ tự ưu tiên vào Cài đặt Tự chiến đấu của game.
+  🆕 2.3.7:
+  · 📍 Theo dõi vị trí thực & dự báo lịch di chuyển Nhân mạch (Hồng Trần → Quan hệ · Bảng nổi · Bản đồ): đồng bộ 2 chiều với nút Ghim trong bảng Nhân mạch của game; hiển thị vị trí thực ngay thời điểm hiện tại (khác gì với vị trí cũ game ghi), còn bao lâu rời đi (chính xác từng năm với hành trình/chuyến đi hoặc xác suất ở nhịp 5 năm với người cố định), đánh giá tới kịp / sát nút / dùng phù kịp / trễ kèm nút 🎯 Đón đầu tại điểm dừng kế tiếp, hiện sở thích quà và vòng định vị màu trên bản đồ.
+  🆕 2.3.6:
+  · 📱 Sửa lỗi Tự động kiếm linh thạch trên điện thoại & iPad (Hồng Trần → Linh thạch): tự mua/bán trực tiếp qua API cửa hàng (có dự phòng bấm nút Mua thay vì double-click bị game chặn trên màn hình cảm ứng), sửa nhận diện hộp thoại `position: fixed`, tự ẩn Bảng nổi khi mở hộp thoại ngoài lúc chạy tự động và thu gọn Bảng nổi lên mép trên trên màn hình nhỏ/cảm ứng để không che nút mua bán.
+  · 🔥⚡❄️🗡 Thêm 4 phong cách mới vào Chọn nhanh & Tự ghép (Build → Build): Hỏa tu, Lôi tu, Băng tu và Ám sát (Thích khách).
+  · ⚖ Sửa chấm điểm ngược cho thể chất ép màu (Cửu Âm tuyệt mạch / Cửu U thể): tính đúng xung khắc ngũ hành với linh căn (vd ép Băng khắc Hỏa sẽ bị phạt nặng thay vì ghép nhầm Cửu Âm + Thiên Hỏa; Băng tu đề xuất chuẩn Biến dị Băng + Cửu Âm, Hỏa tu đề xuất chuẩn Thiên Hỏa + Liệt Dương).
+  🆕 2.3.5:
+  · 🎯 Chọn phong cách chơi → Gợi ý Roll tư chất (Build → Build): tính ngược từ công thức Wiki Vạn Kiếp — chọn lối chơi muốn thử (Kiếm tu, Pháp tu, Thể tu, Phật tu, Ma tu, Độc cổ, Hợp hoan, Ngự thú, Khôi lỗi, Luyện thi, Quỷ hồn… hoặc tự ghép Bản thân + Đệ) để đề xuất ngay: Đạo lộ (Chính công / Tà công), Top 3 tổ hợp Linh căn (phẩm + hệ) + Thể chất hợp nhất, bảng xếp hạng toàn bộ Thể chất roll được (kèm xuất thân tăng tỉ lệ & thể chất nên tránh).
+  · 🎲 Áp thẳng sang Tự động → Luân Hồi: nút 1 chạm nạp ngay tiêu chí Tối ưu (S+), Dễ roll (cân bằng) hoặc từng tổ hợp vào máy tự Roll tư chất (dùng được cả ngoài màn hình bắt đầu trước khi vào kiếp).
+  🆕 2.3.4:
+  · 🌀 Sửa triệt để popup hỏi dùng phù khi đi đường > 1 năm: lọc điểm trung gian hợp tầm trước cho từng loại phù (Na Di Phù tầm 100 / Quy Tức Phù theo truyền tống trận, hỗ trợ nhảy nối nhiều chặng), bọc cả enterNode lẫn travelTo với trạng thái mới nhất và báo rõ lý do nếu không dùng phù được.
+  🆕 2.3.3:
+  · 🧭 Đổi icon nút nổi overlay sang La Bàn Ngọc Bích – Vàng Kim để phân biệt rõ với bản mod gốc của Mèo Lão Tổ.
+  · 🌀 Buôn đặc sản dùng phù di chuyển (Hồng Trần → Linh thạch): thêm chế độ "🌀 Dùng phù di chuyển (tiết kiệm thọ)" để auto đốt phù truyền tống có sẵn theo thứ tự phẩm thấp → cao (Na Di Phù → Quy Tức Phù…), tính sẵn tổng năm tiết kiệm và trừ phí dẫn trận + giá trị phù vào lãi ròng.
+  · 🧭 Hỏi dùng phù khi đi đường > 1 năm (tùy chọn bật/tắt ở Cài đặt & Linh thạch): khi bật, mỗi lần đi tới nơi tốn trên 1 năm và túi có phù hợp lệ sẽ hiện popup hỏi Đốt phù đi ngay (từ phẩm thấp → cao), Đi bộ như thường hoặc Hủy.
+  🆕 2.3.2:
+  · 📦 Kho Động phủ VIP: giữ nguyên vị trí cuộn trang và bộ lọc đang chọn mỗi khi bấm Lấy/Cất đồ (không còn nhảy giật lên đầu trang).
+  · 📥 Cất tất cả / Lấy tất cả theo loại: thêm thanh lọc động theo đúng các loại đồ đang có trong Kho và Hành trang (Yêu tài, Linh dược, Nguyên liệu, Đan dược, Phù, Trận bàn…) kèm nút Cất tất cả / Cất hết [loại] và Lấy tất cả / Lấy hết [loại] để chuyển hàng loạt chỉ bằng 1 chạm.
+  🆕 2.3.1:
+  · 🪟 Hộp thoại & cảnh báo của game (như Lưu & kiếp, Lưu trên mây, Mods, Xác nhận đi tới / khôi phục / cảnh báo Thiên Đạo…) luôn hiện ĐÈ LÊN TRÊN giao diện mod, không cần tắt mod mới bấm được (cả trên máy tính và điện thoại).
+  · ☁ Sửa Lưu & kiếp / Khôi phục sao lưu & Động phủ VIP: kiểm tra định dạng save trước khi nạp, đồng bộ lại bộ nhớ đệm sau khi nạp/lưu, bắt đúng lỗi hoàn tác từ lõi game khi thao tác Động phủ từ xa.
+  · 🐫 Mua bán từng chặng (Hồng Trần → Linh thạch): sau khi mua/bán ở mỗi thành trấn sẽ giữ nguyên bảng địa danh đang mở và không tự dời camera, đồng thời hiện sẵn Bảng nổi bên cạnh để bạn làm xong việc rồi bấm đi tới điểm tiếp theo.
+  · 🌱 Động phủ VIP · Thu & gieo lại: khi linh điền chín và bật VIP, hiện popup nhỏ ngay cạnh nút mèo với nút 🔄 Thu & gieo lại đúng loại vừa thu (hoặc 🌾 Thu), có tùy chọn bật/tắt ngay trong Tu luyện → Động phủ.
+  🆕 2.3:
+  · ⚗ Chế tạo (Tìm đồ): hiển thị đủ 4 nghề, mặc định xếp theo tu vi từ thấp đến cao; thêm bộ lọc loại chuyên sâu cho từng nghề (Luyện đan: tu luyện / đột phá / phá bình cảnh / hồi máu / kinh mạch / thọ & chỉ số; Chế phù: tấn công / phòng thủ / khống chế / thoát thân / truyền tống / tiện ích; Trận pháp: sát trận / phòng hộ / khốn / tụ & dục linh / truyền tống; Luyện bảo: vũ khí / thủ & giáp / khống chế / hỗ trợ / phương tiện / dụng cụ & túi), lọc theo cảnh giới và ghi rõ dùng hiệu quả ở cấp nào.
+  · 👑 Động phủ VIP (Tu luyện → Động phủ): bật/tắt chế độ thao tác Động phủ từ xa không cần quay về — cất/lấy đồ giữa Kho ↔ Hành trang, gieo/thu hoạch Linh điền, cài/gỡ Trận nhãn & nạp quỹ trận ngay tại bảng mod.
+  · 🐾 Nuôi thú (Build): làm rõ bảng nạp liệu nâng Huyết mạch & tẩy dòng xấu theo từng cảnh giới con (cá câu ở đâu, linh cốc trồng/mua, liệu nuôi mua ở tiệm nào) + đề xuất Build chuẩn (top con nên dùng, bộ chiêu thức, cảnh báo 7 đặc tính bị chặn vs đặc tính mạnh, xếp hạng dòng thiên phú S/A & dòng cần tẩy).
+  · 🔧 Giữ đúng tab & vị trí cuộn khi bật/tắt nút mèo (không còn nhảy về Tự động hay tụt lên đầu trang); tắt Đồ họa sẽ dọn sạch mọi vòng xanh trên bản đồ.
+  🆕 2.2: 📅 Sự kiện (Hồng Trần): mọi sự kiện có hạn ở thành, thôn trấn, hoang dã, tông môn: ở đâu, mở / tắt tháng nào, đi mất bao lâu, TỚI NƠI còn không (✓ kịp · ⏳ tới sớm chờ mở · ◐ có thể kịp · ✗ hết). Ngày mở / tắt lấy thẳng từ dữ liệu game (thử 40 năm: khớp 100%). Tìm không cần dấu, vẽ vòng lên bản đồ, mục mới ở bảng nổi. Thẻ nào hiện sự kiện cũng có nút 📅 nhảy sang, tìm sẵn.
+  ☠ Tà đạo (Build): theo dõi Đạo cơ, Ma niệm / Trần khống ma, cân bằng Nạp–Đốt trên lưới, Ma khí & Liễm tức; liệt kê toàn bộ chiêu Đốt (xả) · Nạp · Ma hóa kèm nguồn lấy & nút săn; cẩm nang build 5 phái tà (Huyết, Độc Cổ, Luyện Thi, Luyện Hồn, Hợp Hoan), gợi ý Pháp bảo bản mệnh / Tế luyện / Văn bản mệnh từng phái và đồ Ẩn tức / Bản tâm.
+  🆕 2.1: 🏆 5 hướng build hợp bạn nhất (chấm theo thuật toán Wiki Vạn Kiếp, nhưng dùng màu ô kinh mạch, thể chất, linh căn THẬT của bạn): sao lưới / thể chất, điểm mạnh, cảnh báo, món dùng ngay, món săn cảnh giới tới, món lõi cuối game, trục xếp, món nên tránh. 💪 Sức mạnh từ đâu: hệ số từng món trên kinh mạch tách ra màu ô · huyệt · sinh khắc · kinh lộ · độ thuần, kèm cách sửa. 🎲 Xúc xắc thêm: lần xung kích tới có bị quấy không (−15%) và phẩm đạo cơ từng tháng (chờ mấy tháng thì lên phẩm).
+  🧘 Bế quan & đan, xúc xắc đột phá. 🧱 Chướng. Nhóm Build: build từng cảnh giới, 19 phái, công pháp hợp linh căn, trang bị & bộ, nuôi thú.
+  🎯 Săn đồ (Tìm đồ): đấu giá kỳ này / kỳ sau, sự kiện có món, nơi nên canh sự kiện chưa bốc và số năm kỳ vọng.
+  🏪 Cơ sở gần (Hồng Trần): phường thị, lò rèn, sạp khôi, chợ trứng thú, y quán… nơi gần nhất có, kể cả nơi chưa vào, bán gì / thu gì.
+  💰 Linh thạch: lộ trình buôn gom – bán tính đúng giá năm bạn tới nơi (giá trôi theo năm, mua nhiều thì đắt dần, chỗ thu trả rẻ dần), không để tồn hàng giữ vốn: hết chuyến là tiền mặt. Tự mua bán: mod tự đi, bấm "Bán hết hàng phương xa", mua từng cái (kiểm giá trước mỗi cái). Chạy từng chặng (xong mỗi thành dừng cho bạn làm cơ duyên) hoặc ⏩ Tự chạy cả chuyến; gặp sự kiện, trận đánh là dừng chờ bạn. ⚗ Nghề phụ.
+  📌 Bảng nổi: chọn mục cần (lộ trình buôn, cơ duyên gần, cơ sở ★) hiện ở khung nhỏ ngoài màn hình, thao tác luôn không phải mở mod.
+  🎨 Đồ họa 2.0 (thủy mặc): nhân vật đi trên bản đồ 8 hướng theo pháp khí di chuyển (Ngoa, Diệp, Chu, Sí, Khinh thân, Ngự kiếm, Ngự phong, Độn quang, Súc địa) và linh thú đi theo; không khí bản đồ (linh khí, mây, thời tiết khi zoom gần, cơ duyên, đường lộ trình); trận đánh vẽ Canvas 2D theo từng loại chiêu (kiếm, đao, châm, thuẫn, chuông, quạt, lụa, quyền, phù, đan, trận pháp, linh thú), đủ 10 hệ và trạng thái; đột phá, chuyển cảnh mực loang. Chỉnh ở Cấu hình → Mods → Đồ họa v2.0 hoặc các tùy chọn dưới. Nếu đang cài bản nháp "Tìm Đạo · Đồ Họa" riêng thì gỡ nó đi.
+  ☁ Lưu & kiếp (Thêm): chơi lại kiếp đang chơi từ đầu (có hoàn tác), Lưu mây 5 slot.
+  Mọi số tính bằng chính hàm của game. Chỉ đổi game khi bạn bấm và xác nhận (Chơi lại kiếp / Hoàn tác, Lưu mây, tự mua bán theo lộ trình, xúc xắc ngẫu nhiên thật, các mục tự động của Hỗ Trợ Tân Thủ khi bạn bật).
+options:
+  - key: chat_luong
+    label: Chất lượng đồ họa
+    type: choice
+    default: tu_dong
+    choices:
+      - { value: tu_dong, label: Tự động theo máy }
+      - { value: dep, label: Đẹp }
+      - { value: nhe, label: Nhẹ }
+      - { value: tat, label: Tắt }
+  - key: bat_nhan_vat
+    label: Nhân vật đi trên bản đồ
+    type: bool
+    default: true
+  - key: bat_khong_khi
+    label: Không khí & cơ duyên trên bản đồ
+    type: bool
+    default: true
+  - key: bat_tran_danh
+    label: Hiệu ứng trận đánh thủy mặc
+    type: bool
+    default: true
+  - key: bat_giao_dien
+    label: Hiệu ứng đột phá & chuyển cảnh
+    type: bool
+    default: true
+  - key: bat_tu_vi_bay
+    label: Hạt tu vi bay vào thanh tu vi
+    type: bool
+    default: false
+  - key: an_an_goc
+    label: Ẩn ấn đỏ gốc khi hiện nhân vật
+    type: bool
+    default: true
+  - key: nhuong_hdg
+    label: Nhường Họa Đồ Giám (tắt hoạt ảnh thở ảnh toàn thân)
+    type: bool
+    default: false
+script: main.js

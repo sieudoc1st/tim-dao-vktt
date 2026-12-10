@@ -1,0 +1,22 @@
+{
+  "id": "tim_dao",
+  "ver": "2.4.0",
+  "ghi": "🔄 Tự động cập nhật online qua GitHub (`sieudoc1st/tim-dao-vktt`): tự kiểm tra `version.json` mỗi 3 tiếng và khi mở game, xác minh SHA-256 t",
+  "moi": [
+    "🔄 Tự động cập nhật online qua GitHub (`sieudoc1st/tim-dao-vktt`): tự kiểm tra `version.json` mỗi 3 tiếng và khi mở game, xác minh SHA-256 từng tệp trước khi nạp, tự cài ngầm lúc rảnh vào kho mod của game (`IndexedDB: tu-tien-mods`) để lần mở game sau tự áp dụng (hoặc bấm `↻ Dùng ngay` / `⬇ Cập nhật ngay` ở Thêm → Cài đặt).",
+    "↩ Sao lưu & Rollback an toàn: luôn giữ bản trước trong `tim-dao-cap-nhat`; có nút `↩ Quay về bản cũ`, tự động khôi phục bản trước nếu bản mới lỗi khi khởi động > 2 lần liên tiếp kèm nút cứu hộ `道!`."
+  ],
+  "khan": "",
+  "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
+  "tep": {
+    "main.js": "mMTOOSbIn8EeUKt12Tj9tnfspmmC6NhWL5dibtQOXLw=",
+    "mod.yaml": "j+KQeQlkGd0P9buspGidepbHCjgS1RBifeXrjn2QJHU=",
+    "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
+  },
+  "cai": [
+    "main.js",
+    "mod.yaml",
+    "CREDITS.md"
+  ],
+  "updatedAt": "2026-12-10T09:53:35.024Z"
+}
