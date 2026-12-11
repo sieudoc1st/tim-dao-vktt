@@ -1,16 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.4.0",
-  "ghi": "🔄 Tự động cập nhật online qua GitHub (`sieudoc1st/tim-dao-vktt`): tự kiểm tra `version.json` mỗi 3 tiếng và khi mở game, xác minh SHA-256 t",
+  "ver": "2.4.1",
+  "ghi": "⚡ Sửa triệt để Canh đồ bị đơ >30 giây / văng game & hết báo nhầm đồ hoang dã (như Trứng Hỏa Nha → Quạ lửa đầu xóm): gỡ bỏ mô phỏng RNG toàn ",
   "moi": [
-    "🔄 Tự động cập nhật online qua GitHub (`sieudoc1st/tim-dao-vktt`): tự kiểm tra `version.json` mỗi 3 tiếng và khi mở game, xác minh SHA-256 từng tệp trước khi nạp, tự cài ngầm lúc rảnh vào kho mod của game (`IndexedDB: tu-tien-mods`) để lần mở game sau tự áp dụng (hoặc bấm `↻ Dùng ngay` / `⬇ Cập nhật ngay` ở Thêm → Cài đặt).",
-    "↩ Sao lưu & Rollback an toàn: luôn giữ bản trước trong `tim-dao-cap-nhat`; có nút `↩ Quay về bản cũ`, tự động khôi phục bản trước nếu bản mới lỗi khi khởi động > 2 lần liên tiếp kèm nút cứu hộ `道!`."
+    "⚡ Sửa triệt để Canh đồ bị đơ >30 giây / văng game & hết báo nhầm đồ hoang dã (như Trứng Hỏa Nha → Quạ lửa đầu xóm): gỡ bỏ mô phỏng RNG toàn bản đồ gây lag và gây sai lệch khi di chuyển; tính nhanh O(n) siêu nhẹ cho điểm đang mở, thế cục sắp tới, hồi chiêu/hết lượt và phân loại đúng sự kiện hoang dã vs chợ lưu động.",
+    "🧩 Nâng cấp lõi Hỗ Trợ Tân Thủ gộp từ 4.6.0 → 4.16.1: Hộp tin gọn hết tin trùng, Tự Săn chờ chạm ▶ khi tải lại trang, chấm đỏ/vàng trên nút mèo, dữ liệu Canh đồ / Quan tâm / Tìm lưu riêng từng save, Túi đồ + Bộ đồ mới, Đại hội đấu giá chuẩn phiên và đầy đủ tính năng Tìm Đạo (VIP Động Phủ, Nhân mạch Đón đầu, Tà đạo cân bằng, Tự cập nhật GitHub)."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "mMTOOSbIn8EeUKt12Tj9tnfspmmC6NhWL5dibtQOXLw=",
-    "mod.yaml": "j+KQeQlkGd0P9buspGidepbHCjgS1RBifeXrjn2QJHU=",
+    "main.js": "p04kZE+oq6e6irSsgsCK+eNpS9erHvxJ7YXBh42+mAI=",
+    "mod.yaml": "2zekQVt8pbxKrYMW7zaxeMXPj6gLXV0rOlvc5uaUe8g=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-10T09:53:35.024Z"
+  "updatedAt": "2026-12-11T02:18:18.154Z"
 }
