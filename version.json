@@ -1,16 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.5.0",
-  "ghi": "👑 Sửa triệt để chế độ VIP Động phủ bị mất nút chuyển đồ Kho ↔ Hành trang (Cất 1 / Cất hết / Cất tất cả · Lấy 1 / Lấy hết / Lấy tất cả, Thu ",
+  "ver": "2.5.1",
+  "ghi": "📌 [LUẬT ƯU TIÊN #1] Đóng/mở lại mod hay tải lại trang (F5) luôn giữ nguyên 100% tab nguồn (`🧭 Tìm Đạo` / `🐱 Mèo Lão Tổ`), nhóm, mục và vị",
   "moi": [
-    "👑 Sửa triệt để chế độ VIP Động phủ bị mất nút chuyển đồ Kho ↔ Hành trang (Cất 1 / Cất hết / Cất tất cả · Lấy 1 / Lấy hết / Lấy tất cả, Thu & gieo lại linh điền, Trận nhãn từ xa) do thiếu biến `vipCanUse` sau khi gộp HTT 4.16.1.",
-    "🗂 Tách riêng 2 tab nguồn rõ ràng ở thanh trên (`🧭 Tìm Đạo` | `🐱 Mèo Lão Tổ`): chuyển toàn bộ 👑 Động phủ VIP & 📍 Nhân mạch Đón đầu sang tab `🧭 Tìm Đạo`, trả `🐱 Mèo Lão Tổ` (Bản thân → Động phủ, Hành tẩu → Quan hệ) về nguyên bản HTT 4.16.1 để sau này nâng cấp mod của Mèo không còn bị ghi đè hay xung đột."
+    "📌 [LUẬT ƯU TIÊN #1] Đóng/mở lại mod hay tải lại trang (F5) luôn giữ nguyên 100% tab nguồn (`🧭 Tìm Đạo` / `🐱 Mèo Lão Tổ`), nhóm, mục và vị trí cuộn cũ để không phải kéo lại từ đầu.",
+    "🚫 Gỡ bỏ toàn bộ hành vi tự nhảy tab ngoài ý muốn của HTT khi bấm nút mèo hoặc lần đầu tải trang (tự nhảy Hộp tin, Tự Săn, Canh đồ, Hướng dẫn) và lưu vị trí cuộn tức thời khi cuộn (`180ms`) + trước khi tải lại trang (`pagehide` / `beforeunload`)."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "W+PBjdgsFs/pCM+YWxkP5mOpwK+cCYEWLj7X5qc28NM=",
-    "mod.yaml": "dsqxdtiqlP7Z/Oul6dmd+K7DudICmlI8+MjFVbLsvys=",
+    "main.js": "nqAe9GUDXEc5BSfRS/3Sr8023RkgWU8iSk/IbwmcHIo=",
+    "mod.yaml": "RF3oCqBTtF1wyu8pHRfp0xbDIx9NMZjyUIbhiB3Vva4=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-11T03:31:51.150Z"
+  "updatedAt": "2026-12-11T06:41:15.933Z"
 }

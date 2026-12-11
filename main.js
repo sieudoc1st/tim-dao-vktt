@@ -1,4 +1,11 @@
-// Tìm Đạo 2.5.0 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.5.1 · Cộng đồng Vạn Kiếp Tu Tiên
+// ============================================================================
+// LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
+// - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
+//   nguyên 100% tab nguồn (🧭 Tìm Đạo / 🐱 Mèo Lão Tổ), nhóm, mục & vị trí cuộn cũ.
+// - TUYỆT ĐỐI KHÔNG tự nhảy sang tab của Mèo Lão Tổ (Hộp tin, Tự Săn, Canh đồ, Hướng dẫn...)
+//   nếu người dùng không tự bấm chọn. Giữ hành vi này trong mountFab, WIN.open, showItem & cfg.
+// ============================================================================
 // Đồ họa v2.0 thủy mặc do Antigravity viết (src/fx). Tách 2 tab riêng: Tìm Đạo (tính năng riêng) · Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ).
 window.__TD_BUNDLE = true;
 // Tìm Đạo — mod riêng cho Vạn Kiếp Tu Tiên: công pháp hợp hệ linh căn, tông môn nào dạy, cảnh giới cao tìm ở đâu, xem chi tiết tác dụng.
@@ -8,7 +15,7 @@ window.__TD_BUNDLE = true;
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.5.0';
+  const VER = '2.5.1';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -10354,9 +10361,10 @@ if (!footer) { nav.style.position = 'sticky'; nav.style.bottom = '0'; nav.style.
 applyLook(nav);
 let navBtns = {}; const cache = new Map();
 let SB0 = null;
+let restoring = false;
 const sbox = () => { if (SB0 && SB0.isConnected && SB0.contains(root)) return SB0; const x = scrollBox(root) || (root.parentElement && /auto|scroll/.test(getComputedStyle(root.parentElement).overflowY) ? root.parentElement : null); if (x) SB0 = x; return x; };
 const curItemKey = () => { const g = ALL_GROUPS.find((x) => x.k === CFG.nhom) || curGroups()[0]; const ik = CFG.sub['g_' + g.k]; return g.k + '/' + (g.items.some((i) => i.k === ik) ? ik : g.items[0].k); };
-const saveScroll = () => { const sb = sbox(); if (sb) { CFG.cuon[curItemKey()] = Math.round(sb.scrollTop); saveCfg(); } };
+const saveScroll = () => { if (restoring) return; const sb = sbox(); if (sb) { CFG.cuon[curItemKey()] = Math.round(sb.scrollTop); saveCfg(); } };
 root._save = saveScroll;
 const buildItem = (it, box, again) => {
 let ctx = ctxNow();
@@ -10390,29 +10398,32 @@ if (it.k === 'mt' && ctx && ctx.run) safe(() => { const bc = buildCard(ctx); if 
 if (!box.children.length) box.append(el('div', S.sub + ';padding:8px 2px', it.empty || 'Chưa có gì ở đây.'));
 };
 const DUNG = { n: 0 };
-const showItem = (g, it, keep) => {
-const sb = sbox(); const top = sb ? sb.scrollTop : 0; const key = g.k + '/' + it.k;
+const showItem = (g, it, keep, savedTop) => {
+const sb = sbox(); const top = savedTop !== undefined ? savedTop : (sb ? sb.scrollTop : 0); const key = g.k + '/' + it.k;
 if (!keep) hideTip();
-CFG.nhom = g.k; CFG.sub['g_' + g.k] = it.k; saveCfg();
+CFG.nhom = g.k; CFG.modTab = srcOfGroup(g.k); if (CFG.modTab === 'td') CFG.nhomTd = g.k; else CFG.nhomHtt = g.k; CFG.sub['g_' + g.k] = it.k; saveCfg();
 for (const c of itemsBar.children) { const on = c.dataset.k === it.k; c.style.color = on ? 'var(--chu-do,#7a1f1a)' : 'var(--muc,#2b2b2b)'; c.style.borderBottomColor = on ? 'var(--chu-do,#7a1f1a)' : 'transparent'; c.style.background = on ? 'rgba(122,31,26,.07)' : 'transparent'; }
 let entry = cache.get(key);
 if (!keep && (!entry || entry.ver !== DATA_VER)) {
+const targetTop = CFG.cuon[key] || 0;
+restoring = true;
 area.replaceChildren(entry ? entry.box : el('div', 'padding:18px 4px;color:var(--muc);opacity:.6;' + F(13), '…'));
-if (sb) sb.scrollTop = CFG.cuon[key] || 0;
-const hen = ++DUNG.n; requestAnimationFrame(() => setTimeout(() => { if (hen !== DUNG.n || CFG.nhom !== g.k || CFG.sub['g_' + g.k] !== it.k) return; showItem(g, it, true); }, 0));
+if (sb) sb.scrollTop = targetTop;
+const hen = ++DUNG.n; requestAnimationFrame(() => setTimeout(() => { if (hen !== DUNG.n || CFG.nhom !== g.k || CFG.sub['g_' + g.k] !== it.k) { restoring = false; return; } showItem(g, it, true, targetTop); }, 0));
 if (it.k !== 'hop') notiSeenAt(g.k, it.k); return; }
 if (!entry || entry.ver !== DATA_VER || keep) {
 const box = el('div', 'display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0');
 const again = () => { if (CFG.nhom !== g.k || CFG.sub['g_' + g.k] !== it.k) { cache.delete(key); return; } showItem(g, it, true); };
 if (!WIN.el || !WIN.el.contains(area)) box.append(hdr(it.ten, it.help || it.v || '', () => { CTX_RUN = null; DATA_VER++; act('làm mới ' + key); cdChay('kiem', runChecks); showItem(g, it, true); toast('Đã đồng bộ với game.'); }));
 else if (HELP[it.help || it.v]) { const hb = helpBtn(HELP[it.help || it.v]); hb.style.cssText += ';position:absolute;right:2px;top:-2px'; const hw = el('div', 'position:relative;height:0'); hw.append(hb); box.append(hw); }
-if (DISABLED[it.k]) { box.append(card('🔒 Tạm tắt: ' + it.ten, DISABLED[it.k] + '\nCác phần khác của mod vẫn dùng bình thường. Báo lỗi: Thêm → Cài đặt → 🐞 Gửi Discord.', 'vang')); entry = { box, ver: DATA_VER }; cache.set(key, entry); area.replaceChildren(box); return; }
+if (DISABLED[it.k]) { box.append(card('🔒 Tạm tắt: ' + it.ten, DISABLED[it.k] + '\nCác phần khác của mod vẫn dùng bình thường. Báo lỗi: Thêm → Cài đặt → 🐞 Gửi Discord.', 'vang')); entry = { box, ver: DATA_VER }; cache.set(key, entry); restoring = false; area.replaceChildren(box); return; }
 if (g.k === 'tim' && it.k === 'tk') safe(() => box.append(timChung(ctxNow(), root)));
 const t0 = performance.now(); buildItem(it, box, again); const ms = performance.now() - t0; if (ms > 250) act('mục ' + key + ' dựng ' + Math.round(ms) + 'ms');
 entry = { box, ver: DATA_VER }; cache.set(key, entry);
 }
 area.replaceChildren(entry.box);
-if (sb) sb.scrollTop = keep ? top : (CFG.cuon[key] || 0);
+restoring = false;
+if (sb) sb.scrollTop = keep ? (savedTop !== undefined ? savedTop : top) : (CFG.cuon[key] || 0);
 if (it.k !== 'hop') notiSeenAt(g.k, it.k);
 };
 const paintSrc = () => {
@@ -12650,7 +12661,8 @@ hl.addEventListener('pointerdown', (e) => e.stopPropagation()); hl.onclick = (e)
 const gy = null;
 const zo = btn(CFG.winTo ? '⤡' : '⤢', () => { CFG.winTo = !CFG.winTo; saveCfg(); act(CFG.winTo ? 'phóng to cửa sổ' : 'thu nhỏ cửa sổ'); WIN.open(); }, 'nut-nho'); zo.style.padding = '4px 9px'; zo.setAttribute('aria-label', CFG.winTo ? 'Thu nhỏ cửa sổ' : 'Phóng to cửa sổ'); zo.title = CFG.winTo ? 'Thu nhỏ về cỡ cũ' : 'Phóng to gần kín màn hình'; zo.addEventListener('pointerdown', (e) => e.stopPropagation());
 const x = btn('✕', () => WIN.close(), 'nut-nho'); x.style.padding = '4px 11px'; x.setAttribute('aria-label', 'Đóng mod'); head.append(zo, x);
-const body = el('div', 'flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:auto' + (CFG.nen === 'trong' ? ';background:rgba(240,233,214,.55)' : '')); body.className = 'htt-body'; body.addEventListener('scroll', hideTip, { passive: true });
+const body = el('div', 'flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:auto' + (CFG.nen === 'trong' ? ';background:rgba(240,233,214,.55)' : '')); body.className = 'htt-body';
+let cuonT = 0; body.addEventListener('scroll', () => { hideTip(); clearTimeout(cuonT); cuonT = setTimeout(() => { if (WIN.el !== box) return; const r0 = box.querySelector('.htt-root'); if (r0 && r0._save) safe(r0._save); }, 180); }, { passive: true });
 const side = CFG.boCuc === 'trai' && w >= 380; const foot = el('div', side ? 'flex:0 0 78px;overflow-y:auto;border-right:1px solid var(--vien-hud,#cbbd9f)' : 'flex:0 0 auto');
 let d = null; let cham0 = 0, chamXY = null;
 const veGiua = () => { if (Date.now() - (WIN._giua || 0) < 600) return; WIN._giua = Date.now(); CFG.winPos = null; saveCfg(); act('khung về giữa'); WIN.open(); };
@@ -12678,6 +12690,8 @@ g = gr.k; it = its[(i + (k === 'e' ? 1 : its.length - 1)) % its.length].k; }
 if (!g) return; e.preventDefault(); e.stopPropagation(); act('phím ' + k); for (const l of [...LIVE]) safe(() => l.open && l.open(g, it)); }, true);
 const keepWin = () => { if (WIN.el && WIN.el._keep) safe(WIN.el._keep); };
 window.addEventListener('resize', keepWin); window.addEventListener('orientationchange', () => setTimeout(keepWin, 300)); if (window.visualViewport) window.visualViewport.addEventListener('resize', keepWin);
+const saveWinScroll = () => { if (WIN.el) { const r = WIN.el.querySelector('.htt-root'); if (r && r._save) safe(r._save); } };
+window.addEventListener('pagehide', saveWinScroll); window.addEventListener('beforeunload', saveWinScroll);
 document.addEventListener('pointerdown', (e) => {
 if (!CFG.an || !WIN.el || !e.isTrusted || e.pointerType === 'mouse') return; const t = e.target;
 if (WIN.el.contains(t) || (FAB && FAB.contains(t)) || (TIP && TIP.contains(t))) return;
@@ -12762,12 +12776,8 @@ if (st.drag) { pos = clamp({ x: st.px + dx, y: st.py + dy }); paint(); }
 const up = () => {
 if (!st) return; const drag = st.drag; st = null; b.style.cursor = 'grab';
 if (drag) { CFG.fabPos = pos; saveCfg(); paint(); return; }
-const tins = CFG.bao !== 'tat' ? notiList().filter((x) => notiShow(x) && !x.seen && (x.lv === 'do' || CFG.bao === 'tat_ca')) : []; const coTin = tins.length > 0;
-if (!coTin && !WIN.el && tsnCo()) { CFG.nhom = 'td'; CFG.sub['g_td'] = 'san'; saveCfg(); }
-if (coTin) { const o = (tins.length === 1 && tins[0].open) || ['td', 'hop'];
-if (WIN.el && CFG.nhom === o[0] && (CFG.sub || {})['g_' + o[0]] === o[1]) { safe(() => WIN.close()); return; }
-CFG.nhom = o[0]; CFG.sub['g_' + o[0]] = o[1]; saveCfg(); safe(() => WIN.open()); return; }
-safe(() => WIN.toggle(shopOpts() ? 'dh' : null));
+// [LUẬT ƯU TIÊN #1] Đóng ở đâu mở ra đúng tab nguồn / nhóm / mục / vị trí cuộn đó; không tự nhảy Hộp tin / Tự Săn / Canh đồ
+safe(() => WIN.toggle(null));
 };
 b.addEventListener('pointerup', up); b.addEventListener('pointercancel', () => { st = null; });
 FAB_RS = () => { pos = clamp(pos); paint(); }; window.addEventListener('resize', FAB_RS);
@@ -13531,6 +13541,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'📌 2.5.1: [LUẬT ƯU TIÊN #1] Đóng/mở lại hay tải lại trang luôn giữ nguyên tab nguồn (Tìm Đạo / Mèo Lão Tổ), nhóm, mục & vị trí cuộn cũ; hết bị tự nhảy về Hộp tin / Tự Săn / Canh đồ / Hướng dẫn',
 '🗂 2.5.0: Sửa triệt để Động phủ VIP mất nút chuyển đồ Kho ↔ Hành trang & tách riêng hoàn toàn 2 tab: 🧭 Tìm Đạo vs 🐱 Mèo Lão Tổ (HTT 4.16.1) để cập nhật sau này không xung đột',
 '🚀 2.4.1: Sửa Canh đồ hết đơ >30s / crash & không báo nhầm Trứng Hỏa Nha; nâng cấp lõi Hỗ Trợ Tân Thủ lên 4.16.1',
 '🔄 2.4.0: Tự cập nhật online từ GitHub (sieudoc1st/tim-dao-vktt), xác minh SHA-256 & tự quay về bản cũ nếu lỗi',
@@ -13691,7 +13702,7 @@ if (khac.length) notify('mod', 'trung|' + khac.map((m) => m.id).join(','), 'Có 
 if (!ms.length && notiList().some((x) => x.k === 'bancu')) { NOTI = notiList().filter((x) => x.k !== 'bancu'); notiSave(); notiPaint(); }
 if (ms.length) notify('mod', 'bancu', 'Còn bản Hỗ Trợ Tân Thủ cũ đang bật', ms.map((m) => m.name).join(', ') + ': vào Cấu hình → Mods gỡ bản cũ rồi tải lại trang, để khỏi chạy trùng.', { open: ['them', 'hd'] }); }), 4000);
 if (!CFG.ban3) { CFG.ban3 = 1; CFG.heLo = false; CFG.dinhVi = true; CFG.sangMap = false; CFG.map = { ghim: true, hen: false, canh: false, dibao: false, thu: false }; if (CFG.daChao) CFG.tour = 3; saveCfg(); }
-if (!CFG.daChao) setTimeout(() => safe(() => { CFG.daChao = VER; CFG.nhom = 'them'; CFG.sub['g_them'] = 'hd'; saveCfg(); if (!WIN.el) WIN.open(null); }), 2500);
+if (!CFG.daChao) { CFG.daChao = VER; saveCfg(); }
 else if (CFG.daChao !== VER) { CFG.daChao = VER; saveCfg(); feed('Đã lên ' + NAME_FULL + '. Xem Thêm → Hướng dẫn → Có gì mới.'); }
 safe(() => tt.on('breakthrough', () => safe(() => { const ctx = ctxNow(); if (!ctx) return; const cg = ctx.run.nhanVat.canhGioi | 0;
 if (cg <= (CFG.traCg | 0)) return; const truoc = CFG.traCg; CFG.traCg = cg; saveCfg(); if (truoc === undefined || cg < 2) return;

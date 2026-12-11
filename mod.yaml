@@ -1,11 +1,14 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.5.0
+version: 2.5.1
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
   Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) qua 2 tab tách biệt ở thanh trên (`🧭 Tìm Đạo` và `🐱 Mèo Lão Tổ`): giữ nguyên bản lõi của Mèo Lão Tổ để cập nhật về sau không xung đột, toàn bộ tính năng riêng (👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo, ⚔ Build, 🎯 Săn đồ, ☁ Lưu mây…) nằm gọn trong tab Tìm Đạo.
+  🆕 2.5.1:
+  · 📌 [LUẬT ƯU TIÊN #1] Đóng/mở lại mod hay tải lại trang (F5) luôn giữ nguyên 100% tab nguồn (`🧭 Tìm Đạo` / `🐱 Mèo Lão Tổ`), nhóm, mục và vị trí cuộn cũ để không phải kéo lại từ đầu.
+  · 🚫 Gỡ bỏ toàn bộ hành vi tự nhảy tab ngoài ý muốn của HTT khi bấm nút mèo hoặc lần đầu tải trang (tự nhảy Hộp tin, Tự Săn, Canh đồ, Hướng dẫn) và lưu vị trí cuộn tức thời khi cuộn (`180ms`) + trước khi tải lại trang (`pagehide` / `beforeunload`).
   🆕 2.5.0:
   · 👑 Sửa triệt để chế độ VIP Động phủ bị mất nút chuyển đồ Kho ↔ Hành trang (Cất 1 / Cất hết / Cất tất cả · Lấy 1 / Lấy hết / Lấy tất cả, Thu & gieo lại linh điền, Trận nhãn từ xa) do thiếu biến `vipCanUse` sau khi gộp HTT 4.16.1.
   · 🗂 Tách riêng 2 tab nguồn rõ ràng ở thanh trên (`🧭 Tìm Đạo` | `🐱 Mèo Lão Tổ`): chuyển toàn bộ 👑 Động phủ VIP & 📍 Nhân mạch Đón đầu sang tab `🧭 Tìm Đạo`, trả `🐱 Mèo Lão Tổ` (Bản thân → Động phủ, Hành tẩu → Quan hệ) về nguyên bản HTT 4.16.1 để sau này nâng cấp mod của Mèo không còn bị ghi đè hay xung đột.
