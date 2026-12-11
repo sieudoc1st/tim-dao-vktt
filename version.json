@@ -1,16 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.4.1",
-  "ghi": "⚡ Sửa triệt để Canh đồ bị đơ >30 giây / văng game & hết báo nhầm đồ hoang dã (như Trứng Hỏa Nha → Quạ lửa đầu xóm): gỡ bỏ mô phỏng RNG toàn ",
+  "ver": "2.5.0",
+  "ghi": "👑 Sửa triệt để chế độ VIP Động phủ bị mất nút chuyển đồ Kho ↔ Hành trang (Cất 1 / Cất hết / Cất tất cả · Lấy 1 / Lấy hết / Lấy tất cả, Thu ",
   "moi": [
-    "⚡ Sửa triệt để Canh đồ bị đơ >30 giây / văng game & hết báo nhầm đồ hoang dã (như Trứng Hỏa Nha → Quạ lửa đầu xóm): gỡ bỏ mô phỏng RNG toàn bản đồ gây lag và gây sai lệch khi di chuyển; tính nhanh O(n) siêu nhẹ cho điểm đang mở, thế cục sắp tới, hồi chiêu/hết lượt và phân loại đúng sự kiện hoang dã vs chợ lưu động.",
-    "🧩 Nâng cấp lõi Hỗ Trợ Tân Thủ gộp từ 4.6.0 → 4.16.1: Hộp tin gọn hết tin trùng, Tự Săn chờ chạm ▶ khi tải lại trang, chấm đỏ/vàng trên nút mèo, dữ liệu Canh đồ / Quan tâm / Tìm lưu riêng từng save, Túi đồ + Bộ đồ mới, Đại hội đấu giá chuẩn phiên và đầy đủ tính năng Tìm Đạo (VIP Động Phủ, Nhân mạch Đón đầu, Tà đạo cân bằng, Tự cập nhật GitHub)."
+    "👑 Sửa triệt để chế độ VIP Động phủ bị mất nút chuyển đồ Kho ↔ Hành trang (Cất 1 / Cất hết / Cất tất cả · Lấy 1 / Lấy hết / Lấy tất cả, Thu & gieo lại linh điền, Trận nhãn từ xa) do thiếu biến `vipCanUse` sau khi gộp HTT 4.16.1.",
+    "🗂 Tách riêng 2 tab nguồn rõ ràng ở thanh trên (`🧭 Tìm Đạo` | `🐱 Mèo Lão Tổ`): chuyển toàn bộ 👑 Động phủ VIP & 📍 Nhân mạch Đón đầu sang tab `🧭 Tìm Đạo`, trả `🐱 Mèo Lão Tổ` (Bản thân → Động phủ, Hành tẩu → Quan hệ) về nguyên bản HTT 4.16.1 để sau này nâng cấp mod của Mèo không còn bị ghi đè hay xung đột."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "p04kZE+oq6e6irSsgsCK+eNpS9erHvxJ7YXBh42+mAI=",
-    "mod.yaml": "2zekQVt8pbxKrYMW7zaxeMXPj6gLXV0rOlvc5uaUe8g=",
+    "main.js": "W+PBjdgsFs/pCM+YWxkP5mOpwK+cCYEWLj7X5qc28NM=",
+    "mod.yaml": "dsqxdtiqlP7Z/Oul6dmd+K7DudICmlI8+MjFVbLsvys=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-11T02:18:18.154Z"
+  "updatedAt": "2026-12-11T03:31:51.150Z"
 }

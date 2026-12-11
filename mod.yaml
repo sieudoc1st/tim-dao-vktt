@@ -1,12 +1,14 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.4.1
+version: 2.5.0
 api_version: 1
 game_version: "0.3.2"
-author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.6 của Mèo Lão Tổ (với sự cho phép của tác giả)
+author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
-  Trợ thủ tu luyện, bản 2.0 GỘP CHUNG Hỗ Trợ Tân Thủ 4.6 (Mèo Lão Tổ) vào một menu: một nút mèo nổi trên màn hình (kéo để dời), 6 nhóm ở dưới (Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm), mục ở trên. Giữ đủ tính năng của Hỗ Trợ Tân Thủ 4.6. Nếu đang cài Hỗ Trợ Tân Thủ riêng, gỡ nó ở Cấu hình → Mods rồi tải lại trang (để nguyên thì Tìm Đạo tự chạy riêng với nút 道).
-  ✨ Cơ duyên (đứng đầu Tu luyện): cơ duyên ra tu vi quanh bạn, chọn gì, được bao nhiêu, đi mất bao lâu. Chỉ liệt kê cái CÒN khi bạn tới nơi. Khi mọc cơ duyên mới: hiện một dòng cạnh nút mèo, nút có số cơ duyên đang chờ.
+  Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) qua 2 tab tách biệt ở thanh trên (`🧭 Tìm Đạo` và `🐱 Mèo Lão Tổ`): giữ nguyên bản lõi của Mèo Lão Tổ để cập nhật về sau không xung đột, toàn bộ tính năng riêng (👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo, ⚔ Build, 🎯 Săn đồ, ☁ Lưu mây…) nằm gọn trong tab Tìm Đạo.
+  🆕 2.5.0:
+  · 👑 Sửa triệt để chế độ VIP Động phủ bị mất nút chuyển đồ Kho ↔ Hành trang (Cất 1 / Cất hết / Cất tất cả · Lấy 1 / Lấy hết / Lấy tất cả, Thu & gieo lại linh điền, Trận nhãn từ xa) do thiếu biến `vipCanUse` sau khi gộp HTT 4.16.1.
+  · 🗂 Tách riêng 2 tab nguồn rõ ràng ở thanh trên (`🧭 Tìm Đạo` | `🐱 Mèo Lão Tổ`): chuyển toàn bộ 👑 Động phủ VIP & 📍 Nhân mạch Đón đầu sang tab `🧭 Tìm Đạo`, trả `🐱 Mèo Lão Tổ` (Bản thân → Động phủ, Hành tẩu → Quan hệ) về nguyên bản HTT 4.16.1 để sau này nâng cấp mod của Mèo không còn bị ghi đè hay xung đột.
   🆕 2.4.1:
   · ⚡ Sửa triệt để Canh đồ bị đơ >30 giây / văng game & hết báo nhầm đồ hoang dã (như Trứng Hỏa Nha → Quạ lửa đầu xóm): gỡ bỏ mô phỏng RNG toàn bản đồ gây lag và gây sai lệch khi di chuyển; tính nhanh O(n) siêu nhẹ cho điểm đang mở, thế cục sắp tới, hồi chiêu/hết lượt và phân loại đúng sự kiện hoang dã vs chợ lưu động.
   · 🧩 Nâng cấp lõi Hỗ Trợ Tân Thủ gộp từ 4.6.0 → 4.16.1: Hộp tin gọn hết tin trùng, Tự Săn chờ chạm ▶ khi tải lại trang, chấm đỏ/vàng trên nút mèo, dữ liệu Canh đồ / Quan tâm / Tìm lưu riêng từng save, Túi đồ + Bộ đồ mới, Đại hội đấu giá chuẩn phiên và đầy đủ tính năng Tìm Đạo (VIP Động Phủ, Nhân mạch Đón đầu, Tà đạo cân bằng, Tự cập nhật GitHub).
