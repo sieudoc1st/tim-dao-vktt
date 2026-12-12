@@ -1,10 +1,10 @@
 # Tìm Đạo (Vạn Kiếp Tu Tiên)
 
-Mod hỗ trợ cho game **Vạn Kiếp Tu Tiên**, tách 2 tab riêng ở thanh trên: **🧭 Tìm Đạo** (tính năng riêng) và **🐱 Mèo Lão Tổ** (**Hỗ Trợ Tân Thủ 4.16.1** nguyên bản) với giao diện thủy mặc và tự động cập nhật online từ GitHub.
+Mod hỗ trợ cho game **Vạn Kiếp Tu Tiên**, gộp sẵn bộ tính năng của **Hỗ Trợ Tân Thủ 4.16.1** (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`) với giao diện thủy mặc và tự động cập nhật online từ GitHub.
 
 ## ⚠️ Luật ưu tiên #1 (Bắt buộc cho mọi bản sửa / cập nhật sau)
 
-- **Giữ nguyên 100% vị trí khi đóng/mở lại hoặc tải lại trang:** Khi người dùng tắt mod ở tab nguồn (`🧭 Tìm Đạo` hoặc `🐱 Mèo Lão Tổ`), nhóm, mục và vị trí cuộn (`scrollTop`) nào, thì lúc bấm mở lại hay nhấn `F5` tải lại trang **bắt buộc phải mở đúng lại tab nguồn, nhóm, mục và vị trí cuộn đó**.
+- **Giữ nguyên 100% vị trí khi đóng/mở lại hoặc tải lại trang:** Khi người dùng tắt mod ở nhóm, mục và vị trí cuộn (`scrollTop`) nào, thì lúc bấm mở lại hay nhấn `F5` tải lại trang **bắt buộc phải mở đúng lại nhóm, mục và vị trí cuộn đó**.
 - **Không tự ý nhảy tab:** Tuyệt đối không tự nhảy sang Hộp tin, Tự Săn, Canh đồ hay Hướng dẫn lúc mở mod nếu người dùng không tự bấm. Mọi bản sửa hoặc cập nhật Hỗ Trợ Tân Thủ về sau **phải ưu tiên giữ luật này** trước tiên.
 
 ## Cài đặt lần đầu

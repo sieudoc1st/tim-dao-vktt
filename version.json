@@ -1,16 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.5.1",
-  "ghi": "📌 [LUẬT ƯU TIÊN #1] Đóng/mở lại mod hay tải lại trang (F5) luôn giữ nguyên 100% tab nguồn (`🧭 Tìm Đạo` / `🐱 Mèo Lão Tổ`), nhóm, mục và vị",
+  "ver": "2.5.2",
+  "ghi": "↩ Quay lại giao diện 1 menu 6 nhóm thống nhất như trước khi tách (`v2.4.1`), đặt `Săn đồ` + `Canh đồ` chung trong nhóm `Tìm đồ` và giữ nguyê",
   "moi": [
-    "📌 [LUẬT ƯU TIÊN #1] Đóng/mở lại mod hay tải lại trang (F5) luôn giữ nguyên 100% tab nguồn (`🧭 Tìm Đạo` / `🐱 Mèo Lão Tổ`), nhóm, mục và vị trí cuộn cũ để không phải kéo lại từ đầu.",
-    "🚫 Gỡ bỏ toàn bộ hành vi tự nhảy tab ngoài ý muốn của HTT khi bấm nút mèo hoặc lần đầu tải trang (tự nhảy Hộp tin, Tự Săn, Canh đồ, Hướng dẫn) và lưu vị trí cuộn tức thời khi cuộn (`180ms`) + trước khi tải lại trang (`pagehide` / `beforeunload`)."
+    "↩ Quay lại giao diện 1 menu 6 nhóm thống nhất như trước khi tách (`v2.4.1`), đặt `Săn đồ` + `Canh đồ` chung trong nhóm `Tìm đồ` và giữ nguyên phần Tìm & Canh đồ hoạt động ổn định.",
+    "👑 Giữ trọn bản vá Động phủ VIP (đủ `DP`, `FM`, `vipCanUse` để Cất/Lấy 1 & hàng loạt, Thu & gieo lại linh điền, Trận nhãn từ xa) và Luật ưu tiên #1 (đóng/mở lại hay F5 luôn giữ đúng nhóm, mục & vị trí cuộn cũ)."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "nqAe9GUDXEc5BSfRS/3Sr8023RkgWU8iSk/IbwmcHIo=",
-    "mod.yaml": "RF3oCqBTtF1wyu8pHRfp0xbDIx9NMZjyUIbhiB3Vva4=",
+    "main.js": "mqZ0zKEqN/8P+1+WG6lL0Xx453p1ZNG0ZeB1qi0QaJ0=",
+    "mod.yaml": "Cxenae2QqvXUT9vY8vdRJN4JwCW4zQwE5N39tS9ZlKY=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-11T06:41:15.933Z"
+  "updatedAt": "2026-12-12T01:40:02.155Z"
 }
