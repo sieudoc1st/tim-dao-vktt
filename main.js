@@ -1,4 +1,4 @@
-// Tìm Đạo 2.5.3 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.5.4 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -15,7 +15,7 @@ window.__TD_BUNDLE = true;
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.5.3';
+  const VER = '2.5.4';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -172,7 +172,7 @@ window.__TD_BUNDLE = true;
     if (kw) for (const s of sects) if (!m.has(s.slot) && explored(ctx, s.slot)) for (const w of safe(() => kw(ctx, s.slot), []) || []) if (w && w.hen > nam && /tuyển đồ|thu đồ|nhận đồ đệ/i.test(w.ten || '')) { m.set(s.slot, w.ten + ' · ' + conNua(w.hen, nam)); break; }
     return m;
   };
-  const ghim = (ctx, slot) => { WIN.close(); safe(() => HB() && HB().close()); safe(() => TT.hud.setState((st) => ({ bayToi: { slot, n: ((st.bayToi && st.bayToi.n) || 0) + 1 }, guide: { slot, label: placeName(ctx, slot) } }))); toast('Đã ghim ' + placeName(ctx, slot) + ' trên bản đồ.'); };
+  const ghim = (ctx, slot) => { const h = HB(); if (h && h.vipTravel && h.vipTravel.get() && h.vipTravel.go) { h.vipTravel.go(slot); return; } WIN.close(); safe(() => h && h.close()); safe(() => TT.hud.setState((st) => ({ bayToi: { slot, n: ((st.bayToi && st.bayToi.n) || 0) + 1 }, guide: { slot, label: placeName(ctx, slot) } }))); toast('Đã ghim ' + placeName(ctx, slot) + ' trên bản đồ.'); };
 
   // ───── tu luyện: mọi số lấy từ hàm game (be_quan, lich_luyen, dot_pha, kernel/effects) ─────
   const TIEU_MAX = () => C('kernel/realms').TIEU_MAX ?? 3;
@@ -9275,7 +9275,7 @@ for (const it of ctx.content.items.values()) { const n = norm(it.ten); if (n.sta
 return a.concat(b).slice(0, max);
 };
 const toggleWatch = (id, ten) => { const on = CFG.watch.includes(id); CFG.watch = on ? CFG.watch.filter((x) => x !== id) : [id].concat(CFG.watch).slice(0, 20); saveCfg(); AUC.sig = ''; toast(on ? 'Đã bỏ canh ' + ten + '.' : '🐾 Đang canh ' + ten + '.'); return !on; };
-const ghimSlot = (ctx, slot, label) => { const nm = placeName(ctx, slot); const ty = travelY(ctx, slot); const lv = safe(() => regionLevel(ctx, slot), null);
+const ghimSlot = (ctx, slot, label) => { if (CFG.vipZeroTravel) { vipTeleportTo(ctx, slot); return; } const nm = placeName(ctx, slot); const ty = travelY(ctx, slot); const lv = safe(() => regionLevel(ctx, slot), null);
 WIN.close(); safe(() => TT.hud.setState((st) => ({ bayToi: { slot, n: ((st.bayToi && st.bayToi.n) || 0) + 1 }, guide: { slot, label: label || nm } }))); setTimeout(() => safe(() => soiSang(slot)), 300);
 act('ghim ' + slot + (typeof ty === 'number' ? ' · ' + diMat(ty) : '') + (lv ? ' · ' + lv : '')); };
 let DI_MAY = null;
@@ -9284,7 +9284,7 @@ if (daMo(D.slot)) { DI_MAY = null; try { TT.game.travelTo(D.slot); } catch (e) {
 let b = null; for (const s0 of r.daKhamPha) { if (s0 === r.viTri || !daMo(s0)) continue; const k = travelBetween(ctx, s0, D.slot); if (k === null) continue; if (!b || k < b.k) b = { s0, k }; }
 if (!b || b.k >= D.d - 0.01 || ++D.n > 12) { DI_MAY = null; toast('Nơi đó còn phủ mây, chưa tìm được đường mở tới. Đi khám phá quanh đó trước.'); return; }
 D.d = b.k; try { TT.game.travelTo(b.s0); } catch (e) { DI_MAY = null; toast(String(e.message || e)); return; } setTimeout(diMay, 1500); }
-const goBtn = (ctx, slot, labelTxt) => (slot && CFG.diToi !== 'di' ? btn(labelTxt || '📍 Đi tới', () => ghimSlot(ctx, slot), 'nut-nho') : slot && explored(ctx, slot) ? btn(labelTxt || '📍 Đi tới', async () => {
+const goBtn = (ctx, slot, labelTxt) => (slot && CFG.vipZeroTravel ? btn(labelTxt ? String(labelTxt).replace(/^📍\s*/, '⚡ ') : '⚡ Đi tới', () => vipTeleportTo(ctx, slot), 'nut-nho') : slot && CFG.diToi !== 'di' ? btn(labelTxt || '📍 Đi tới', () => ghimSlot(ctx, slot), 'nut-nho') : slot && explored(ctx, slot) ? btn(labelTxt || '📍 Đi tới', async () => {
 const cNow = ctxNow() || ctx; const ty = travelY(cNow, slot) || 0;
 const phuApi = window.__TD_API && window.__TD_API.phu;
 const pl = phuApi && phuApi.getHoi() && ty > 1 ? phuApi.plan(cNow, cNow.run.viTri, slot) : null;
@@ -10562,37 +10562,73 @@ const c = card(String(v.ten || '').replace(/[\u0002\u0003]/g, ''), th + (en ? '\
     if (!did) rebuildAll();
     safe(() => DP_PILL.tick(true));
   };
-  const installVipTravelPatch = () => {
-    const P = safe(() => globalThis.__tuTienPatch && globalThis.__tuTienPatch['core/world/travel'], null);
+  const wrapPatch = (modKey, fnName, makeWrapper) => {
+    const P = safe(() => globalThis.__tuTienPatch && globalThis.__tuTienPatch[modKey], null);
     if (!P || typeof P[0] !== 'string' || typeof P[1] !== 'function' || !Array.isArray(P[2])) return false;
-    const idx = P[0].split(',').indexOf('travelYears');
+    const idx = P[0].split(',').indexOf(fnName);
     if (idx < 0 || typeof P[2][idx] !== 'function') return false;
     const cur = safe(() => P[1]()[idx], null);
     if (typeof cur !== 'function') return false;
     if (cur.__tdZeroTravelWrapped) return true;
-    const orig = cur;
-    const wrapped = function (e, n) {
-      if (CFG.vipZeroTravel && e && e.run && !e.run.realmTrip) return 0;
-      return orig.apply(this, arguments);
-    };
+    const wrapped = makeWrapper(cur);
     wrapped.__tdZeroTravelWrapped = true;
     P[2][idx](wrapped);
     return true;
   };
+  const installVipTravelPatch = () => {
+    const okTravel = wrapPatch('core/world/travel', 'travelYears', (orig) => function (e, n) {
+      if (CFG.vipZeroTravel && e && e.run && !e.run.realmTrip) return 0;
+      return orig.apply(this, arguments);
+    });
+    wrapPatch('core/world/bien', 'chanVuotBien', (orig) => function (e, run, from, to) {
+      if (CFG.vipZeroTravel && run && !run.realmTrip) return undefined;
+      return orig.apply(this, arguments);
+    });
+    wrapPatch('core/world/bien', 'namDoNgang', (orig) => function (e, run, from, to) {
+      if (CFG.vipZeroTravel && run && !run.realmTrip) return 0;
+      return orig.apply(this, arguments);
+    });
+    wrapPatch('core/world/suong', 'slotDaMo', (orig) => function (e, slot) {
+      if (CFG.vipZeroTravel && e && e.run && !e.run.realmTrip) return true;
+      return orig.apply(this, arguments);
+    });
+    return okTravel;
+  };
   const datVipTravel = (on) => {
     const next = !!on;
     if (next && !installVipTravelPatch()) {
-      toast('⚠ Bản game hiện tại chưa mở móc travelYears để bật VIP Pro di chuyển 0 năm.');
+      toast('⚠ Bản game hiện tại chưa mở móc travelYears để bật VIP Pro dịch chuyển tức thì.');
       return false;
     }
     CFG.vipZeroTravel = next; saveCfg();
     TY_KEY = ''; TY = new Map();
     safe(() => window.__TD_API && window.__TD_API.onSaveLoaded && window.__TD_API.onSaveLoaded());
-    act('VIP Pro di chuyển 0 năm: ' + next);
+    act('VIP Pro dịch chuyển không giới hạn: ' + next);
     if (WIN._veVipT) safe(WIN._veVipT);
     refreshLive();
-    toast(next ? '⚡ Đã bật VIP Pro: di chuyển ngoài bản đồ tốn 0 năm.' : 'Đã tắt VIP Pro: thời gian di chuyển trở về như game.');
+    toast(next ? '⚡ Đã bật VIP Pro: dịch chuyển thẳng 0 năm, xuyên biển & bỏ qua mây mù.' : 'Đã tắt VIP Pro: di chuyển trở về như game.');
     return true;
+  };
+  const vipTeleportTo = (ctx, slot) => {
+    if (!slot) return;
+    const c0 = ctxNow() || ctx;
+    const r = c0 && c0.run;
+    if (!r || r.ketThuc) return;
+    if (r.realmTrip) { toast('⚠ Đang trong bí cảnh, hãy ra cửa trước rồi dịch chuyển.'); return; }
+    if (r.active || r.tran) { toast('⚠ Đang trong trận/sự kiện, xong rồi mới dịch chuyển được.'); return; }
+    installVipTravelPatch();
+    WIN.close();
+    try {
+      if (TT && TT.game && typeof TT.game.enterNode === 'function') TT.game.enterNode(slot);
+      else if (TT && TT.game && typeof TT.game.travelTo === 'function') TT.game.travelTo(slot);
+      else { toast('⚠ Không gọi được hàm di chuyển của game.'); return; }
+    } catch (e) {
+      toast('⚠ ' + String((e && e.message) || e));
+      return;
+    }
+    safe(() => TT.hud.setState((st) => ({ bayToi: { slot, n: ((st.bayToi && st.bayToi.n) || 0) + 1 }, guide: null })));
+    act('VIP Pro dịch chuyển thẳng ' + slot);
+    toast('⚡ Đã dịch chuyển tới ' + placeName(c0, slot) + ' (0 năm).');
   };
   const vipDongPhuAct = (dpSlot, actFn) => {
     const r0 = runNow();
@@ -11952,8 +11988,8 @@ for (const [k, t] of [['1. Nút mèo', 'Chạm mở / đóng, kéo để dời. 
 }, true));
 a.append(hopCapNhat());
 { const on = !!CFG.vipZeroTravel;
-  a.append(theThe('#b36b00', '⚡ VIP Pro · Di chuyển ngoài map 0 năm: ' + (on ? 'Bật' : 'Tắt'),
-    on ? 'Đang BẬT: di chuyển ngoài bản đồ tốn 0 năm để kịp săn đấu giá / sự kiện. Không ảnh hưởng trong bí cảnh.' : 'Bật để mọi chuyến đi ngoài bản đồ tốn 0 năm (kịp đấu giá, cơ duyên, gặp NPC). Không ảnh hưởng bí cảnh.',
+  a.append(theThe('#b36b00', '⚡ VIP Pro · Dịch chuyển thẳng 0 năm: ' + (on ? 'Bật' : 'Tắt'),
+    on ? 'Đang BẬT: bấm Đi tới là bay thẳng tới nơi (0 năm), vượt biển / bỏ qua giới hạn cảnh giới & mây mù. Không ảnh hưởng bí cảnh.' : 'Bật để bấm Đi tới là bay thẳng tới nơi (0 năm, không chỉ ghim), vượt biển / bỏ qua cảnh giới & mây mù. Không ảnh hưởng bí cảnh.',
     btn(on ? 'Tắt' : 'Bật', () => { datVipTravel(!CFG.vipZeroTravel); }, on ? 'nut-phu' : 'nut-chinh'))); }
 a.append(nhom('Thông báo',
 pick('Mức báo', 'bao', [['quan', 'Quan trọng'], ['tat_ca', 'Tất cả'], ['tat', 'Tắt']], tip4('Dấu ! trên nút mèo.', 'Quan trọng: chỉ tin đỏ lên dấu !; Tất cả: tin vàng cũng lên.', 'không dấu, chỉ ghi Nhật ký.', 'Quan trọng')),
@@ -12290,7 +12326,7 @@ const ve3 = () => { const on = !!CFG.heLo; hl.textContent = gon ? '🔮 ' + (on 
 hl.style.cssText = 'flex:0 0 auto;margin:' + (gon ? '0 4px 0 2px' : '0 6px 0 4px') + ';min-height:' + (gon ? '32px' : '28px') + ';padding:' + (gon ? '2px 8px' : '2px 10px') + ';border-radius:14px;font-weight:700;white-space:nowrap;touch-action:manipulation;' + F(12.5) + (on ? ';background:#6a3d8a;color:#fff;border:1px solid #6a3d8a' : ';background:transparent;color:var(--muc);border:1px solid var(--vien-muc,#6b5a45)'); };
 hl.addEventListener('pointerdown', (e) => e.stopPropagation()); hl.onclick = (e) => { e.stopPropagation(); datHeLo(!CFG.heLo, false, false, ve3); act('hé lộ (tiêu đề) ' + CFG.heLo); ve3(); safe(rebuildAll); };    ve3(); return hl; })(), (() => { const gon = safe(() => matchMedia('(pointer:coarse)').matches, false) || window.innerWidth < 600;
 const vt = el('button', ''); vt.type = 'button'; vt.className = 'htt-vipt-gat';
-const veVipT = () => { const on = !!CFG.vipZeroTravel; vt.textContent = gon ? '⚡ ' + (on ? '0n' : 'Tắt') : '⚡ 0 năm ' + (on ? '●' : '○'); vt.setAttribute('aria-pressed', on ? 'true' : 'false'); vt.title = on ? 'VIP Pro đang BẬT: di chuyển ngoài bản đồ tốn 0 năm (bấm để tắt).' : 'Bật VIP Pro: di chuyển ngoài bản đồ không tốn thời gian (kịp săn đấu giá).';
+const veVipT = () => { const on = !!CFG.vipZeroTravel; vt.textContent = gon ? '⚡ ' + (on ? '0n' : 'Tắt') : '⚡ 0 năm ' + (on ? '●' : '○'); vt.setAttribute('aria-pressed', on ? 'true' : 'false'); vt.title = on ? 'VIP Pro đang BẬT: bấm Đi tới là bay thẳng 0 năm, xuyên biển & mây mù (bấm để tắt).' : 'Bật VIP Pro: bấm Đi tới bay thẳng tới nơi (0 năm), bất chấp biển & cảnh giới.';
 vt.style.cssText = 'flex:0 0 auto;margin:' + (gon ? '0 6px 0 0' : '0 10px 0 0') + ';min-height:' + (gon ? '32px' : '28px') + ';padding:' + (gon ? '2px 8px' : '2px 10px') + ';border-radius:14px;font-weight:700;white-space:nowrap;touch-action:manipulation;cursor:pointer;' + F(12.5) + (on ? ';background:#b36b00;color:#fff;border:1px solid #b36b00' : ';background:transparent;color:var(--muc);border:1px solid var(--vien-muc,#6b5a45)'); };
 vt.addEventListener('pointerdown', (e) => e.stopPropagation()); vt.onclick = (e) => { e.stopPropagation(); datVipTravel(!CFG.vipZeroTravel); };
 WIN._veVipT = veVipT; veVipT(); return vt; })(), el('span', S.sub + ';flex:0 0 auto', '⠿'));
@@ -12410,7 +12446,7 @@ const DP_PILL = {
   };
   window.__TD_HTT = {
     isOpen: () => !!WIN.el, close: () => safe(() => WIN.close()), fab: () => FAB,
-    vipTravel: { get: () => !!CFG.vipZeroTravel, set: datVipTravel, install: installVipTravelPatch },
+    vipTravel: { get: () => !!CFG.vipZeroTravel, set: datVipTravel, install: installVipTravelPatch, go: (slot) => vipTeleportTo(ctxNow(), slot) },
     open: (g, i) => { CFG.nhom = g; CFG.sub = CFG.sub || {}; CFG.sub['g_' + g] = i; saveCfg(); if (WIN.el) { for (const l of [...LIVE]) safe(() => l.open && l.open(g, i)); } else WIN.open(null); },
     applyReroll: (p) => {
       if (!p) return;
@@ -13224,6 +13260,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'⚡ 2.5.4: Nâng cấp VIP Pro thành dịch chuyển tức thì không giới hạn — bấm Đi tới ở Canh đồ / Săn đồ / Cơ duyên là bay thẳng tới luôn (không chỉ ghim), xuyên biển / bỏ qua giới hạn cảnh giới & mây mù (không ảnh hưởng bí cảnh)',
 '⚡ 2.5.3: Thêm nút VIP Pro (bật/tắt 1 chạm trên thanh tiêu đề & Thêm → Cài đặt): di chuyển ngoài bản đồ tốn 0 năm để săn kịp đấu giá / sự kiện (không ảnh hưởng bí cảnh)',
 '↩ 2.5.2: Quay lại giao diện 1 menu gộp chung 6 nhóm như trước khi tách (Săn đồ + Canh đồ cùng nhóm Tìm đồ), giữ bản vá VIP Động phủ chuyển đồ Kho ↔ Hành trang & Luật ưu tiên #1 giữ đúng tab/vị trí cuộn',
 '📌 2.5.1: [LUẬT ƯU TIÊN #1] Đóng/mở lại hay tải lại trang luôn giữ nguyên nhóm, mục & vị trí cuộn cũ; không tự nhảy Hộp tin / Tự Săn / Canh đồ / Hướng dẫn',

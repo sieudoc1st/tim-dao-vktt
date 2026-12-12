@@ -1,11 +1,13 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.5.3
+version: 2.5.4
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
-  Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro di chuyển 0 năm, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro dịch chuyển thẳng 0 năm không giới hạn, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.5.4:
+  · ⚡ Nâng cấp **VIP Pro** thành **dịch chuyển tức thì không giới hạn**: khi bật lên, bấm `Đi tới` trong Canh đồ / Săn đồ / Cơ duyên / Động phủ... sẽ bay thẳng tới nơi (0 năm, không chỉ ghim bản đồ), xuyên biển bất chấp cảnh giới (Luyện Khí vẫn bay qua Vĩnh Triều Hải) và bỏ qua mây mù. Vẫn giữ nguyên luật bên trong bí cảnh và Luật ưu tiên #1.
   🆕 2.5.3:
   · ⚡ Thêm tính năng **VIP Pro (bật/tắt được)** ngay trên thanh tiêu đề cửa sổ (`⚡ 0 năm`) và trong `Thêm → Cài đặt`: giúp mọi chuyến di chuyển ngoài bản đồ tốn **0 năm** (không trôi thời gian hay lỡ hạn đấu giá / sự kiện khi bay từ xa tới), không ảnh hưởng thời gian đi lại bên trong bí cảnh.
   🆕 2.5.2:

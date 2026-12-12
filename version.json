@@ -1,15 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.5.3",
-  "ghi": "⚡ Thêm tính năng **VIP Pro (bật/tắt được)** ngay trên thanh tiêu đề cửa sổ (`⚡ 0 năm`) và trong `Thêm → Cài đặt`: giúp mọi chuyến di chuyển ",
+  "ver": "2.5.4",
+  "ghi": "⚡ Nâng cấp **VIP Pro** thành **dịch chuyển tức thì không giới hạn**: khi bật lên, bấm `Đi tới` trong Canh đồ / Săn đồ / Cơ duyên / Động phủ.",
   "moi": [
-    "⚡ Thêm tính năng **VIP Pro (bật/tắt được)** ngay trên thanh tiêu đề cửa sổ (`⚡ 0 năm`) và trong `Thêm → Cài đặt`: giúp mọi chuyến di chuyển ngoài bản đồ tốn **0 năm** (không trôi thời gian hay lỡ hạn đấu giá / sự kiện khi bay từ xa tới), không ảnh hưởng thời gian đi lại bên trong bí cảnh."
+    "⚡ Nâng cấp **VIP Pro** thành **dịch chuyển tức thì không giới hạn**: khi bật lên, bấm `Đi tới` trong Canh đồ / Săn đồ / Cơ duyên / Động phủ... sẽ bay thẳng tới nơi (0 năm, không chỉ ghim bản đồ), xuyên biển bất chấp cảnh giới (Luyện Khí vẫn bay qua Vĩnh Triều Hải) và bỏ qua mây mù. Vẫn giữ nguyên luật bên trong bí cảnh và Luật ưu tiên #1."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "1T0xn0QSLe8HXN8fwSBBWsBeb670J7MVL0B8J2oKf+s=",
-    "mod.yaml": "gTV4YNNTc6NnsRjQ1vFvSBXGh8rXQGC29dB7DPU9j4E=",
+    "main.js": "zISGNLDElruBVHfPP151eQyvq+FHWPAgfs6/hjLGwkM=",
+    "mod.yaml": "oaVFhYV/nRJ7jALqGAr6gSJPv1yRzHWLStsMvlwCW2Y=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-12T02:44:18.397Z"
+  "updatedAt": "2026-12-12T03:00:18.762Z"
 }
