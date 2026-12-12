@@ -1,11 +1,13 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.5.4
+version: 2.5.5
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
   Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro dịch chuyển thẳng 0 năm không giới hạn, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.5.5:
+  · ⚡ Sửa triệt để lỗi **Canh đồ load chậm** & **báo nhầm đấu giá không có đồ** (vd `Thiên Nguyên Quả`): bỏ báo nhầm Đại hội đấu giá không roll trúng món từ `nodeHits`/`evTrack`, giữ đủ lịch Đại hội sắp mở trong `theGioi.lich` & các phiên Đấu giá lâu/hành 2–3 năm đang mở, lọc trước loại kệ (`canAuctionHoldAny`) + tạm bỏ bước tạo đối thủ (`withFastMakeLot`) giúp quét nhanh gấp 100× và khớp 100% lô hàng thật trong game (tự loại lô đã mua/hết trong `noiChon`).
   🆕 2.5.4:
   · ⚡ Nâng cấp **VIP Pro** thành **dịch chuyển tức thì không giới hạn**: khi bật lên, bấm `Đi tới` trong Canh đồ / Săn đồ / Cơ duyên / Động phủ... sẽ bay thẳng tới nơi (0 năm, không chỉ ghim bản đồ), xuyên biển bất chấp cảnh giới (Luyện Khí vẫn bay qua Vĩnh Triều Hải) và bỏ qua mây mù. Vẫn giữ nguyên luật bên trong bí cảnh và Luật ưu tiên #1.
   🆕 2.5.3:

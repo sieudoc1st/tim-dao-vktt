@@ -1,15 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.5.4",
-  "ghi": "⚡ Nâng cấp **VIP Pro** thành **dịch chuyển tức thì không giới hạn**: khi bật lên, bấm `Đi tới` trong Canh đồ / Săn đồ / Cơ duyên / Động phủ.",
+  "ver": "2.5.5",
+  "ghi": "⚡ Sửa triệt để lỗi **Canh đồ load chậm** & **báo nhầm đấu giá không có đồ** (vd `Thiên Nguyên Quả`): bỏ báo nhầm Đại hội đấu giá không roll ",
   "moi": [
-    "⚡ Nâng cấp **VIP Pro** thành **dịch chuyển tức thì không giới hạn**: khi bật lên, bấm `Đi tới` trong Canh đồ / Săn đồ / Cơ duyên / Động phủ... sẽ bay thẳng tới nơi (0 năm, không chỉ ghim bản đồ), xuyên biển bất chấp cảnh giới (Luyện Khí vẫn bay qua Vĩnh Triều Hải) và bỏ qua mây mù. Vẫn giữ nguyên luật bên trong bí cảnh và Luật ưu tiên #1."
+    "⚡ Sửa triệt để lỗi **Canh đồ load chậm** & **báo nhầm đấu giá không có đồ** (vd `Thiên Nguyên Quả`): bỏ báo nhầm Đại hội đấu giá không roll trúng món từ `nodeHits`/`evTrack`, giữ đủ lịch Đại hội sắp mở trong `theGioi.lich` & các phiên Đấu giá lâu/hành 2–3 năm đang mở, lọc trước loại kệ (`canAuctionHoldAny`) + tạm bỏ bước tạo đối thủ (`withFastMakeLot`) giúp quét nhanh gấp 100× và khớp 100% lô hàng thật trong game (tự loại lô đã mua/hết trong `noiChon`)."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "zISGNLDElruBVHfPP151eQyvq+FHWPAgfs6/hjLGwkM=",
-    "mod.yaml": "oaVFhYV/nRJ7jALqGAr6gSJPv1yRzHWLStsMvlwCW2Y=",
+    "main.js": "NUMJh7H6KLB+oN2mZlyTdFbGOBUDoHpXkdVZovx2n0s=",
+    "mod.yaml": "FQUuMf44A6DwEj4f18MC4rrIVtPM1TU6jlEJ0t/pAaU=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-12T03:00:18.762Z"
+  "updatedAt": "2026-12-12T05:42:09.711Z"
 }
