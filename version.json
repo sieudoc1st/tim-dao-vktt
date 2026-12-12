@@ -1,15 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.5.6",
-  "ghi": "🏅 Xúc xắc đột phá: dự báo phẩm đạo cơ giờ tính thêm khi cắn đan nâng phẩm đang có trong túi (Trúc Cơ Đan, Thiên Nguyên Quả…, tối đa 2 viên)",
+  "ver": "2.5.7",
+  "ghi": "🏆 5 hướng build hợp bạn nhất: không còn đề xuất Di bảo phẩm Nghịch Thiên (Hám Thiên Quyền Kinh, Vạn Tái Hàn Tinh, Nghịch Lân Thuẫn…, chỉ ra",
   "moi": [
-    "🏅 Xúc xắc đột phá: dự báo phẩm đạo cơ giờ tính thêm khi cắn đan nâng phẩm đang có trong túi (Trúc Cơ Đan, Thiên Nguyên Quả…, tối đa 2 viên) và có thẻ \"Vì sao chưa ra Hoàn Mỹ\" tách từng phần: bậc linh căn, đan, xung kích sớm / chưa phá bình cảnh. Phẩm đạo cơ rút theo THÁNG nên nạp lại save không đổi được, chỉ chờ sang tháng khác; thể chất như Cửu Âm không ảnh hưởng. (Antigravity)"
+    "🏆 5 hướng build hợp bạn nhất: không còn đề xuất Di bảo phẩm Nghịch Thiên (Hám Thiên Quyền Kinh, Vạn Tái Hàn Tinh, Nghịch Lân Thuẫn…, chỉ ra ở bí cảnh / khai bảo) ở mục \"Lên Trúc Cơ săn\" và \"Món lõi cuối game\"; giờ gợi ý đúng đồ theo cảnh giới (Trúc Cơ → phẩm Địa…). Món Di bảo bạn đã có trong túi / trên kinh mạch vẫn được tính."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "gGx0LwA0oo/sPvkr+E1T2ITRMdWj7tjb3irA6R6TpK0=",
-    "mod.yaml": "0zzFYqOrMGrA26HCH2CcqURNC+ynCGhmFOTAP016e/c=",
+    "main.js": "04CJDETPjDF6cvEfaLUCRYE4ckqmuwcfEm4fHPozDH8=",
+    "mod.yaml": "z4TQM2TpXT8tN9aLjJD43E+8i1mZI9oVoT9EFA+S2hM=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-12T12:16:40.668Z"
+  "updatedAt": "2026-12-12T12:32:16.029Z"
 }

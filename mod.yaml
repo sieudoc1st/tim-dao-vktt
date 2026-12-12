@@ -1,11 +1,13 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.5.6
+version: 2.5.7
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
   Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro dịch chuyển thẳng 0 năm không giới hạn, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.5.7:
+  · 🏆 5 hướng build hợp bạn nhất: không còn đề xuất Di bảo phẩm Nghịch Thiên (Hám Thiên Quyền Kinh, Vạn Tái Hàn Tinh, Nghịch Lân Thuẫn…, chỉ ra ở bí cảnh / khai bảo) ở mục "Lên Trúc Cơ săn" và "Món lõi cuối game"; giờ gợi ý đúng đồ theo cảnh giới (Trúc Cơ → phẩm Địa…). Món Di bảo bạn đã có trong túi / trên kinh mạch vẫn được tính.
   🆕 2.5.6:
   · 🏅 Xúc xắc đột phá: dự báo phẩm đạo cơ giờ tính thêm khi cắn đan nâng phẩm đang có trong túi (Trúc Cơ Đan, Thiên Nguyên Quả…, tối đa 2 viên) và có thẻ "Vì sao chưa ra Hoàn Mỹ" tách từng phần: bậc linh căn, đan, xung kích sớm / chưa phá bình cảnh. Phẩm đạo cơ rút theo THÁNG nên nạp lại save không đổi được, chỉ chờ sang tháng khác; thể chất như Cửu Âm không ảnh hưởng. (Antigravity)
   🆕 2.5.5:

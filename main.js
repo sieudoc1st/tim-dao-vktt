@@ -1,4 +1,4 @@
-// Tìm Đạo 2.5.6 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.5.7 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -15,7 +15,7 @@ window.__TD_BUNDLE = true;
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.5.6';
+  const VER = '2.5.7';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -2553,7 +2553,7 @@ window.__TD_BUNDLE = true;
         const NLP = { thu: 'ngu_thu', khoi_loi: 'khoi_loi', thi: 'thi', hon: 'quy', trung: 'doc' }; const list = [];
         for (const it of ct.items.values()) { if (it.loai !== 'cong_phap' && it.loai !== 'phap_khi') continue; const tg = it.tag || []; const nl = (it.ngu_linh && it.ngu_linh.loai) || null;
           const ph = [...new Set([...tg.filter((t) => PT[t]), ...(NLP[nl] ? [NLP[nl]] : [])])]; const bd = it.bi_dong || {};
-          list.push({ it, t: it.ten, l: it.loai, p: it.pham_cap || 1, c: it.canh_gioi ?? 0, h: (it.he || []).filter((h) => h !== 'vo_sac'), ph, ta: ph.some((p) => taP.has(p)) || tg.includes('nghich'), ch: !!it.chieu, ht: bd.ho_the || 0, kh: bd.khi_huyet || 0, tt: bd.chi_so?.than_thuc || 0, nl }); }
+          list.push({ it, db: tg.includes('di_bao') || (it.pham_cap || 1) > (it.canh_gioi ?? 0) + 2, t: it.ten, l: it.loai, p: it.pham_cap || 1, c: it.canh_gioi ?? 0, h: (it.he || []).filter((h) => h !== 'vo_sac'), ph, ta: ph.some((p) => taP.has(p)) || tg.includes('nghich'), ch: !!it.chieu, ht: bd.ho_the || 0, kh: bd.khi_huyet || 0, tt: bd.chi_so?.than_thuc || 0, nl }); }
         const K = [...ct.theChat.values()].map((t) => khuonInfo(t.khuon)).filter((k) => k.n);
         DATA = { ct, list, maxR: list.reduce((a, x) => Math.max(a, x.c), 0), avgN: K.reduce((a, k) => a + k.n, 0) / (K.length || 1), avgH: K.reduce((a, k) => a + k.hu, 0) / (K.length || 1) }; return DATA; };
       // độ hợp màu kỳ vọng của một món trên lưới (đúng công thức Wiki): hợp với màu ô tốt nhất × (1 − tỉ lệ ô xám) + hợp ô xám × tỉ lệ ô xám
@@ -2563,8 +2563,8 @@ window.__TD_BUNDLE = true;
         const match = mx(bc); const onKhac = bc !== 'vo_sac' && H.some((h) => khac(bc, h)) && match === 0; let sk = false, ss = false;
         for (const a of H) for (const b of H) if (a !== b) { if (khac(a, b)) sk = true; if (sinh(a, b)) ss = true; }
         return { fit: best, match, color: bc, heSo: 0.85 + 0.45 * best, onKhac, selfKhac: sk, selfSinh: ss, ng: (onKhac ? 1 : 0) + (sk ? 1 : 0) }; };
-      const pool = (cfg, D) => { const dirs = new Set(cfg.self); const want = new Set([...dirs].filter((k) => PT[k])); for (const k of cfg.de) if (DE[k][1]) want.add(DE[k][1]);
-        const out = []; for (const x of D.list) { if (cfg.path === 'chinh' && x.ta) continue; const why = [];
+      const pool = (cfg, D, co) => { const dirs = new Set(cfg.self); const want = new Set([...dirs].filter((k) => PT[k])); for (const k of cfg.de) if (DE[k][1]) want.add(DE[k][1]);
+        const out = []; for (const x of D.list) { if (cfg.path === 'chinh' && x.ta) continue; if (x.db && !(co && co.has(x.it.id))) continue; const why = [];
           for (const p of x.ph) if (want.has(p)) why.push(PT[p]);
           if (cfg.de.includes('linh_thu') && x.nl === 'linh_thu') why.push('Linh thú'); if (dirs.has('phap') && !x.ph.length && x.ch) why.push('Pháp tu');
           if (dirs.has('tank') && !x.ph.length && (x.ht > 0 || x.kh > 0.03)) why.push('Chống chịu');
@@ -2573,7 +2573,7 @@ window.__TD_BUNDLE = true;
           if (dirs.has('bang_phap') && x.h.includes('bang')) why.push('Băng tu');
           if (why.length) out.push({ x, why: [...new Set(why)], phai: new Set(x.ph) }); }
         return out; };
-      const analyze = (cfg, X, lite) => { const { tc, he, sh, D, F } = X; const dt = tc.dt || {}, P0 = pool(cfg, D), deK = cfg.de, dirs = new Set(cfg.self);
+      const analyze = (cfg, X, lite) => { const { tc, he, sh, D, F } = X; const dt = tc.dt || {}, P0 = pool(cfg, D, X.co), deK = cfg.de, dirs = new Set(cfg.self);
         const taUsed = cfg.path === 'ta' || [...dirs].some((k) => TA.has(k)) || deK.some((k) => TA.has(k)); const pp = typeof dt.phan_phe === 'number' ? dt.phan_phe : 1; const ppT = String(pp).replace('.', ',');
         const ulh = Object.assign({}, dt.uy_luc_he || {}, tc.hm?.uy_luc_he || {});
         for (const q of P0) { const x = q.x, f = fitOf(x, sh); q.f = f; let ul = 0; for (const h of x.h) if (ulh[h]) ul = Math.max(ul, ulh[h]);
@@ -2674,7 +2674,7 @@ window.__TD_BUNDLE = true;
       const ctxX = (ctx) => { const ct = ctx.content, nv = ctx.run.nhanVat; const t = safe(() => fn('character/kinh_mach', 'theChatCua')(ct, nv), null) || {};
         const L = safe(() => fn('character/linh_can', 'linhCanDef')(ct, nv.linhCan.pham), null) || {};
         const sh = {}; let n = 0; for (const c of nv.kinhMach?.mau || []) if (c) { sh[c] = (sh[c] || 0) + 1; n++; } for (const k in sh) sh[k] /= n; if (!n) sh.vo_sac = 1;
-        return { L, tc: { id: t.id, ten: t.ten, dt: t.dac_tinh || {}, hm: t.huyet_mach || null, k: t.khuon }, he: nv.linhCan?.he || [], sh, D: data(ct), F: famConst(), cg: nv.canhGioi || 0 }; };
+        return { L, tc: { id: t.id, ten: t.ten, dt: t.dac_tinh || {}, hm: t.huyet_mach || null, k: t.khuon }, he: nv.linhCan?.he || [], sh, D: data(ct), F: famConst(), cg: nv.canhGioi || 0, co: new Set([...Object.keys(nv.tuiDo || {}).filter((k) => nv.tuiDo[k] > 0), ...(nv.kinhMach?.manh || []).map((m) => (typeof m.item === 'string' ? m.item : m.item?.id))]) }; };
       const dirName = (c) => [...c.self.map((k) => SELF[k] || k), ...c.de.map((k) => DE[k][0])].join(' + ') || 'chưa chọn hướng';
       const natal = (c) => { const s = c.self; if (s.includes('doc')) return 'dot'; if (s.includes('tank') || s.includes('the')) return 'tank'; if (s.includes('phat') || s.includes('bang_phap')) return 'cc'; if (s.includes('phu') || s.includes('tran')) return 'relic'; if (s.length) return 'boss'; return c.de.length ? 'relic' : ''; };
       const reverse = (cfg0, ct) => {
@@ -2807,7 +2807,7 @@ window.__TD_BUNDLE = true;
           const bmBtn = nd ? btn('🗡 Xem Bản mệnh', () => { if (isTaDir) { CFG.open.taNatal = true; saveCfg(); goMuc('ta'); } else { CFG.open.bm = true; saveCfg(); goMuc('tb'); } }, 'nut-nho') : null;
           c.append(row(dtBtn, bmBtn), box);
           b.append(c); });
-        b.append(el('div', S.sub, 'Cách chấm (giống Wiki): điểm món = phẩm × (0,85 + 0,45 × độ hợp màu) × hệ tự sinh ×1,1 × uy lực thể chất × phạt nghịch. Điểm hướng = 35% sức 8 món mạnh nhất + 65% độ đồng bộ (so với lý tưởng đúng màu), nhân điểm thể chất, trừ 25% mỗi cảnh báo. Là ước lượng theo dữ liệu, chưa tính món bạn kiếm được ở đâu: 🎒 là món đã có.'));
+        b.append(el('div', S.sub, 'Cách chấm (giống Wiki): điểm món = phẩm × (0,85 + 0,45 × độ hợp màu) × hệ tự sinh ×1,1 × uy lực thể chất × phạt nghịch. Điểm hướng = 35% sức 8 món mạnh nhất + 65% độ đồng bộ (so với lý tưởng đúng màu), nhân điểm thể chất, trừ 25% mỗi cảnh báo. Là ước lượng theo dữ liệu, chưa tính món bạn kiếm được ở đâu: 🎒 là món đã có. Di bảo phẩm Nghịch Thiên (chỉ ra ở bí cảnh / khai bảo, rất hiếm) không đề xuất, trừ món bạn đã có.'));
       });
     }
 
@@ -13346,6 +13346,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🏆 2.5.7: 5 hướng build hợp bạn nhất: không còn đề xuất Di bảo phẩm Nghịch Thiên (Hám Thiên Quyền Kinh, Vạn Tái Hàn Tinh, Nghịch Lân Thuẫn…, chỉ ra ở bí cảnh / khai bảo) ở mục "Lên Trúc Cơ săn" và "Món lõi cuối game"; giờ gợi ý đúng đồ theo cảnh giới (Trúc Cơ → phẩm Địa…). Món Di bảo bạn đã có trong túi / trên kinh mạch vẫn được tính.',
 '🏅 2.5.6: Xúc xắc đột phá: dự báo phẩm đạo cơ giờ tính thêm khi cắn đan nâng phẩm đang có trong túi (Trúc Cơ Đan, Thiên Nguyên Quả…, tối đa 2 viên) và có thẻ "Vì sao chưa ra Hoàn Mỹ" tách từng phần: bậc linh căn, đan, xung kích sớm / chưa phá bình cảnh. Phẩm đạo cơ rút theo THÁNG nên nạp lại save không đổi được, chỉ chờ sang tháng khác; thể chất như Cửu Âm không ảnh hưởng. (Antigravity)',
 '⚡ 2.5.5: Sửa triệt để Canh đồ load chậm & báo nhầm đấu giá (vd Thiên Nguyên Quả): bỏ báo nhầm Đại hội đấu giá không có món, giữ đủ lịch Đại hội sắp mở & Đấu giá lâu/hành 2–3 năm đang mở, lọc trước loại kệ + bỏ tính đối thủ khi quét giúp nhanh gấp 100× và khớp 100% danh mục thật của game',
 '⚡ 2.5.4: Nâng cấp VIP Pro thành dịch chuyển tức thì không giới hạn — bấm Đi tới ở Canh đồ / Săn đồ / Cơ duyên là bay thẳng tới luôn (không chỉ ghim), xuyên biển / bỏ qua giới hạn cảnh giới & mây mù (không ảnh hưởng bí cảnh)',
