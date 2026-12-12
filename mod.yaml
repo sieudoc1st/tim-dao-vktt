@@ -1,11 +1,13 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.5.2
+version: 2.5.3
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
-  Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro di chuyển 0 năm, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.5.3:
+  · ⚡ Thêm tính năng **VIP Pro (bật/tắt được)** ngay trên thanh tiêu đề cửa sổ (`⚡ 0 năm`) và trong `Thêm → Cài đặt`: giúp mọi chuyến di chuyển ngoài bản đồ tốn **0 năm** (không trôi thời gian hay lỡ hạn đấu giá / sự kiện khi bay từ xa tới), không ảnh hưởng thời gian đi lại bên trong bí cảnh.
   🆕 2.5.2:
   · ↩ Quay lại giao diện 1 menu 6 nhóm thống nhất như trước khi tách (`v2.4.1`), đặt `Săn đồ` + `Canh đồ` chung trong nhóm `Tìm đồ` và giữ nguyên phần Tìm & Canh đồ hoạt động ổn định.
   · 👑 Giữ trọn bản vá Động phủ VIP (đủ `DP`, `FM`, `vipCanUse` để Cất/Lấy 1 & hàng loạt, Thu & gieo lại linh điền, Trận nhãn từ xa) và Luật ưu tiên #1 (đóng/mở lại hay F5 luôn giữ đúng nhóm, mục & vị trí cuộn cũ).

@@ -1,16 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.5.2",
-  "ghi": "↩ Quay lại giao diện 1 menu 6 nhóm thống nhất như trước khi tách (`v2.4.1`), đặt `Săn đồ` + `Canh đồ` chung trong nhóm `Tìm đồ` và giữ nguyê",
+  "ver": "2.5.3",
+  "ghi": "⚡ Thêm tính năng **VIP Pro (bật/tắt được)** ngay trên thanh tiêu đề cửa sổ (`⚡ 0 năm`) và trong `Thêm → Cài đặt`: giúp mọi chuyến di chuyển ",
   "moi": [
-    "↩ Quay lại giao diện 1 menu 6 nhóm thống nhất như trước khi tách (`v2.4.1`), đặt `Săn đồ` + `Canh đồ` chung trong nhóm `Tìm đồ` và giữ nguyên phần Tìm & Canh đồ hoạt động ổn định.",
-    "👑 Giữ trọn bản vá Động phủ VIP (đủ `DP`, `FM`, `vipCanUse` để Cất/Lấy 1 & hàng loạt, Thu & gieo lại linh điền, Trận nhãn từ xa) và Luật ưu tiên #1 (đóng/mở lại hay F5 luôn giữ đúng nhóm, mục & vị trí cuộn cũ)."
+    "⚡ Thêm tính năng **VIP Pro (bật/tắt được)** ngay trên thanh tiêu đề cửa sổ (`⚡ 0 năm`) và trong `Thêm → Cài đặt`: giúp mọi chuyến di chuyển ngoài bản đồ tốn **0 năm** (không trôi thời gian hay lỡ hạn đấu giá / sự kiện khi bay từ xa tới), không ảnh hưởng thời gian đi lại bên trong bí cảnh."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "mqZ0zKEqN/8P+1+WG6lL0Xx453p1ZNG0ZeB1qi0QaJ0=",
-    "mod.yaml": "Cxenae2QqvXUT9vY8vdRJN4JwCW4zQwE5N39tS9ZlKY=",
+    "main.js": "1T0xn0QSLe8HXN8fwSBBWsBeb670J7MVL0B8J2oKf+s=",
+    "mod.yaml": "gTV4YNNTc6NnsRjQ1vFvSBXGh8rXQGC29dB7DPU9j4E=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-12T01:40:02.155Z"
+  "updatedAt": "2026-12-12T02:44:18.397Z"
 }
