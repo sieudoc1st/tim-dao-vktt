@@ -1,4 +1,4 @@
-// Tìm Đạo 2.5.5 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.5.6 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -15,7 +15,7 @@ window.__TD_BUNDLE = true;
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.5.5';
+  const VER = '2.5.6';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -1082,9 +1082,18 @@ window.__TD_BUNDLE = true;
     const ch = safe(() => DP.chuanHoa(ctx, { dan: [], thieuDot: 0 }), null) || { dan: [], thieuDot: 0 };
     const PC = DP.PHAM_CHAT || ['ha', 'trung', 'thuong', 'hoan_my']; const m0 = Math.round((run.nam + nk) * 12); const thang = [];
     if (DP.gradeFromRoll) for (let k = 0; k < 24; k++) { const g = safe(() => DP.gradeFromRoll(ctx, ch, realm, R.fromSeed(run.seed + '|pham_dot_pha|' + realm + '|' + (m0 + k)).next()), null); thang.push({ g, i: PC.indexOf(g) }); }
+    // v2.3.7: dự báo thêm khi cắn đan nâng phẩm tốt nhất đang có trong túi (game cho tối đa 2 đan), và tách các thành phần của bậc phẩm gốc
+    const pillPham = (id) => Number(safe(() => ctx.content.items.get(id)?.dot_pha?.pham, 0)) || 0;
+    const pillIds = (safe(() => DP.danDotPha(ctx, realm), []) || []).filter((id) => pillPham(id) > 0).sort((a, b) => pillPham(b) - pillPham(a)).slice(0, 2);
+    const chDan = pillIds.length ? safe(() => DP.chuanHoa(ctx, { dan: pillIds, thieuDot: 0 }), null) : null;
+    const thangDan = [];
+    if (chDan && DP.gradeFromRoll) for (let k = 0; k < 24; k++) { const g = safe(() => DP.gradeFromRoll(ctx, chDan, realm, R.fromSeed(run.seed + '|pham_dot_pha|' + realm + '|' + (m0 + k)).next()), null); thangDan.push({ g, i: PC.indexOf(g) }); }
+    const hd0 = safe(() => DP.bacPhamGoc(ctx, ch), null); const hdDan = chDan ? safe(() => DP.bacPhamGoc(ctx, chDan), null) : null;
+    const som = !!(safe(() => DP.trangThaiSom(nv), 0) || safe(() => DP.unclearedPeak(nv), false));
+    const linhBac = typeof hd0 === 'number' ? hd0 - 1 + (som ? 1 : 0) : 0;
     const ten = PC.map((g) => safe(() => DP.tenPhamChat(nv, realm, g), null) || (DP.TEN_BAC || {})[g] || g);
     const nh = safe(() => DP.breakthroughDisturbance(ctx, ch.formation), null); const side = rngPeek(run, 'dot_pha_phu'); const v = side ? side.next() : null; const coThe = (nv.thuongThe || 0) < 3 && !run.bienCo;
-    return { realm, nk, m0, thang: thang.length ? thang : null, ten, ngan: PC.map((g) => (DP.TEN_BAC || {})[g] || g), phat: DP.PHAT_BI_QUAY ?? 0.15, nhieu: nh && typeof v === 'number' ? { quay: nh.quay, lyDo: nh.lyDoQuay || [], v, coThe, chac: coThe && v < nh.quay } : null }; };
+    return { realm, nk, m0, thang: thang.length ? thang : null, thangDan: thangDan.length ? thangDan : null, danTen: pillIds.map((id) => safe(() => ctx.content.items.get(id)?.ten, id) || id), hd0, hdDan, linhBac, som, ten, ngan: PC.map((g) => (DP.TEN_BAC || {})[g] || g), phat: DP.PHAT_BI_QUAY ?? 0.15, nhieu: nh && typeof v === 'number' ? { quay: nh.quay, lyDo: nh.lyDoQuay || [], v, coThe, chac: coThe && v < nh.quay } : null }; };
 
   // ── máy chủ lưu mây (server/server.js); khóa phiên trùng mod Cloud Save cũ ──
   const CS = {
@@ -3990,6 +3999,7 @@ window.__TD_BUNDLE = true;
 
     // ───── 🎲 xúc xắc đột phá (đầu thẻ Tu luyện) ─────
     function diceSection(run) {
+      const PC_MAX = (v) => Math.max(0, Math.min(3, v));
       return section('xx', '🎲 Xúc xắc đột phá', CFG.xx ? 'Đang bật: ngẫu nhiên thật, đúng tỉ lệ' : 'Gốc game: số đã định sẵn theo save', (b) => {
         b.append(card('Vì sao nạp lại save vẫn thất bại', 'Game rút số đột phá từ một luồng ngẫu nhiên riêng cho từng bậc, lưu ngay trong save. Nạp lại save là rút lại đúng số cũ; làm sự kiện khác, đốt thọ nguyên không đổi được số đó. Thành công khi số rút ra nhỏ hơn tỉ lệ. Chỉ khi thất bại thật (không nạp lại) luồng mới chạy sang số khác.'));
         if (!CFG.xx) { const v = safe(() => DICE.peek(run), null);
@@ -4008,7 +4018,15 @@ window.__TD_BUNDLE = true;
             'Phẩm rút theo tháng lúc xung kích xong (game cộng ' + yrs(dp.nk) + ' xung kích trước khi rút), không theo luồng đột phá: mỗi tháng một số cố định, nạp lại save không đổi. 12 tháng tới (tính từ lúc bấm xung kích):\n'
             + T.slice(0, 12).reduce((a, g, k) => { const l = a[a.length - 1]; if (l && l.i === g.i) l.den = k; else a.push({ i: g.i, tu: k, den: k }); return a; }, []).map((x) => (x.tu ? '+' + x.tu : 'ngay') + (x.den > x.tu ? ' → +' + x.den : '') + ' tháng: ' + ngan(x.i)).join(' · ')
             + (k0 > 0 ? '\n→ Chờ ' + k0 + ' tháng (bế quan / tu luyện rồi mới xung kích) được ' + loai(tot) + ', hơn xung kích ngay.' : '\n→ Xung kích ngay đã là phẩm tốt nhất trong 24 tháng tới.')
-            + ' Đan nâng phẩm, linh căn, thiêu đốt cũng đổi phẩm gốc; bảng tính với lựa chọn không cắn đan.', k0 > 0 ? 'vang' : 'xanh')); }
+            + ' Bảng trên tính khi KHÔNG cắn đan nâng phẩm.', k0 > 0 ? 'vang' : 'xanh'));
+          // v2.3.7: dự báo khi cắn đan nâng phẩm trong túi + vì sao chưa tới Hoàn Mỹ
+          if (dp.thangDan) { const TD = dp.thangDan; const totD = TD.reduce((a, g) => Math.max(a, g.i), -1); const kD = TD.findIndex((g) => g.i === totD);
+            const gop = TD.slice(0, 12).reduce((a, g, k) => { const l = a[a.length - 1]; if (l && l.i === g.i) l.den = k; else a.push({ i: g.i, tu: k, den: k }); return a; }, []).map((x) => (x.tu ? '+' + x.tu : 'ngay') + (x.den > x.tu ? ' → +' + x.den : '') + ' tháng: ' + ngan(x.i)).join(' · ');
+            b.append(card('💊 Nếu cắn ' + dp.danTen.join(' + ') + ': xung kích ngay → ' + loai(TD[0].i),
+              'Đan nâng phẩm +' + ((dp.hdDan ?? 0) - (dp.hd0 ?? 0)) + ' bậc (game cho cắn tối đa 2 đan). 12 tháng tới:\n' + gop
+              + (kD > 0 ? '\n→ Chờ ' + kD + ' tháng rồi mới xung kích được ' + loai(totD) + '.' : (totD >= 3 ? '\n→ Xung kích ngay là được Hoàn Mỹ.' : '\n→ Trong 24 tháng tới không có tháng nào ra Hoàn Mỹ với đan này.')), totD >= 3 ? 'xanh' : 'vang')); }
+          const bd = dp.hdDan ?? dp.hd0;
+          if (typeof bd === 'number' && PC_MAX(bd) < 3) b.append(card('❓ Vì sao chưa ra Hoàn Mỹ', 'Phẩm đạo cơ = 1 + bậc linh căn (' + (dp.linhBac >= 0 ? '+' : '') + dp.linhBac + ') + bậc đan nâng phẩm − 1 nếu thiêu đốt ≥ 2 − 1 nếu xung kích sớm / chưa phá bình cảnh' + (dp.som ? ' (ĐANG BỊ −1: tu vi chưa đầy hậu kỳ hoặc chưa phá bình cảnh)' : '') + ', rồi cộng ngẫu nhiên theo tháng: 20% +1 bậc, 20% −1 bậc, 60% giữ nguyên. Cần tổng ≥ 3 để Hoàn Mỹ. Thể chất (Cửu Âm, Cửu U…) KHÔNG nằm trong công thức này. Nạp lại save không đổi được số tháng; chỉ chờ sang tháng khác mới đổi.', 'vang')); }
         b.append(chips('Cách gieo', [['goc', 'Gốc game (định sẵn theo save)'], ['that', 'Ngẫu nhiên thật mỗi lần']], (v) => (CFG.xx ? 'that' : 'goc') === v,
           (v) => { CFG.xx = v === 'that'; saveCfg(); DICE.reroll(); toast(CFG.xx ? 'Đột phá giờ ngẫu nhiên thật: 88% là 88%.' : 'Đã trả về cách gieo gốc của game.'); again(); }));
         b.append(el('div', S.sub, 'Ngẫu nhiên thật: mỗi lần game đổi trạng thái (kể cả khi nạp save), mod gieo lại số của bậc đang đứng bằng bộ ngẫu nhiên của máy, nên tỉ lệ hiện trên bảng là tỉ lệ thật và nạp lại save là có cơ hội mới. Chỉ đổi đúng số đó (cả mức nặng nhẹ khi thất bại), không đổi tỉ lệ, chỉ số hay đồ. Tắt là về như gốc.'));
@@ -13328,6 +13346,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🏅 2.5.6: Xúc xắc đột phá: dự báo phẩm đạo cơ giờ tính thêm khi cắn đan nâng phẩm đang có trong túi (Trúc Cơ Đan, Thiên Nguyên Quả…, tối đa 2 viên) và có thẻ "Vì sao chưa ra Hoàn Mỹ" tách từng phần: bậc linh căn, đan, xung kích sớm / chưa phá bình cảnh. Phẩm đạo cơ rút theo THÁNG nên nạp lại save không đổi được, chỉ chờ sang tháng khác; thể chất như Cửu Âm không ảnh hưởng. (Antigravity)',
 '⚡ 2.5.5: Sửa triệt để Canh đồ load chậm & báo nhầm đấu giá (vd Thiên Nguyên Quả): bỏ báo nhầm Đại hội đấu giá không có món, giữ đủ lịch Đại hội sắp mở & Đấu giá lâu/hành 2–3 năm đang mở, lọc trước loại kệ + bỏ tính đối thủ khi quét giúp nhanh gấp 100× và khớp 100% danh mục thật của game',
 '⚡ 2.5.4: Nâng cấp VIP Pro thành dịch chuyển tức thì không giới hạn — bấm Đi tới ở Canh đồ / Săn đồ / Cơ duyên là bay thẳng tới luôn (không chỉ ghim), xuyên biển / bỏ qua giới hạn cảnh giới & mây mù (không ảnh hưởng bí cảnh)',
 '⚡ 2.5.3: Thêm nút VIP Pro (bật/tắt 1 chạm trên thanh tiêu đề & Thêm → Cài đặt): di chuyển ngoài bản đồ tốn 0 năm để săn kịp đấu giá / sự kiện (không ảnh hưởng bí cảnh)',

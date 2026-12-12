@@ -1,15 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.5.5",
-  "ghi": "⚡ Sửa triệt để lỗi **Canh đồ load chậm** & **báo nhầm đấu giá không có đồ** (vd `Thiên Nguyên Quả`): bỏ báo nhầm Đại hội đấu giá không roll ",
+  "ver": "2.5.6",
+  "ghi": "🏅 Xúc xắc đột phá: dự báo phẩm đạo cơ giờ tính thêm khi cắn đan nâng phẩm đang có trong túi (Trúc Cơ Đan, Thiên Nguyên Quả…, tối đa 2 viên)",
   "moi": [
-    "⚡ Sửa triệt để lỗi **Canh đồ load chậm** & **báo nhầm đấu giá không có đồ** (vd `Thiên Nguyên Quả`): bỏ báo nhầm Đại hội đấu giá không roll trúng món từ `nodeHits`/`evTrack`, giữ đủ lịch Đại hội sắp mở trong `theGioi.lich` & các phiên Đấu giá lâu/hành 2–3 năm đang mở, lọc trước loại kệ (`canAuctionHoldAny`) + tạm bỏ bước tạo đối thủ (`withFastMakeLot`) giúp quét nhanh gấp 100× và khớp 100% lô hàng thật trong game (tự loại lô đã mua/hết trong `noiChon`)."
+    "🏅 Xúc xắc đột phá: dự báo phẩm đạo cơ giờ tính thêm khi cắn đan nâng phẩm đang có trong túi (Trúc Cơ Đan, Thiên Nguyên Quả…, tối đa 2 viên) và có thẻ \"Vì sao chưa ra Hoàn Mỹ\" tách từng phần: bậc linh căn, đan, xung kích sớm / chưa phá bình cảnh. Phẩm đạo cơ rút theo THÁNG nên nạp lại save không đổi được, chỉ chờ sang tháng khác; thể chất như Cửu Âm không ảnh hưởng. (Antigravity)"
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "NUMJh7H6KLB+oN2mZlyTdFbGOBUDoHpXkdVZovx2n0s=",
-    "mod.yaml": "FQUuMf44A6DwEj4f18MC4rrIVtPM1TU6jlEJ0t/pAaU=",
+    "main.js": "gGx0LwA0oo/sPvkr+E1T2ITRMdWj7tjb3irA6R6TpK0=",
+    "mod.yaml": "0zzFYqOrMGrA26HCH2CcqURNC+ynCGhmFOTAP016e/c=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-12T05:42:09.711Z"
+  "updatedAt": "2026-12-12T12:16:40.668Z"
 }
