@@ -1,15 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.5.8",
-  "ghi": "🔨 Canh đồ giờ chỉ tính và hiện **đấu giá**, mở tab là có ngay, hết đơ / văng game: bỏ phần dò sự kiện, quái rơi, kệ tiệm (một món có thể có",
+  "ver": "2.6.0",
+  "ghi": "Thẻ mới Dị linh căn (Ám, Băng, Lôi, Phong) hướng dẫn từ A đến Z và bộ xếp lưới mạnh nhất tính bằng sát thương thật",
   "moi": [
-    "🔨 Canh đồ giờ chỉ tính và hiện **đấu giá**, mở tab là có ngay, hết đơ / văng game: bỏ phần dò sự kiện, quái rơi, kệ tiệm (một món có thể có hơn 200 sự kiện nguồn, dò rất nặng mà gần như không ra đồ). Phiên đang mở và gần nhất lên đầu. Thông báo và vòng đánh dấu trên bản đồ của món đang canh cũng chỉ còn theo đấu giá."
+    "⚡ Thẻ mới Build → Dị linh căn (cạnh Tà đạo): cẩm nang từ A đến Z cho Ám, Băng, Lôi, Phong. Có thứ tự ra chiêu, nhánh ý cảnh, dị hỏa, thể chất, linh thú, danh sách việc nên làm ngay soi từ chính nhân vật của bạn, và lộ trình chiêu cần săn từ Trúc Cơ tới Hóa Thần.",
+    "🏆 Bộ xếp lưới mới: thử từng chiêu chính trên đúng màu ô, đúng huyệt kinh mạch của bạn rồi tính sát thương bằng hàm của game, không chấm điểm nữa. Xếp được cho đồ đang có, cho cảnh giới hiện tại, hoặc tính trước Nguyên Anh, Hóa Thần; chọn lối một đòn hay đánh dài; kèm hình lưới, món còn thiếu và chỗ tìm. Có trong thẻ Dị linh căn và đầu thẻ Build."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "Xv2shK1uDeBx8IUbW6mSTn3+xav7tgsnbj65dIB7nqw=",
-    "mod.yaml": "JChXxVUqO0G/wwveNy1AjreLALRySW6UYp1h9htcEIQ=",
+    "main.js": "aSUFY8yKnfax6NULiL00CMb+nnhiQUPqX+x+J0RdRIA=",
+    "mod.yaml": "f+vit9us3RMt3A2qtR+0dWz3Rtq9oxCGFyG60b0oxZQ=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-13T05:28:24.373Z"
+  "updatedAt": "2026-12-13T16:59:09.400Z"
 }

@@ -1,4 +1,4 @@
-// Tìm Đạo 2.5.8 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.6.0 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -15,7 +15,7 @@ window.__TD_BUNDLE = true;
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.5.8';
+  const VER = '2.6.0';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -25,7 +25,7 @@ window.__TD_BUNDLE = true;
   let GOP = false;
   const HB = () => (GOP && window.__TD_HTT) || null;
   const NUT = () => (GOP ? 'nút mèo' : 'nút 道');
-  const MUC_HTT = { cd: ['tl', 'tdcd'], tl: ['tl', 'tdbq'], ch: ['tl', 'tdch'], bd: ['bd', 'tdbd'], ta: ['bd', 'tdta'], cp: ['bd', 'tdcp'], tb: ['bd', 'tdtb'], nl: ['bd', 'tdnl'], san: ['tim', 'tdsan'], coso: ['th', 'tdcs'], lt: ['th', 'tdlt'], ng: ['th', 'tdng'], cs: ['them', 'tdluu'], cai: ['them', 'tdcai'], sk: ['th', 'tdsk'] };
+  const MUC_HTT = { cd: ['tl', 'tdcd'], tl: ['tl', 'tdbq'], ch: ['tl', 'tdch'], bd: ['bd', 'tdbd'], ta: ['bd', 'tdta'], dl: ['bd', 'tddl'], cp: ['bd', 'tdcp'], tb: ['bd', 'tdtb'], nl: ['bd', 'tdnl'], san: ['tim', 'tdsan'], coso: ['th', 'tdcs'], lt: ['th', 'tdlt'], ng: ['th', 'tdng'], cs: ['them', 'tdluu'], cai: ['them', 'tdcai'], sk: ['th', 'tdsk'] };
   const moMuc = (m) => { CFG.muc = m; saveCfg(); const h = HB(); if (h && MUC_HTT[m]) { safe(() => h.open(MUC_HTT[m][0], MUC_HTT[m][1])); return; } WIN.open(); };
   const dangMo = () => { const h = HB(); return h ? !!safe(() => h.isOpen(), false) : !!WIN.el; };
   const neo = () => { const h = HB(); return h ? safe(() => h.fab(), null) : FAB; };
@@ -35,7 +35,7 @@ window.__TD_BUNDLE = true;
   const CFG = Object.assign({ san: [], he: [], loai: 'tat', cg: 'gan', min: 1, tab: 'cp', cdSort: 'gan', fab: null, win: null, nlKind: null, pkCg: 'gan', pkMin: 1, pkLoai: 'tat', sanLoai: 'tat', taRole: 'dot', taSchool: 'all', taCg: 'gan', taFit: 0, taGuideSchool: 'auto', taNatalMode: 'phai', taNatalCg: 'gan', taAutoMode: 'balanced', revSelf: ['kiem'], revDe: [], revPath: 'auto' }, lsGet('cfg', {}));
   CFG.open = Object.assign({ hb: true, rev: true, sm: true, tong: true, nguon: false, cp: true, cd: true, dan: true, chuong: true, ch8: false, phai: true, luat: false, bo: true, tb: false, bm: false, nghe: true, dtran: true, bp: true, xx: false, san: true, buon: true, ban: false, lsk: true, giu: true,
     tay: true, lotrinh: true, benmau: false, pk: true, nlTong: true, nlLo: true, nlMon: false, nlLoai: false, nlLuat: false, nlCon: true, nlSan: true, nlHuyetMach: true, nlBuildChuan: true, reset: true,
-    taStatus: true, taAuto: true, taSkills: true, taBuild: true, taNatal: true, taStealth: false, taGuide: false }, CFG.open || {});
+    taStatus: true, taAuto: true, taSkills: true, taBuild: true, taNatal: true, taStealth: false, taGuide: false, xepTop: true, dlChoi: true, dlViec: true, dlXep: true, dlLo: false, dlPet: false }, CFG.open || {});
   const saveCfg = () => lsSet('cfg', CFG);
   const toast = (t) => safe(() => TT.ui.toast(t));
 
@@ -918,13 +918,15 @@ window.__TD_BUNDLE = true;
       for (const k of Object.keys(it.bi_dong || {})) p.bd[k] = (p.bd[k] || 0) + 1; }
     PHAI = { ct, by }; return PHAI; };
   const AI_TEN = { execute: 'dồn đòn kết liễu kẻ còn ít máu', sustain: 'trụ lâu, tự hồi khi máu xuống', control_first: 'khống chế đối thủ trước rồi mới đánh', dot_first: 'rải sát thương theo lượt (thiêu, độc, hàn) rồi bào máu' };
-  const BD_TEN = { toc_do: 'tốc độ tu luyện', khi_huyet: 'khí huyết', ho_the: 'hộ thể', chi_so: 'chỉ số', khang_tam_ma: 'kháng tâm ma', dot_pha: 'trợ đột phá', an_tuc: 'ẩn tức' };
+  const BD_TEN = { toc_do: 'tốc độ tu luyện', khi_huyet: 'khí huyết', ho_the: 'hộ thể', chi_so: 'chỉ số', khang_tam_ma: 'kháng tâm ma', dot_pha: 'trợ đột phá', an_tuc: 'ẩn tức', phap_luc: 'pháp lực', vu_khi_uy: 'uy vũ khí' };
+  const VK_TEN = { kiem: 'kiếm', dao: 'đao', trong_binh: 'trọng binh', am_khi: 'ám khí' };
   const effTen = (e) => String(safe(() => C('combat/combat_status').effectDescription(e), '') || e.kind).split(' · ')[0];
   const DANG_TEN = { cong: 'Công', thu: 'Thủ', khong_che: 'Khống chế', hoi_phuc: 'Hồi phục' };
   const dangTen = (d) => { const v = safe(() => C('kernel/labels').DANG_CHIEU[d], null); return (v && typeof v === 'object' ? v.ten : v) || DANG_TEN[d] || d || ''; };
-  const pctK = ['khi_huyet', 'ho_the', 'toc_do', 'dot_pha', 'khang_tam_ma'];
+  const pctK = ['phap_luc', 'khi_huyet', 'ho_the', 'toc_do', 'dot_pha', 'khang_tam_ma'];
   const bdText = (bd) => { if (!bd) return ''; const st = safe(() => C('kernel/labels').TEN_CHI_SO, null) || {}; const o = [];
     for (const [k, v] of Object.entries(bd)) { if (k === 'chi_so') { for (const [s, x] of Object.entries(v || {})) o.push((st[s] || s) + ' +' + num(x, 2)); continue; }
+      if (k === 'vu_khi_uy') { for (const [s, x] of Object.entries(v || {})) o.push('uy ' + (VK_TEN[s] || s) + ' +' + num(x * 100, 1) + '%'); continue; }
       if (typeof v === 'number') o.push((BD_TEN[k] || k) + ' +' + (pctK.includes(k) && Math.abs(v) < 1 ? num(v * 100, 1) + '%' : num(v, 2))); }
     return o.join(', '); };
   const chieuText = (c) => (c ? '«' + (c.ten || '?') + '» ' + dangTen(c.dang).toLowerCase() + ', uy ' + num(c.uy, 2) + (c.dot ? ', 🔥 đốt ' + c.dot + ' ma niệm' : '') + (c.nap ? ', 🩸 nạp +' + c.nap + ' ma niệm' : '') + (c.ma_hoa || c.maHoa ? ', ⚡ ma hóa' : '') + (c.effects?.length ? ', ' + c.effects.map(effTen).join(', ') : '') + (c.scope === 'all' ? ', đánh cả phe' : '') : '');
@@ -1483,7 +1485,7 @@ window.__TD_BUNDLE = true;
 
     // v1.9: bố cục nhóm ở dưới (vùng ngón cái) + hàng mục ở trên, như Hỗ Trợ Tân Thủ 4.x
     const NHOM = [
-      { k: 'tl', ten: 'Tu luyện', han: '修', items: [['cd', '✨ Cơ duyên'], ['tl', '🧘 Bế quan & đan'], ['ch', '🧱 Chướng'], ['bd', '⚔ Build'], ['ta', '☠ Tà đạo'], ['cp', '📖 Công pháp']] },
+      { k: 'tl', ten: 'Tu luyện', han: '修', items: [['cd', '✨ Cơ duyên'], ['tl', '🧘 Bế quan & đan'], ['ch', '🧱 Chướng'], ['bd', '⚔ Build'], ['ta', '☠ Tà đạo'], ['dl', '⚡ Dị linh căn'], ['cp', '📖 Công pháp']] },
       { k: 'san', ten: 'Săn đồ', han: '尋', items: [['san', '🎯 Săn đồ'], ['tb', '🛡 Trang bị & Bộ'], ['nl', '🐾 Ngự linh']] },
       { k: 'tg', ten: 'Thế gian', han: '塵', items: [['coso', '🏪 Cơ sở gần'], ['sk', '📅 Sự kiện'], ['lt', '💰 Linh thạch'], ['ng', '⚗ Nghề phụ']] },
       { k: 'them', ten: 'Thêm', han: '雜', items: [['cs', '☁ Lưu & kiếp'], ['cai', '⚙ Cài đặt']] } ];
@@ -1514,7 +1516,7 @@ window.__TD_BUNDLE = true;
       }
       if (!CO_DINH) root.append(tabBar());
       const m = muc();
-      const T = { cd: tabCoDuyen, cp: tabCongPhap, tl: tabTuLuyen, ch: tabChuong, bd: tabBuild, ta: tabTaDao, nl: tabNguLinh, tb: tabTrangBi, ng: tabNghe, lt: tabLinhThach, cs: tabCloud, san: tabSan, coso: tabCoSo, cai: tabCaiDat, sk: tabSuKien }[m] || tabCoDuyen;
+      const T = { cd: tabCoDuyen, cp: tabCongPhap, tl: tabTuLuyen, ch: tabChuong, bd: tabBuild, ta: tabTaDao, dl: tabDiLinhCan, nl: tabNguLinh, tb: tabTrangBi, ng: tabNghe, lt: tabLinhThach, cs: tabCloud, san: tabSan, coso: tabCoSo, cai: tabCaiDat, sk: tabSuKien }[m] || tabCoDuyen;
       const t0 = performance.now();
       try { T(root, ctx); } catch (e) { root.append(card('Lỗi khi vẽ', String((e && e.message) || e) + '\nGame có thể vừa cập nhật. Bấm ⟳ hoặc báo lại kèm dòng này.', 'do')); }
       const ms = performance.now() - t0;
@@ -2774,8 +2776,316 @@ window.__TD_BUNDLE = true;
     })();
     const sao = (n) => (n ? '★'.repeat(n) + '☆'.repeat(3 - n) : '—');
 
+    // ════════ v2.6: ⚙ bộ xếp lưới thật (luyện kim mô phỏng). Luật chép từ computeMeridians của game, kết quả cuối luôn tính lại bằng hàm của game. ════════
+    const XEP = (() => {
+      const KM = () => TT.src['core/character/kinh_mach'];
+      const GOC = { loi: 'moc', phong: 'moc', bang: 'thuy', am: 'thuy' }, SINH = { moc: 'hoa', hoa: 'tho', tho: 'kim', kim: 'thuy', thuy: 'moc' }, KHAC = { kim: 'moc', moc: 'tho', tho: 'thuy', thuy: 'hoa', hoa: 'kim' };
+      const goc = (h) => GOC[h] || h;
+      const sinh = (a, b) => a !== 'vo_sac' && b !== 'vo_sac' && SINH[goc(a)] === goc(b);
+      const khac = (a, b) => a !== 'vo_sac' && b !== 'vo_sac' && KHAC[goc(a)] === goc(b);
+      const hopLo = (A, B) => A.some((a) => B.some((b) => (a === 'vo_sac' || b === 'vo_sac' ? a === b : goc(a) === goc(b) || sinh(a, b))));
+      const hes = (it) => (it.he?.length ? it.he : ['vo_sac']);
+      const laTa = (it) => (it.tag || []).some((t) => ['ma', 'thi', 'quy', 'doc', 'hop_hoan', 'nghich', 'ta', 'huyet'].includes(t));
+      const laDb = (it) => (it.tag || []).includes('di_bao');
+      const rieng = (it) => (it.tag || []).some((t) => t === 'chi_khai_bao' || t === 'rieng_bi_canh');
+      const oMon = (it) => (it.hinh || []).reduce((a, r) => a + [...r].filter((c) => c !== '.').length, 0);
+      const laMon = (it) => (it.loai === 'cong_phap' || it.loai === 'phap_khi') && it.hinh?.length;
+      // bậc sinh: mảnh sinh kém phẩm hơn món được sinh thì chỉ còn 2/3, 1/3, 0 (di bảo luôn đủ)
+      const bac = (it) => (laDb(it) ? 5 : Math.max(0, (it.pham_cap || 1) - 2));
+      const WT = [1, 2 / 3, 1 / 3, 0];
+      const sinhDu = (g, m) => WT[Math.min(3, laDb(g) ? 0 : Math.max(0, bac(m) - bac(g)))];
+      // mở màn: tổng hệ số cộng cho đòn đầu
+      const moMan = (it, vk) => (it.net || []).reduce((a, p) => a + (p.on === 'battleStart' && p.do === 'nextUy' && (!p.weapon || p.weapon === vk) ? p.ratio || 0 : 0), 0);
+      const tiepDon = (it, he, vk) => (it.net || []).reduce((a, p) => a + (p.do === 'nextUy' && p.on === 'cast' && !p.own && (!p.weapon || p.weapon === vk) && (!p.he || p.he.some((h) => he.includes(h))) ? p.ratio || 0 : 0), 0);
+
+      const chonPool = (ct, hero, o) => { const H = hes(hero), set = ct.setOfItem?.get(hero.id); const out = [];
+        for (const it of ct.items.values()) { if (!laMon(it) || it.id === hero.id || it.id === o.natal || !o.loc(it)) continue;
+          const n = oMon(it), Hi = hes(it), bd = it.bi_dong || {}; let s = 0;
+          const gen = Hi.some((a) => H.some((b) => sinh(a, b))), cungBo = set && ct.setOfItem.get(it.id) === set;
+          if (gen || cungBo) s += 0.15 * (cungBo && !gen ? 1 : sinhDu(it, hero)) * 1.6;
+          s += (bd.phap_luc || 0) * 1.7; s += (bd.vu_khi_uy?.[hero.vu_khi] || 0) * 1.7; s += moMan(it, hero.vu_khi) * 0.35 + tiepDon(it, H, hero.vu_khi) * 0.3;
+          if (it.loai === 'cong_phap' && hopLo(Hi, H)) s += 0.06;
+          s += ((bd.khi_huyet || 0) * 0.5 + (bd.ho_the || 0) * 0.8) * (o.ben ? 1 : 0.2);
+          if (it.chieu?.dang === 'cong' && Hi.some((h) => H.includes(h))) s += (it.chieu.uy || 0) * (o.ben ? 0.22 : 0.05);
+          if (Hi.some((a) => H.some((b) => khac(a, b)))) s -= 0.12;
+          if (s > 0.03) out.push([s / Math.pow(n, 0.45), it]); }
+        return out.sort((a, b) => b[0] - a[0]).slice(0, o.soMon || 34).map((x) => x[1]); };
+
+      // nhường cho game vẽ giữa chừng; dùng MessageChannel vì setTimeout bị trình duyệt bóp còn 1 lần/giây khi thẻ ẩn
+      const nhuong = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+      // xếp quanh một chiêu chính
+      const xepQuanh = async (nv, ct, hero, o) => {
+        const K = KM(), tc = K.theChatCua(ct, nv), kh = K.docKhuon(tc), R = kh.rong, N = kh.vung.length, lo = tc.dac_tinh?.kinh_lo_toi_da ?? K.KINH_LO_TOI_DA ?? 5;
+        const mo = new Uint8Array(N); kh.vung.forEach((z, i) => { if (z >= 0 && i !== kh.danDien && nv.kinhMach.trangThai[i] === 'thong') mo[i] = 1; });
+        const huyet = new Set([...(K.acupointsOf ? K.acupointsOf(kh, nv.kinhMach) : [...(nv.kinhMach.huyetGoc || []), ...(nv.kinhMach.huyetThem || [])])]);
+        const nb = Array.from({ length: N }, (_, i) => (kh.vung[i] < 0 ? [] : K.hangXom(kh, i)));
+        const its = [hero, ...chonPool(ct, hero, o)], M = its.length, H = hes(hero), vk = hero.vu_khi;
+        const thuan = its.map((it) => (o.thuan ? o.thuan(it) : 1));
+        const P = its.map((it) => { const L = [], seen = new Set(); for (let xoay = 0; xoay < 4; xoay++) { const heO = K.heTungO(it, xoay); for (let y = 0; y < kh.cao; y++) for (let x = 0; x < R; x++) {
+          const c = K.oCuaManh(kh, { item: it.id, x, y, xoay }, it); if (!c || !c.every((z) => mo[z])) continue; const key = c.map((z, i) => [z, heO[i]].join()).sort().join('|'); if (seen.has(key)) continue; seen.add(key);
+          const nh = c.filter((z) => huyet.has(z)).length; L.push({ x, y, xoay, c, heO, st: (0.85 + 0.45 * c.reduce((a, z, i) => a + K.doHop(heO[i], nv.kinhMach.mau[z], nv.linhCan), 0) / c.length) * (nh ? 2 + 0.25 * (nh - 1) : 1) }); } } return L; });
+        if (!P[0].length) return null;
+        const bo = its.map((it) => ct.setOfItem?.get(it.id) || null), cp = its.map((it) => it.loai === 'cong_phap'), hop = its.map((it) => hopLo(hes(it), H)), nt = its.map((it) => (hes(it).some((a) => hes(it).some((b) => sinh(a, b))) ? 1.1 : 1));
+        const W = its.map((m) => Float32Array.from(its.map((g) => sinhDu(g, m))));
+        const pl = its.map((it, i) => (it.bi_dong?.phap_luc || 0) * thuan[i]), vu = its.map((it, i) => (vk ? it.bi_dong?.vu_khi_uy?.[vk] || 0 : 0) * thuan[i]), om = its.map((it) => moMan(it, vk) + tiepDon(it, H, vk) * 0.5);
+        const ben = its.map((it, i) => ((it.bi_dong?.khi_huyet || 0) + (it.bi_dong?.ho_the || 0) * 1.5 + (['thu', 'hoi_phuc', 'khong_che'].includes(it.chieu?.dang) ? it.chieu.uy * 0.03 : 0)) * thuan[i]);
+        const cong = its.map((it, i) => (i && it.chieu?.dang === 'cong' ? (it.chieu.uy / Math.sqrt(1 + (it.chieu.hoi || 0))) * thuan[i] * (hes(it).some((h) => H.includes(h)) ? 1 : 0.8) : 0));
+        const wB = o.ben ? 0.9 : 0.12, wC = o.ben ? 0.5 : 0.08;
+        const own = new Int16Array(N).fill(-1), at = new Array(M).fill(null);
+        const gen = new Uint8Array(M * M), kh2 = new Uint8Array(M * M), ke = new Uint8Array(M * M), g0 = new Uint8Array(M), th = new Uint8Array(M), hs = new Float32Array(M);
+        const danh = () => { const D = []; for (let i = 0; i < M; i++) if (at[i]) D.push(i); if (!at[0]) return -9;
+          for (const i of D) { g0[i] = 0; th[i] = 0; for (const j of D) { const k = i * M + j; gen[k] = kh2[k] = ke[k] = 0; } }
+          for (const i of D) { const p = at[i]; for (let q = 0; q < p.c.length; q++) for (const z of nb[p.c[q]]) { if (z === kh.danDien) { g0[i] = 1; continue; } const j = own[z]; if (j < 0 || j === i) continue; const k = i * M + j; ke[k] = 1; if (bo[i] && bo[i] === bo[j]) { gen[k] = 1; continue; }
+            const pj = at[j], a = pj.heO[pj.c.indexOf(z)], b = p.heO[q]; if (sinh(a, b)) gen[k] = 1; if (khac(a, b)) kh2[k] = 1; } }
+          const Q = D.filter((i) => g0[i] && cp[i]); for (const i of Q) th[i] = 1; for (let h = 0; h < Q.length; h++) for (const j of D) if (!th[j] && cp[j] && ke[Q[h] * M + j]) { th[j] = 1; Q.push(j); }
+          for (const i of D) if (!cp[i]) { th[i] = g0[i]; if (!th[i]) for (const j of Q) if (ke[i * M + j]) { th[i] = 1; break; } }
+          if (!th[0]) return -6;
+          let spell = 1, weap = 1, open = 1 + (o.moY || 0), B = 0, C = 0, dem = 0;
+          for (const i of D) { if (!th[i]) { dem++; continue; } let s = 1; for (const j of D) if (th[j] && j !== i) { const k = i * M + j; if (gen[k]) s += 0.15 * (bo[i] && bo[i] === bo[j] ? Math.max(W[i][j], 0) : W[i][j]); else if (kh2[k]) s -= 0.15; }
+            const v = at[i].st * Math.max(0.4, s) * nt[i]; hs[i] = v; if (i) { spell += pl[i] * v; weap += vu[i] * v; B += ben[i] * v; C += cong[i] * v; } open += om[i]; }
+          let kl = 0; if (!cp[0]) { let bud = 220; const vis = new Uint8Array(M); const di = (i, c) => { if (kl >= lo || bud-- <= 0) return; vis[i] = 1; const n = c + (hop[i] ? 1 : 0); if (ke[i * M] && n > kl) kl = Math.min(lo, n); for (const j of Q) if (!vis[j] && ke[i * M + j]) di(j, n); vis[i] = 0; }; for (const i of Q) if (g0[i]) di(i, 0); }
+          const uy = hs[0] * (1 + 0.1 * kl) * thuan[0];
+          return Math.log(uy * spell * weap * open) + wB * Math.log(1 + B) + wC * Math.log(1 + C / uy) - 0.03 * dem; };
+        let sd = (o.seed || 1) * 7919 + 11; const rnd = () => { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; };
+        const bo1 = (i) => { if (at[i]) { for (const z of at[i].c) own[z] = -1; at[i] = null; } }, dat = (i, p) => { at[i] = p; for (const z of p.c) own[z] = i; };
+        let best = null, bs = -1e9, it = 0, nghiTong = 0; const t00 = performance.now(), vong = Math.max(1, Math.round(o.ms / 3500));
+        for (let v = 0; v < vong; v++) { for (let i = 0; i < M; i++) bo1(i); dat(0, P[0][Math.floor(rnd() * P[0].length)]); let cur = danh(); let nghi = performance.now();
+          for (let ph = 0; ph < 1;) { if (it % 64 === 0) { const now = performance.now(); ph = (now - nghiTong - t00 - (v * o.ms) / vong) / (o.ms / vong); if (now - nghi > 24) { if (o.dung && o.dung()) return null; o.tick && o.tick((now - nghiTong - t00) / o.ms); const n0 = performance.now(); await nhuong(); nghi = performance.now(); nghiTong += nghi - n0; } } it++;
+            const T = 0.22 * Math.pow(Math.max(0, 1 - ph), 1.6) + 0.0015; let k = Math.floor(rnd() * M); if (!P[k].length) continue; const cu = at.slice();
+            if (at[k] && k && rnd() < 0.12) bo1(k); else { let p = P[k][Math.floor(rnd() * P[k].length)]; if (k && at[0] && rnd() < 0.6) for (let t = 0; t < 7; t++) { const q = P[k][Math.floor(rnd() * P[k].length)]; if (q.c.some((z) => nb[z].some((y) => own[y] === 0)) && !q.c.some((z) => own[z] === 0)) { p = q; break; } }
+              bo1(k); for (const z of p.c) if (own[z] >= 0) bo1(own[z]); dat(k, p); }
+            const sc = danh(); if (sc >= cur || rnd() < Math.exp((sc - cur) / T)) { cur = sc; if (sc > bs) { bs = sc; best = at.slice(); } }
+            else { for (let i = 0; i < M; i++) if (at[i] !== cu[i]) bo1(i); for (let i = 0; i < M; i++) if (at[i] !== cu[i] && cu[i]) dat(i, cu[i]); } } }
+        if (!best) return null;
+        return { hero: hero.id, diem: bs, luot: it, manh: best.map((p, i) => (p ? { item: its[i].id, x: p.x, y: p.y, xoay: p.xoay } : null)).filter(Boolean) };
+      };
+      return { xepQuanh, laTa, laDb, rieng, laMon, oMon, hes, goc, sinh, khac, moMan, SINH };
+    })();
+
+    // ════════ v2.6: ⚙ Xếp lưới mạnh nhất (dùng chung cho thẻ Build và thẻ ⚡ Dị linh căn) ════════
+    const XL = { run: null, luu: null };
+    const xepLuu = () => XL.luu || (XL.luu = lsGet('xep', {}) || {});
+    const VK_Y = { kiem: 'kiem', dao: 'dao', trong_binh: 'trong', am_khi: 'am_khi' };
+    const Y_TEN = { kiem: 'Kiếm ý', dao: 'Đao ý', trong: 'Chùy ý', am_khi: 'Châm ý', the: 'Thể ý', tu_bi: 'Từ bi ý', ngu: 'Ngự ý', ngu_hanh: 'Ngũ hành ý' };
+    const yTen = (k) => Y_TEN[k] || heTen(k) + ' ý';
+    const HOA_BAC = { 2: 1, 3: 2, 4: 3, 5: 5 }, Y_DIEM = { 2: 0, 3: 300, 4: 700, 5: 1500 };
+    const hoaCua = (ct, he, cg) => { let r = null; for (const it of ct.items.values()) if (it.di_hoa && (it.he || []).includes(he) && (it.canh_gioi || 0) <= cg && (!r || (it.he.length === r.he.length ? (it.canh_gioi || 0) > (r.canh_gioi || 0) : it.he.length < r.he.length))) r = it; return r; };
+    const khuonNv = (ct, nv) => { const K = C('character/kinh_mach'); return K.docKhuon(K.theChatCua(ct, nv)); };
+    const monCo = (nv) => new Set([...Object.keys(nv.tuiDo || {}).filter((k) => nv.tuiDo[k] > 0), ...(nv.kinhMach?.manh || []).map((m) => m && m.item).filter(Boolean)]);
+    // nhân vật giả định để tính trước: bản sao, không đụng vào save
+    const nvGia = (ctx, cg, hero, yk) => {
+      const nv0 = ctx.run.nhanVat, v = JSON.parse(JSON.stringify(nv0)), ct = ctx.content; const sau = cg > nv0.canhGioi;
+      v.thuongThe = 0; v.familiars = []; v.familiarSlots = []; v.petSlot = null;
+      if (sau) { v.canhGioi = cg; v.tieuCanhGioi = 3; const kh = khuonNv(ct, v); v.kinhMach.trangThai = kh.vung.map((z, i) => (z >= 0 && z <= cg ? 'thong' : v.kinhMach.trangThai[i] || 'an')); }
+      v.kinhMach.mastery = {}; v.kinhMach.wornYears = {};
+      if (Y_DIEM[cg]) { v.intentPoints = { [yk]: Math.max(Y_DIEM[cg], nv0.intentPoints?.[yk] || 0) }; v.mainIntent = yk; }
+      if (cg >= 4) { v.intentBranch = { [yk]: 'a' }; v.diTuong = yk; }
+      const h = (hero.he || []).map((x) => hoaCua(ct, x, cg)).find(Boolean);
+      if (h && cg >= 2) { v.fire = { id: h.id, refined: true, tier: HOA_BAC[cg] || 1, exp: 0 }; v.tuiDo[h.id] = 1; }
+      if (v.natal && sau) { v.natal.grade = Math.min(7, Math.max(v.natal.grade, Math.min(cg + 2, (v.natal.base || 5) + 2))); v.natal.exp = Math.max(v.natal.exp || 0, { 3: 30, 4: 90, 5: 200 }[cg] || 0); }
+      return { v, hoa: h };
+    };
+    const lapLuoi = (v, manh, vm) => { v.kinhMach.manh = manh.map((m) => ({ ...m })); for (const m of manh) { v.tuiDo[m.item] = 1; if (vm) v.kinhMach.wornYears[m.item] = 600; } return v; };
+    const soTran = (v, ct, hero) => {
+      const u = fn('combat/setup', 'taoBenTa')(v, ct); const cs = (u.chieu || []).filter((c) => c.dang === 'cong');
+      const c = cs.find((x) => String(x.id || x.item || '').split('#')[0] === hero.id && !x.natal) || cs.find((x) => x.ten === hero.chieu.ten); if (!c) return null; return gocTran(u, cs, c, hero.vu_khi);
+    };
+    const gocTran = (u, cs, c, vk) => {
+      const mo = 1 + (u.perks || []).reduce((a, p) => a + (p.on === 'battleStart' && p.do === 'nextUy' && (!p.weapon || p.weapon === vk) ? p.ratio || 0 : 0), 0);
+      return { ten: c.ten, uy: Math.round(c.uy), mo, dau: Math.round(c.uy * mo), phi: c.phi, hoi: c.hoi || 0, ll: Math.round(u.linhLucToiDa || 0), llm: Math.round(u.linhLucMoiLuot || 0), hp: Math.round(u.khiHuyetToiDa || 0), xuyen: c.pierce || 0,
+        khac: cs.filter((x) => x !== c && x.uy > 0 && (x.hoi || 0) < 90).sort((a, b) => b.uy - a.uy).slice(0, 4).map((x) => [x.ten, Math.round(x.uy)]) };
+    };
+    // lưới đang đeo thật, đúng ý cảnh / hỏa / thuần thục hiện có
+    const tranNay = (ctx) => { const ct = ctx.content, u = fn('combat/setup', 'taoBenTa')({ ...ctx.run.nhanVat, thuongThe: 0 }, ct); const cs = (u.chieu || []).filter((c) => c.dang === 'cong'); const c = cs.filter((x) => (x.hoi || 0) < 90).sort((a, b) => b.uy - a.uy)[0]; if (!c) return null; return gocTran(u, cs, c, ct.items.get(String(c.item || '').split('#')[0])?.vu_khi); };
+    const yCua = (hero, he) => [...new Set([he && (hero.he || []).includes(he) ? he : (hero.he || [])[0], VK_Y[hero.vu_khi]].filter((k) => k && k !== 'vo_sac'))];
+    const diemThuc = (s, kieu) => (kieu === 'ben' ? (s.uy / Math.sqrt(1 + s.hoi)) * Math.pow(1 + s.khac.reduce((a, x) => a + x[1], 0) / s.uy, 0.5) * Math.pow(s.hp, 0.45) : s.dau);
+
+    // o: { he, cg, co (chỉ đồ đang có), kieu, hero (id), ta, db }
+    const xepChay = async (ctx, o, R) => {
+      const ct = ctx.content, nv = ctx.run.nhanVat, co = monCo(nv); const cgT = Math.max(o.cg, nv.canhGioi);
+      const loc = (it) => {
+        if (!o.ta && XEP.laTa(it)) return false;
+        if (o.co) return co.has(it.id) && (it.canh_gioi || 0) <= nv.canhGioi;
+        if ((it.canh_gioi || 0) > cgT) return false;
+        return co.has(it.id) || ((o.db || !XEP.laDb(it)) && !XEP.rieng(it));
+      };
+      const dt = fn('character/kinh_mach', 'theChatCua')(ct, nv).dac_tinh || {}, DH = fn('character/kinh_mach', 'doHop'); const mau = nv.kinhMach.mau.filter(Boolean);
+      // ước nhanh để lọc chiêu đáng thử (số thật tính sau bằng hàm của game)
+      const est = (it) => { const H = XEP.hes(it); const f = Math.max(...H.map((h) => mau.reduce((a, c) => a + DH(h, c, nv.linhCan), 0))) / mau.length; const bac = XEP.laDb(it) ? cgT : Math.min(cgT, Math.max(0, (it.pham_cap || 1) - 2));
+        return (it.chieu.uy || 0) * (0.85 + 0.45 * Math.min(1, f * 1.6)) * Math.pow(1.75, bac) * (1 + Math.max(0, ...H.map((h) => dt.uy_luc_he?.[h] || 0))) * (it.vu_khi === 'kiem' ? 1.25 + (dt.kiem_uy_luc || 0) : 1); };
+      let ung = [...ct.items.values()].filter((it) => XEP.laMon(it) && it.chieu?.dang === 'cong' && it.id !== nv.natal?.item && loc(it) && (!o.he || (it.he || []).includes(o.he)));
+      if (o.hero) ung = ung.filter((it) => it.id === o.hero);
+      ung.sort((a, b) => est(b) - est(a)); ung = ung.slice(0, o.he ? 7 : 14);
+      if (!ung.length) return { loi: o.hero ? 'Chiêu này không hợp điều kiện đang chọn (cảnh giới, tà công, đồ đang có).' : 'Không có chiêu công nào hợp điều kiện này.' };
+      const vm = cgT >= 5 && cgT > nv.canhGioi;
+      const thu = async (hero, ms, seed, p0, p1) => {
+        let b = null;
+        for (const yk of yCua(hero, o.he)) {
+          const g = nvGia(ctx, cgT, hero, yk);
+          if (b) { const s = soTran(lapLuoi(g.v, b.manh, vm), ct, hero); if (s && diemThuc(s, o.kieu) > b.d) b = { ...b, s, yk, d: diemThuc(s, o.kieu) }; continue; }
+          const r = await XEP.xepQuanh(g.v, ct, hero, { loc, ms, seed, natal: nv.natal?.item, ben: o.kieu === 'ben', moY: yk === 'am' && cgT >= 4 ? 0.5 : 0, dung: () => R.dung, tick: (x) => { R.pct = p0 + (p1 - p0) * Math.min(1, x); R.txt = hero.ten; } });
+          if (!r) return null;
+          const s = soTran(lapLuoi(g.v, r.manh, vm), ct, hero); if (s) b = { hero: hero.id, manh: r.manh, s, yk, d: diemThuc(s, o.kieu), hoa: g.hoa?.id };
+        }
+        return b;
+      };
+      let L = [];
+      for (let i = 0; i < ung.length; i++) { const r = await thu(ung[i], ung.length > 1 ? 900 : 1800, 1, (0.45 * i) / ung.length, (0.45 * (i + 1)) / ung.length); if (R.dung) return null; if (r) L.push(r); }
+      if (!L.length) return { loi: 'Lưới chưa đủ ô thông để đặt chiêu nào.' };
+      L.sort((a, b) => b.d - a.d); const nT = Math.min(2, L.length), lan = nT > 1 ? 2 : 4;
+      for (let k = 0; k < nT; k++) for (let q = 0; q < lan; q++) { const n0 = nT * lan, i = k * lan + q; const r = await thu(ct.items.get(L[k].hero), 3600, 2 + q, 0.45 + (0.55 * i) / n0, 0.45 + (0.55 * (i + 1)) / n0); if (R.dung) return null; if (r && r.d > L[k].d) L[k] = r; }
+      L.sort((a, b) => b.d - a.d); const b = L[0];
+      // số thật ngay lúc này: đúng ý cảnh, hỏa, thuần thục đang có
+      let nay = null;
+      if (cgT === nv.canhGioi) { const v = JSON.parse(JSON.stringify(nv)); v.thuongThe = 0; const wy = v.kinhMach.wornYears || {}; const ms = v.kinhMach.mastery || (v.kinhMach.mastery = {});
+        for (const m of b.manh) { v.tuiDo[m.item] = 1; if (!(m.item in wy) && !(m.item in ms)) ms[m.item] = 0; } v.kinhMach.manh = b.manh.map((m) => ({ ...m })); nay = safe(() => soTran(v, ct, ct.items.get(b.hero)), null); }
+      return { b, nay, L: L.map((x) => [x.hero, x.s.uy, x.s.dau, x.s.hoi]), cg: cgT, sau: cgT > nv.canhGioi, nam: Math.floor(ctx.run.nam), mo: nv.kinhMach.trangThai.filter((t) => t === 'thong').length };
+    };
+
+    const veLuoi = (ctx, kq) => {
+      const ct = ctx.content; const v = lapLuoi(nvGia(ctx, kq.cg, ct.items.get(kq.b.hero), kq.b.yk).v, kq.b.manh, kq.sau && kq.cg >= 5);
+      const KM = C('character/kinh_mach'), kh = khuonNv(ct, v), km = KM.tinhKinhMach(v, ct); const H = new Set(KM.acupointsOf ? KM.acupointsOf(kh, v.kinhMach) : [...(v.kinhMach.huyetGoc || []), ...(v.kinhMach.huyetThem || [])]);
+      const chu = {}, ten = []; km.manh.forEach((m) => { if (!m) return; const c = String.fromCharCode(65 + ten.length); ten.push({ c, m }); for (const o of m.o) chu[o] = { c, m, chinh: m.item.id === kq.b.hero }; });
+      const w = el('div', 'display:grid;grid-template-columns:repeat(' + kh.rong + ',minmax(0,30px));gap:2px;justify-content:center;margin:4px 0');
+      kh.vung.forEach((z, i) => {
+        const mo = z >= 0 && v.kinhMach.trangThai[i] === 'thong', o = chu[i]; let css = 'aspect-ratio:1;display:grid;place-items:center;position:relative;border-radius:3px;font-weight:700;' + F(13);
+        if (z < 0) css += ';visibility:hidden'; else if (i === kh.danDien) css += ';border:2px solid var(--chu-do,#7a1f1a);box-sizing:border-box'; else if (!mo) css += ';border:1px dashed var(--vien-hud,#cbbd9f);box-sizing:border-box;opacity:.5';
+        else css += ';background:' + (HE_MAU[v.kinhMach.mau[i]] || '#999999') + (o ? '' : '55') + ';color:#fff;text-shadow:0 0 2px #000,0 0 2px #000' + (o?.chinh ? ';outline:2px solid #c0221a;outline-offset:-1px' : '');
+        const d = el('div', css, i === kh.danDien ? '◎' : o ? o.c : '');
+        if (mo && i !== kh.danDien && H.has(i)) d.append(el('span', 'position:absolute;top:-2px;right:1px;color:#ffe27a;text-shadow:0 0 2px #000,0 0 2px #000;' + F(9), '★'));
+        if (mo && i !== kh.danDien) d.title = 'Ô ' + heTen(v.kinhMach.mau[i]) + (H.has(i) ? ' · huyệt' : '') + (o ? ' · ' + o.m.item.ten : ''); w.append(d);
+      });
+      return { w, ten };
+    };
+    const SCOPE = { spread: 'đánh lan', all: 'đánh cả trận địch' };
+    const khoaXep = (ctx, o) => [ctx.run.seed, ctx.run.kiep, o.he || 'tat', o.co ? 'co' : o.cg, o.kieu, o.hero || '', o.ta ? 1 : 0, o.db ? 1 : 0].join('|');
+
+    function xepSection(ctx, root, he) {
+      const ct = ctx.content, nv = ctx.run.nhanVat, cg = nv.canhGioi, O = CFG, pre = he ? 'xd' : 'xb';
+      if (!fn('character/kinh_mach', 'heTungO') || !fn('combat/setup', 'taoBenTa')) { root.append(card(null, 'Bản game này đổi hàm kinh mạch, chưa xếp được. Chờ bản mod mới.', 'vang')); return; }
+      const cgs = [2, 3, 4, 5].filter((x) => x >= cg); if (!cgs.length || cgs[0] !== cg) cgs.unshift(cg);
+      let tam = O[pre + 'Tam'] || 'cg' + cg; if (tam !== 'co' && !cgs.includes(Number(String(tam).slice(2)))) tam = 'cg' + cg;
+      const hk = (he || 'tat') + tam; const o = { he: he || null, co: tam === 'co', cg: tam === 'co' ? cg : Number(tam.slice(2)), kieu: O.xKieu || 'dau', hero: (O.xHero || {})[hk] || null, ta: !!O.xTa, db: !!O.xDb };
+      const set = (k, v) => { O[k] = v; saveCfg(); again(); };
+      root.append(chips('Xếp cho lúc nào', [['co', '🎒 Đồ đang có'], ...cgs.map((x) => ['cg' + x, x === cg ? 'Bây giờ, được sắm thêm' : 'Tính trước ' + cgTen(x)])], (v) => v === tam, (v) => set(pre + 'Tam', v)));
+      root.append(chips('Lối đánh', [['dau', '⚡ Một đòn hạ gục'], ['ben', '🛡 Đánh dài, chắc máu']], (v) => v === o.kieu, (v) => set('xKieu', v)));
+      root.append(chips('Cho phép thêm (bấm để bật / tắt)', [['xTa', '☠ Công pháp tà'], ['xDb', '🌟 Di bảo Nghịch Thiên chưa có']], (v) => !!O[v], (v) => set(v, !O[v])));
+      XL.root = root; const key = khoaXep(ctx, o), kq = xepLuu()[key], dang = XL.run && XL.run.key === key; const tt = el('div', S.sub);
+      const batDau = () => {
+        if (XL.run) { toast('Đang xếp một lưới khác, chờ xong hoặc bấm Dừng ở lưới đó.'); return; }
+        const R = XL.run = { key, pct: 0, txt: '', dung: false };
+        xepChay(ctx, o, R).then((r) => { if (r) { const L = xepLuu(); L[key] = Object.assign(r, { t: Date.now() }); for (const k of Object.keys(L).sort((a, b) => (L[b].t || 0) - (L[a].t || 0)).slice(24)) delete L[k]; lsSet('xep', L); if (r.b) toast('⚙ Xếp xong: ' + ct.items.get(r.b.hero).ten + ' ' + num(r.b.s.uy) + ' một nhát.'); } }, (e) => { toast('Xếp lưới lỗi: ' + (e?.message || e)); })
+          .then(() => { XL.run = null; if (XL.root?.isConnected) again(); });
+        again();
+      };
+      root.append(row(btn(dang ? '■ Dừng' : kq ? '↻ Xếp lại' : '⚙ Xếp lưới mạnh nhất (khoảng nửa phút)', () => { if (dang) XL.run.dung = true; else batDau(); }, kq && !dang ? 'nut-phu' : 'nut-chinh')), tt);
+      if (dang) { const thanh = el('div', 'height:6px;border-radius:3px;background:rgba(122,31,26,.15);overflow:hidden'), ruot = el('div', 'height:100%;width:0;background:var(--chu-do,#7a1f1a)'); thanh.append(ruot); root.append(thanh);
+        const tick = () => { if (!root.isConnected || !XL.run) return; ruot.style.width = Math.round(XL.run.pct * 100) + '%'; tt.textContent = 'Đang thử các cách đặt… ' + Math.round(XL.run.pct * 100) + '% · ' + XL.run.txt; setTimeout(tick, 250); }; setTimeout(tick, 30); }
+      const epChip = (L) => root.append(chips('Ép dùng chiêu chính khác rồi xếp lại', [['', 'Tự chọn'], ...L.map((id) => [id, ct.items.get(id)?.ten || id])], (v) => (v || null) === o.hero, (v) => { O.xHero = Object.assign(O.xHero || {}, { [hk]: v || null }); saveCfg(); again(); }));
+      if (!kq) { if (!dang) root.append(el('div', S.sub, 'Mod thử từng chiêu chính, đặt lên kinh mạch thật của bạn (đúng màu ô, đúng huyệt), vây quanh bằng các mảnh sinh cho nó, rồi tính sát thương bằng chính hàm của game. Cứ chơi tiếp trong lúc chờ, kết quả được lưu lại.')); if (o.hero) epChip([o.hero]); return; }
+      if (kq.loi) { root.append(card(null, kq.loi, 'vang')); if (o.hero) epChip([o.hero]); return; }
+      const hero = ct.items.get(kq.b.hero); if (!hero) return; const s = kq.b.s, co = monCo(nv); const hoaT = kq.b.hoa ? ct.items.get(kq.b.hoa)?.ten : null;
+      const tn = safe(() => tranNay(ctx), null); const yD = Y_DIEM[kq.cg] ? Math.max(Y_DIEM[kq.cg], nv.intentPoints?.[kq.b.yk] || 0) : 0;
+      const gia = [kq.sau ? cgTen(kq.cg) + ' tầng cuối, mở hết ô, đồ ' + (kq.cg >= 5 ? 'Viên mãn (đeo 500 năm)' : 'Đại thành') : 'đồ đã Đại thành', yD ? yTen(kq.b.yk) + ' ' + num(yD) + ' điểm và là ý cảnh chính' + (kq.cg >= 4 ? ', đã chọn nhánh, có dị tượng ' + yTen(kq.b.yk) : '') : '', hoaT ? 'luyện ' + hoaT + ' bậc ' + (HOA_BAC[kq.cg] || 1) : ''].filter(Boolean).join('; ');
+      root.append(card('⚔ ' + hero.ten + ': ' + num(s.uy) + ' một nhát' + (s.mo > 1 ? ' · đòn mở màn ' + num(s.dau) : ''), [
+        (s.mo > 1 ? 'Đòn đầu ×' + num(s.mo, 2) + ' · ' : '') + (s.hoi ? 'hồi ' + s.hoi + ' lượt' : 'không cần hồi') + ' · ' + (SCOPE[hero.chieu.scope] || 'một mục tiêu') + ' · tốn ' + num(s.phi, 1) + ' / ' + num(s.ll) + ' linh lực (mỗi lượt hồi ' + num(s.llm) + ') · khí huyết ' + num(s.hp) + (s.xuyen ? ' · xuyên hộ thể ' + Math.round(s.xuyen * 100) + '%' : ''),
+        s.khac.length ? 'Chiêu kèm: ' + s.khac.map((x) => x[0] + ' ' + num(x[1])).join(', ') + '.' : '',
+        kq.nay ? '👉 Nếu lắp ngay bây giờ (ý cảnh, hỏa, thuần thục thật của bạn): ' + num(kq.nay.uy) + ' một nhát' + (kq.nay.mo > 1 ? ', mở màn ' + num(kq.nay.dau) : '') + '. Món mới đeo chỉ mạnh 50%, đeo lâu sẽ lên dần.' : '',
+        kq.nay && tn ? 'So với lưới bạn đang đeo: ' + tn.ten + ' ' + num(tn.uy) + ' một nhát' + (tn.mo > 1 ? ', mở màn ' + num(tn.dau) : '') + '.' + (kq.nay && kq.nay.dau < tn.dau ? ' Đang thấp hơn lưới cũ: thay dần từng món, để món mới quen tay rồi hãy tháo món cũ.' : '') : '',
+        'Số lớn ở trên giả định: ' + gia + '. Chưa trừ hộ thể của địch.',
+      ].filter(Boolean).join('\n'), 'xanh', icon(hero.id)));
+      const vl = safe(() => veLuoi(ctx, kq), null);
+      if (vl) {
+        const cu = kq.mo !== nv.kinhMach.trangThai.filter((t) => t === 'thong').length;
+        root.append(vl.w, el('div', S.sub + ';text-align:center', 'Màu ô = màu kinh mạch của bạn · chữ = món · viền đỏ = chiêu chính · ★ huyệt · ◎ đan điền')); if (cu) root.append(card(null, 'Bạn đã thông thêm ô kể từ lần xếp này (năm ' + kq.nam + '). Bấm Xếp lại để dùng hết ô.', 'vang'));
+        const hm = vl.ten.find((x) => x.m.item.id === hero.id)?.m;
+        if (hm) root.append(card('Vì sao mạnh: ' + hero.ten + ' ×' + num(hm.heSo, 2), ['màu ô ×' + num(hm.mau, 2), hm.huyet > 1 ? hm.acupoints + ' huyệt ×' + num(hm.huyet, 2) : '', hm.generators + ' mảnh sinh kề bên ×' + num(hm.sinhKhac, 2), hm.kinhLo > 1 ? 'kinh lộ ×' + num(hm.kinhLo, 2) : '', hm.noiTai > 1 ? 'nội tại ×' + num(hm.noiTai, 2) : ''].filter(Boolean).join(' · ') + '\nMuốn tự chỉnh: mỗi mảnh sinh chạm vào chiêu chính cộng thêm 15%, không giới hạn số mảnh; mảnh kém phẩm hơn chỉ được 2/3 hoặc 1/3. Hai món cùng bộ kề nhau cũng tính là sinh.'));
+        const vai = (m) => { const it = m.item, bd = it.bi_dong || {}, r = []; if (it.id === hero.id) return 'chiêu chính'; const mo = XEP.moMan(it, hero.vu_khi); if (mo) r.push('mở màn +' + Math.round(mo * 100) + '%');
+          if (XEP.hes(it).some((a) => XEP.hes(hero).some((b) => XEP.sinh(a, b)))) r.push('sinh cho chiêu chính'); if (bd.phap_luc) r.push('pháp lực +' + num(bd.phap_luc * m.heSo * 100, 0) + '%'); if (hero.vu_khi && bd.vu_khi_uy?.[hero.vu_khi]) r.push('uy vũ khí +' + num(bd.vu_khi_uy[hero.vu_khi] * m.heSo * 100, 0) + '%'); if (it.chieu) r.push('có chiêu phụ'); return r.join(', ') || 'nối mạch, lấp chỗ'; };
+        const thieu = vl.ten.filter((x) => !co.has(x.m.item.id)); root.append(el('div', S.h, 'Món trên lưới' + (thieu.length ? ' · còn thiếu ' + thieu.length + '/' + vl.ten.length : ' · bạn có đủ cả')));
+        if (thieu.length) root.append(row(btn('🎯 Săn cả ' + thieu.length + ' món thiếu', () => { CFG.san = [...new Set([...(CFG.san || []), ...thieu.map((x) => x.m.item.id)])]; saveCfg(); toast('Đã thêm ' + thieu.length + ' món vào danh sách săn.'); }, 'nut-nho')));
+        for (const x of vl.ten) { const it = x.m.item, c = co.has(it.id), xoay = (kq.b.manh.find((m) => m.item === it.id)?.xoay || 0) * 90; const dong = el('div'), bx = el('div', 'display:none;margin-top:3px'); let on = false;
+          dong.append(row(el('div', S.txt + ';flex:1 1 200px;min-width:0', x.c + ' · ' + (c ? '✅ ' : '🛒 ') + it.ten + ' (' + heOfIt(it) + ', phẩm ' + (PHAM[it.pham_cap] || '') + (xoay ? ', xoay ' + xoay + '°' : '') + '): ' + vai(x.m)), btn(c ? 'Chi tiết' : '📍 Tìm ở đâu', () => { on = !on; bx.style.display = on ? 'block' : 'none'; if (on && !bx.childElementCount) bx.append(monCard(ctx, it, nv.linhCan?.he || [])); }, 'nut-nho')), bx); root.append(dong); }
+      }
+      if (kq.L.length > 1) root.append(card('Các chiêu chính đã thử', kq.L.slice(0, 8).map((x, i) => (i + 1) + '. ' + (ct.items.get(x[0])?.ten || x[0]) + ': ' + num(x[1]) + ' · mở màn ' + num(x[2]) + ' · ' + (x[3] ? 'hồi ' + x[3] : 'không hồi') + (SCOPE[ct.items.get(x[0])?.chieu?.scope] ? ' · ' + SCOPE[ct.items.get(x[0]).chieu.scope] : '')).join('\n') + '\nHai chiêu đầu được thử kỹ, các chiêu sau chỉ thử nhanh nên còn nhích lên được.'));
+      epChip(o.hero ? [o.hero] : kq.L.slice(0, 8).map((x) => x[0]));
+    }
+
+    // ════════ v2.6: ⚡ Dị linh căn: cẩm nang A–Z cho Ám, Băng, Lôi, Phong ════════
+    // lt: cảnh giới → [chiêu chính, món phụ], rút từ kết quả xếp lưới mẫu của từng hệ
+    const DLC = {
+      am: { ten: '🌑 Ám', lo: 'Thích khách: dồn hết vào nhát đầu, hạ một người rồi lại ẩn vào bóng chờ nhát kế.',
+        danh: ['Lượt 1 ra thẳng chiêu chính để ăn trọn phần cộng mở màn (Dạ Tức, U Tức Hoàn, nhánh U ảnh).', 'Hạ được một địch thì Dạ Tức và U ảnh nạp lại, nên chọn địch yếu máu trước để chiêu sau lại mạnh.', 'Địch còn đứng thì dùng bản mệnh hoặc chiêu phụ trong lúc chờ hồi.'],
+        nhanh: 'U ảnh: đòn đầu +50%, mỗi lần hạ địch lại +50%. Nên chọn. Thực hồn chỉ hợp lối ăn mòn kéo dài.', boi: 'Hệ Kim sinh cho Ám. Tâm pháp kiếm hệ Kim vừa sinh vừa tăng uy kiếm, nên kiếm hệ Ám lợi nhất.',
+        tc: 'Cửu U thể: Ám +25%, 30% ô thành Ám. Kế đó là Hồ huyết: Ám +15%.', pet: ['huyen_duc_buc', 'thanh_lan_giao'],
+        lt: { 2: [['phe_hon_tien', 'thuc_phach_trao', 'truy_menh_an'], ['da_tuc_quyet', 'u_tuc_hoan', 'u_hon_ngoc']], 3: [['minh_vu_kiem_quyet', 'kho_mach_chi', 'am_trieu_chuong'], ['da_tuc_quyet', 'u_tuc_hoan', 'thai_bach_kiem_tam', 'thien_ha_dao_huyen_kinh']], 4: [['doan_hon_dao', 'dan_hon_dang', 'kho_hon_chuong'], ['mac_uyen_kinh', 'don_giap_tang_tran_kinh', 'thai_thanh_tien_kinh', 'thich_khong_xa_loi']], 5: [['vo_minh_kiem', 'doat_phach_thu', 'vo_anh_sat_kinh'], ['toai_tinh_kiem_dien', 'huyen_thiet_kiem_kinh', 'thai_bach_kiem_tam', 'suong_nhan_ngung_than_kinh']] },
+        meo: ['Đoạn Hồn Đao, Khô Hồn Chưởng, Mặc Uyên Kinh là một bộ: đặt kề nhau vừa tính là sinh, vừa ăn thưởng bộ.', 'Vô Minh Kiếm là kiếm nên ăn mọi món tăng uy kiếm. Nhờ vậy nó vượt xa các chiêu Ám khác.'] },
+      bang: { ten: '❄ Băng', lo: 'Khống chế rồi đập vỡ: chồng Hàn khí cho địch đóng băng, sau đó dùng chiêu kích Hàn khí.',
+        danh: ['Mở bằng chiêu gây Hàn khí hoặc khống chế (Hàn Ngục Băng Quan, Vạn Lý Ngưng Băng Quyết). Địch đóng băng là mất lượt.', 'Địch đang dính Hàn khí thì tung chiêu kích (Băng Phách Thần Châm, Huyền Phong Hàn Phiến). Địch đang đóng băng thì nhát kích còn mạnh hơn.', 'Đông địch thì Thái Âm Băng Luân hoặc Phân Thủy Băng Thích quét cả trận.'],
+        nhanh: 'Toái băng: kích Hàn khí đánh thêm 30% sát thương, hợp lối một đòn. Băng kết: chồng Hàn khí nhanh, hợp khi muốn khóa địch lâu.', boi: 'Hệ Kim sinh cho Băng, nên vây chiêu chính bằng mảnh Kim. Dùng cung, châm vẫn lợi từ tâm pháp Kim.',
+        tc: 'Cửu Âm tuyệt mạch: Băng +18%, 30% ô thành Băng. Kế đó là Bằng huyết: Băng +15%.', pet: ['thanh_lan_giao', 'ngoc_tho'],
+        lt: { 2: [['cuu_tieu_bang_kiem', 'bac_minh_han_thuong', 'dong_phuong_han_nguyet_chi'], ['da_tuc_quyet', 'u_tuc_hoan', 'suong_nhan_ngung_than_kinh', 'han_suong_toa']], 3: [['cuu_tieu_bang_kiem', 'bang_phach_than_cham', 'binh_sa_lac_nhan'], ['thai_bach_kiem_tam', 'suong_nhan_ngung_than_kinh', 'da_tuc_quyet', 'u_tuc_hoan']], 4: [['bang_phach_than_cham', 'thai_am_bang_luan', 'phan_thuy_thich'], ['huyen_minh_chan_kinh', 'han_nguc_bang_quan', 'don_giap_tang_tran_kinh', 'thich_khong_xa_loi']], 5: [['thien_bang_cung', 'huyen_phong_han_phien', 'thai_am_bang_luan'], ['bac_minh_bang_dien', 'canh_kim_chan_kinh', 'toai_tinh_kiem_dien', 'van_ly_ngung_bang_quyet']] },
+        meo: ['Có Hàn Ngục Băng Quan trên lưới: đánh kẻ đang bị khống chế thì chiêu Băng kế tiếp +50%.', 'Hàn Ngục Băng Quan, Thái Âm Băng Luân, Huyền Minh Chân Kinh là một bộ, nên đặt kề nhau.', 'Băng thua về con số một nhát, bù lại địch mất lượt nhiều. Trận khó nên xếp theo lối Đánh dài, chắc máu.'] },
+      loi: { ten: '⚡ Lôi', lo: 'Đặt Lôi ấn rồi kích nổ, phá khiên, đánh lan. Mạnh nhất khi đông địch.',
+        danh: ['Đặt Lôi ấn trước: Lôi Đình Lệnh, Quỳ Lôi Cổ đánh cả trận.', 'Tung chiêu kích ấn cho nổ thêm sát thương: Oanh Thiên Lôi Chùy, Dẫn Kiếp Lôi Kỳ, Thiên Phạt Lôi Ấn.', 'Dẫn Kiếp Lôi Kỳ +40% khi địch có Lôi ấn. Kinh Lôi Đao +35% khi địch dưới 30% máu, để dành kết liễu.'],
+        nhanh: 'Liên lôi: kích ấn xong ấn nhảy sang địch khác, hợp đánh đông. Lôi tê: làm chậm, hợp đấu tay đôi.', boi: 'Lôi thuộc gốc Mộc, nên Thủy, Băng, Ám sinh cho nó. Tâm pháp và bảo vật Ám, Băng phẩm cao là vòng vây tốt nhất.',
+        tc: 'Tử Lôi thể: Lôi +15%, tu nhanh, nhưng phản phệ nặng hơn 25% nên tránh điểm nghịch.', pet: ['tu_dien_hau'],
+        lt: { 2: [['tu_dien_thoa', 'lien_hoan_loi_chau'], ['da_tuc_quyet', 'u_tuc_hoan', 'thanh_loi_quyet', 'loi_nguc_quyet']], 3: [['toai_cuong_loi_mau', 'thanh_tieu_loi_truong', 'chuong_tam_loi'], ['da_tuc_quyet', 'do_kiep_loi_kinh', 'minh_phu_lenh', 'trieu_am_boi']], 4: [['oanh_thien_loi_chuy', 'quy_loi_co', 'cuu_tieu_ngu_loi_quyet'], ['than_tieu_loi_kinh', 'am_ti_an', 'nhuoc_thuy_huyen_kinh', 'huyen_minh_chan_kinh']], 5: [['dan_kiep_loi_ky', 'kinh_loi_dao', 'tu_tieu_than_kiem'], ['bi_ngan_tram', 'truong_sinh_chan_kinh', 'bac_minh_bang_dien', 'huyen_da_chan_kinh']] },
+        meo: ['Cửu Thiên Liên Lôi, Oanh Thiên Lôi Chùy, Thần Tiêu Lôi Kinh là một bộ, nên đặt kề nhau.', 'Tử Tiêu Thần Kiếm kém chút về con số nhưng hồi 1 lượt và đánh lan, cày nhanh hơn.', 'Độ Kiếp Lôi Kinh: dùng chiêu hồi từ 3 lượt trở lên thì chiêu sau +40% (đổi lại mất 5% máu), hợp đi với Dẫn Kiếp Lôi Kỳ.'] },
+      phong: { ten: '🌪 Phong', lo: 'Nhanh, né, đánh liên tục: ra tay trước, né được là đòn sau mạnh hơn.',
+        danh: ['Giữ thân pháp cao hơn địch: Liệt Ưng Cung và Côn Bằng Chân Quyết chỉ ăn thưởng khi bạn nhanh nhất trận.', 'Mở màn bằng kiếm hoặc cung hệ Phong. Đánh kiếm đủ bốn thế thì tự phát thêm một đạo kiếm khí, không tốn lượt.', 'Đông địch thì Phong Lôi Sí, Cửu Thiên Cương Phong, Liệu Nguyên Phiến.'],
+        nhanh: 'Lưu phong: né được một đòn thì đòn sau +30%. Cuồng phong: 35% gây chảy máu, hợp khi bạn ít né.', boi: 'Phong thuộc gốc Mộc, nên Thủy, Băng, Ám sinh cho nó. Thiên Hà Đảo Huyền Kinh (Thủy) vừa sinh vừa tăng uy kiếm.',
+        tc: 'Thanh Phong thể: Phong +15%, tu nhanh, kinh lộ tối đa 6.', pet: ['cuu_cao_tien_hac', 'bach_trach', 'ngan_nguyet_lang'],
+        lt: { 2: [['hap_phong_ho', 'hoi_phong_chuong', 'phi_diep_thu'], ['da_tuc_quyet', 'u_tuc_hoan', 'tuy_phong_quyet']], 3: [['van_hu_kiem', 'luu_van_phi_kiem', 'phi_lan_tieu'], ['da_tuc_quyet', 'thien_ha_dao_huyen_kinh', 'minh_phu_lenh', 'trieu_am_boi']], 4: [['liet_ung_cung', 'van_hu_kiem', 'luu_van_phi_kiem'], ['phieu_mieu_kiem_kinh', 'mac_uyen_kinh', 'nhuoc_thuy_huyen_kinh', 'am_ti_an']], 5: [['cuong_phong_kiem', 'phong_loi_si', 'cuu_thien_cuong_phong'], ['phieu_mieu_kiem_kinh', 'con_bang_chan_quyet', 'bi_ngan_tram', 'truong_sinh_chan_kinh']] },
+        meo: ['Cương Phong Kiếm vượt xa các chiêu Phong khác vì ăn uy kiếm từ Phiêu Miểu Kiếm Kinh và Thiên Hà Đảo Huyền Kinh.', 'Lưu Vân Phi Kiếm không cần hồi, lên Nguyên Anh vẫn đáng giữ để đánh đều mỗi lượt.', 'Linh thú hệ Phong nhiều nhất trong bốn hệ, dễ tìm.'] },
+    };
+    function tabDiLinhCan(root, ctx) {
+      const nv = ctx.run.nhanVat, ct = ctx.content, cg = nv.canhGioi, myHe = nv.linhCan?.he || [];
+      if (!srcReady(ctx)) srcWarm(() => { if (root.isConnected && !XL.run) again(); });
+      const he = DLC[CFG.dlHe] ? CFG.dlHe : myHe.find((h) => DLC[h]) || 'am', D = DLC[he], dung = myHe.includes(he);
+      root.append(chips('Hệ dị linh căn', Object.entries(DLC).map(([k, v]) => [k, v.ten + (myHe.includes(k) ? ' (của bạn)' : '')]), (v) => v === he, (v) => { CFG.dlHe = v; saveCfg(); again(); }));
+      if (!dung) root.append(card(null, 'Linh căn của bạn là ' + (myHe.map(heTen).join('–') || 'vô hệ') + ', không phải ' + heTen(he) + '. Phần xếp lưới vẫn dùng kinh mạch hiện tại của bạn, nên con số sẽ thấp hơn người có đúng linh căn ' + heTen(he) + '.', 'vang'));
+      root.append(section('dlChoi', '1 · Hệ ' + heTen(he) + ' đánh thế nào', 'Thứ tự ra chiêu, ý cảnh, dị hỏa, thể chất', (b) => {
+        b.append(card(D.ten + ' · ' + D.lo, D.danh.map((x, i) => (i + 1) + '. ' + x).join('\n'), 'xanh'));
+        b.append(card('Ý cảnh: ' + yTen(he), D.nhanh + '\nTừ Nguyên Anh, đủ 700 điểm thì được chọn nhánh. Các mốc 100 / 300 / 700 / 1.500 điểm, mỗi mốc chiêu ' + heTen(he) + ' +5%.'));
+        b.append(card('Vây quanh chiêu chính bằng gì', D.boi), card('Thể chất hợp nhất', D.tc), card('Mẹo riêng', D.meo.map((x) => '· ' + x).join('\n')));
+        const hoa = [...ct.items.values()].filter((it) => it.di_hoa && (it.he || []).includes(he)); if (hoa.length) { b.append(el('div', S.h, 'Dị hỏa hợp hệ: luyện hóa rồi nâng bậc sẽ tăng thẳng uy chiêu ' + heTen(he))); for (const it of hoa) b.append(monCard(ctx, it, myHe)); }
+      }));
+      root.append(section('dlViec', '2 · Việc nên làm ngay', 'Soi nhân vật bạn đang chơi', (b) => {
+        const V = [], add = (m, t, x) => V.push([m, t, x]), co = monCo(nv);
+        const yp = Object.entries(nv.intentPoints || {}).sort((a, c) => c[1] - a[1]), dY = nv.intentPoints?.[he] || 0;
+        if (dung && yp.length && yp[0][0] !== he) add('do', 'Ý cảnh đang lệch: cao nhất là ' + yTen(yp[0][0]) + ' ' + num(yp[0][1]) + ', còn ' + yTen(he) + ' ' + num(dY), 'Cần khoảng ' + Math.ceil((yp[0][1] - dY) / 2 + 0.5) + ' trận thắng mà chiêu dùng nhiều nhất là hệ ' + heTen(he) + ' (mỗi trận +2 điểm, mỗi năm chỉ tính 10 trận). Nên tháo chiêu hệ khác, nhất là chiêu thủ hay bị tự động dùng.' + (cg === 3 ? ' Làm xong trước khi đột phá: Nguyên Anh hoàn mỹ cho dị tượng theo ý cảnh chính.' : ''));
+        else if (dung && dY) { const ke = [100, 300, 700, 1500].find((x) => x > dY); add('xanh', yTen(he) + ' ' + num(dY) + ' điểm, đang cao nhất', ke ? 'Mốc kế: ' + num(ke) + ' điểm.' : 'Đã đủ mọi mốc.'); }
+        if (dung && (nv.chiSo?.dao_tam || 0) >= 30 && !(nv.chiSo?.tam_ma > 0) && cg >= 1) add('vang', 'Bế quan không nuôi ' + yTen(he), 'Đạo tâm từ 30 và tâm ma bằng 0 thì điểm ý cảnh khi tu luyện chảy sang Từ bi ý. Muốn tăng ' + yTen(he) + ' thì phải đánh trận.');
+        const lop = new Set((nv.kinhMach?.manh || []).map((m) => m?.item));
+        for (const [id, t] of [['da_tuc_quyet', 'đòn mở màn +80%, hạ được địch lại nạp'], ['u_tuc_hoan', 'đòn mở màn +40%, chỉ tốn 1 ô']]) { const it = ct.items.get('item.' + id); if (it && cg >= (it.canh_gioi || 0) && !lop.has(it.id)) add('vang', (co.has(it.id) ? 'Có mà chưa lắp: ' : 'Nên kiếm: ') + it.ten, 'Lưới mạnh nhất của cả bốn hệ gần như đều có: ' + t + '.'); }
+        const hcg = hoaCua(ct, he, cg); if (hcg && dung) { const lo = (nv.fire?.refined && ct.items.get(nv.fire.id)) || null; if (lo && (lo.he || []).includes(he)) add('xanh', 'Đã luyện ' + lo.ten + ' bậc ' + nv.fire.tier, 'Nâng bậc tiếp khi có thể.'); else add('vang', 'Chưa luyện dị hỏa hệ ' + heTen(he) + ', nên tìm ' + hcg.ten, 'Nó tăng thẳng uy mọi chiêu ' + heTen(he) + '. Chỗ tìm ở cuối mục 1.'); }
+        const nat = nv.natal && ct.items.get(nv.natal.item); if (nat) add((nat.he || []).includes(he) ? 'xanh' : 'vang', 'Bản mệnh: ' + nat.ten, (nat.he || []).includes(he) ? 'Đúng hệ, làm chiêu thứ hai rất tốt.' : 'Khác hệ ' + heTen(he) + ' nên không ăn ý cảnh và dị hỏa của hệ. Giải trừ phải trả giá, cân nhắc kỹ rồi hãy đổi.'); else if (cg >= 2) add('vang', 'Chưa có bản mệnh', 'Chọn pháp khí công hệ ' + heTen(he) + ' phẩm cao rồi tế luyện: thêm một chiêu mà không chiếm ô kinh mạch.');
+        if (!nv.petSlot && cg >= 1) add('vang', 'Ô linh thú đang trống', 'Linh thú không cần tâm pháp, có con đi cùng thì đỡ mất máu hẳn. Xem mục 5.');
+        const km = safe(() => fn('character/kinh_mach', 'tinhKinhMach')(nv, ct), null), tac = (km?.manh || []).filter((m) => m && !m.thong); if (tac.length) add('do', 'Món bị tắc mạch, không có tác dụng: ' + tac.map((m) => m.item.ten).join(', '), 'Đặt lại cho chạm một công pháp đã thông.');
+        for (const [m, t, x] of V) b.append(card(t, x, m)); if (!V.length) b.append(line('Không thấy gì cần sửa gấp.'));
+      }));
+      root.append(section('dlXep', '3 · Lưới mạnh nhất cho ' + heTen(he), 'Xếp thật trên kinh mạch của bạn, ra số sát thương', (b) => xepSection(ctx, b, he)));
+      root.append(section('dlLo', '4 · Lộ trình từ Trúc Cơ tới Hóa Thần', 'Chiêu chính và món phụ nên săn ở từng cảnh giới', (b) => {
+        b.append(el('div', S.sub, 'Luyện Khí: dùng chiêu ' + heTen(he) + ' nào có sẵn, gom linh thạch, để ý Dạ Tức Quyết. Danh sách dưới lấy từ lưới mẫu của hệ ' + heTen(he) + '; kinh mạch của bạn có thể ra khác, nên chạy thêm mục 3.'));
+        const xem = D.lt[CFG.dlCg] ? Number(CFG.dlCg) : Math.max(2, Math.min(5, cg)); b.append(chips('Cảnh giới', [2, 3, 4, 5].map((x) => [x, cgTen(x) + (x === cg ? ' (bạn)' : '')]), (v) => v === xem, (v) => { CFG.dlCg = v; saveCfg(); again(); }));
+        const moc = { 2: 'Kiếm Dạ Tức Quyết và U Tức Hoàn, tế luyện bản mệnh đúng hệ, thắng trận bằng chiêu ' + heTen(he) + ' để nuôi ý cảnh.', 3: 'Đưa ' + yTen(he) + ' lên cao nhất trước khi đột phá, tìm dị hỏa, nuôi một linh thú theo kịp cảnh giới.', 4: 'Tích 700 điểm ' + yTen(he) + ' để chọn nhánh, gom tâm pháp phẩm Tiên cho vòng vây.', 5: 'Săn chiêu phẩm Thần làm trung tâm rồi thay dần vòng vây. Mới lên Hóa Thần còn yếu, đừng vội đánh cùng cấp.' };
+        b.append(card('Mốc cần xong ở ' + cgTen(xem), moc[xem], 'xanh'));
+        const lay = (L) => L.map((i) => ct.items.get('item.' + i)).filter(Boolean); b.append(el('div', S.h, '⚔ Chiêu chính, mạnh nhất trước')); for (const it of lay(D.lt[xem][0])) b.append(monCard(ctx, it, myHe)); b.append(el('div', S.h, '📖 Món phụ quanh nó')); for (const it of lay(D.lt[xem][1])) b.append(monCard(ctx, it, myHe));
+      }));
+      root.append(section('dlPet', '5 · Linh thú đi kèm', 'Chỉ mang được 1 con, không cần tâm pháp', (b) => {
+        const cha = new Map(); for (const e of ct.enemies.values()) for (const t of e.tien_hoa || []) cha.set(t.id, e); const nuoi = new Set((nv.familiars || []).filter((f) => f.kind === 'linh_thu').map((f) => f.template)); const tinh = new Set();
+        const DH = { son_mach: 'sơn mạch', yeu_vuc: 'yêu vực', rung_ram: 'rừng rậm', hoang_nguyen: 'hoang nguyên', ho_nuoc: 'hồ nước', hoang_mac: 'hoang mạc' };
+        for (const id of D.pet) { const e = ct.enemies.get('enemy.' + id); if (!e) continue; const L = [e]; while (cha.get(L[0].id) && L.length < 6) L.unshift(cha.get(L[0].id)); L.forEach((x) => tinh.add(x.id)); const mine = L.find((x) => nuoi.has(x.id));
+          b.append(card(e.ten + (mine ? ' · 🐾 bạn đang có ' + mine.ten : ''), [L.map((x) => x.ten + ' (' + cgTen(x.canh_gioi || 0) + ')').join(' → '), 'Hệ ' + (e.he || []).map(heTen).join('–') + (L[0].dia_hinh ? ' · gặp con đầu dòng ở ' + L[0].dia_hinh.map((x) => DH[x] || x).join(', ') : ''),
+            ...L.slice(0, -1).map((x, i) => { const t = (x.tien_hoa || []).find((y) => y.id === L[i + 1].id); return t ? 'Lên ' + L[i + 1].ten + ': ' + Object.entries(t.lieu || {}).map(([k, n]) => n + ' ' + (ct.items.get(k)?.ten || k)).join(', ') : ''; })].filter(Boolean).join('\n'), mine ? 'xanh' : null)); }
+        const khac = [...nuoi].filter((t) => !tinh.has(t)).map((t) => ct.enemies.get(t)?.ten).filter(Boolean); if (khac.length) b.append(card('Linh thú khác bạn đang có', khac.join(', ') + '.\nChưa có con hợp hệ thì nuôi con tư chất cao nhất trước cũng được.'));
+        b.append(row(btn('🐾 Mở thẻ Nuôi thú', () => { CFG.nlKind = 'linh_thu'; saveCfg(); goMuc('nl'); }, 'nut-nho')));
+      }));
+    }
+
     function huongBuildSection(ctx) {
-      return section('hb', '🏆 5 hướng build hợp bạn nhất (chấm như Wiki Vạn Kiếp)', 'Theo màu ô kinh mạch, linh căn, thể chất thật của bạn', (b) => {
+      return section('hb', '🧭 5 hướng chơi hợp bạn (chấm điểm nhanh kiểu Wiki)', 'Để chọn lối chơi. Muốn biết build nào đánh đau thật thì xem mục 🏆 ở trên', (b) => {
         const X = WK.ctxX(ctx); const path = CFG.hbPath || 'auto'; const nv = ctx.run.nhanVat;
         const co = new Set([...Object.keys(nv.tuiDo || {}).filter((k) => nv.tuiDo[k] > 0), ...(nv.kinhMach?.manh || []).map((m) => (typeof m.item === 'string' ? m.item : m.item?.id))]);
         b.append(chips('Đạo', [['auto', 'Cả chính lẫn tà'], ['chinh', 'Chỉ chính đạo'], ['ta', 'Chỉ tà đạo']], (v) => path === v, (v) => { CFG.hbPath = v; saveCfg(); again(); }));
@@ -2997,6 +3307,7 @@ window.__TD_BUNDLE = true;
       const share = Math.round((BS.SCHOOL_RECOGNIZE_SHARE ?? 0.4) * 100);
       root.append(card('Linh căn hệ ' + (he.map(heTen).join(', ') || 'không có') + ' · ' + (cur && cur.all && cur.all.length ? 'phái hiện tại: ' + cur.all.map(schTen).join(', ') : 'chưa thuộc phái nào'),
         'Phái (kiếm tu, thể tu, ma tu…) tính theo công pháp trên kinh mạch: món của một phái chiếm từ ' + share + '% số ô đã thông là được công nhận, tối đa ' + (BS.SCHOOL_MAX_PLAYER || 2) + ' phái. Hỏa tu, Lôi tu, Băng tu tính theo hệ của công pháp nên dựa hẳn vào linh căn; các phái khác tính theo loại công pháp, linh căn chỉ quyết định món nào ăn đủ ô.', 'xanh'));
+      root.append(section('xepTop', '🏆 Build mạnh nhất trên kinh mạch của bạn', 'Thử mọi hệ, mọi lối: xếp lưới thật rồi tính ra sát thương, không chấm điểm', (b) => xepSection(ctx, b, null)));
       root.append(daoNguocBuildSection(ctx), huongBuildSection(ctx), sucManhSection(ctx), tayTuySection(ctx), loTrinhSection(ctx), benMauSection(ctx));
       const rows = [...ct.schools.values()].map((s) => { const id = s.id.replace(/^school\./, ''); const p = PD.by[id] || { items: [], eff: {}, effObj: {}, bd: {} };
         const hop = p.items.filter((it) => fit(it, he) >= 1); const nua = p.items.filter((it) => fit(it, he) >= 0.5);
@@ -5155,7 +5466,7 @@ window.__TD_BUNDLE = true;
       // kiếp đổi (nạp save, kiếp mới): xóa bộ nhớ đệm; cửa sổ đang mở thì để người chơi bấm ⟳ (không vẽ lại giữa chừng)
       let sk = ''; setInterval(() => { const k = seedKey(); if (k !== sk) { sk = k; CTX_RUN = null; DAO = null; SHOP.idx = null; } }, 3000);
       // v1.9: dò cơ duyên mới (chỉ tính lại khi năm / nơi / bản đồ đổi)
-      window.__timDao = { ver: VER, buonLo, cdList, skList, quetCoDuyen, coSoScan, evCanh, ctxNow, cfg: () => CFG, CD_SEEN, PILL, cdWatch, BANG, AUTO_LO };   // để báo lỗi / tự kiểm
+      window.__timDao = { ver: VER, buonLo, cdList, skList, quetCoDuyen, coSoScan, evCanh, ctxNow, cfg: () => CFG, CD_SEEN, PILL, cdWatch, BANG, AUTO_LO, xepChay, veLuoi, XL };   // để báo lỗi / tự kiểm
       setTimeout(cdWatch, 2500); setInterval(cdWatch, 4000);
       // v1.9: bảng nổi (lộ trình buôn, cơ duyên, cơ sở): vẽ lại khi năm / nơi / lựa chọn đổi
       CFG.noi = CFG.noi || { lo: true }; setTimeout(() => BANG.tick(), 3000); setInterval(() => BANG.tick(), 2500);
@@ -9326,6 +9637,7 @@ const GROUPS = [   // Tìm Đạo + HTT 4.16.1
 { k: 'bd', ten: 'Build', ic: 'i_san', gi: 'war', items: [
 { k: 'tdbd', ten: 'Build', ic: 'i_san', v: 'td_bd', whole: true },
 { k: 'tdta', ten: 'Tà đạo', ic: 'x_skull', v: 'td_ta', whole: true },
+{ k: 'tddl', ten: 'Dị linh căn', ic: 'x_swirl', v: 'td_dl', whole: true },
 { k: 'tdcp', ten: 'Công pháp', ic: 'i_cn', v: 'td_cp', whole: true },
 { k: 'tdtb', ten: 'Trang bị', ic: 'i_pb', v: 'td_tb', whole: true },
 { k: 'tdnl', ten: 'Nuôi thú', ic: 'i_nl', v: 'td_nl', whole: true } ] },
@@ -9366,7 +9678,7 @@ const OLD_TAB = { tq: ['tl', 'nv'], bk: ['tl', 'mt'], td: ['td', 'san'], do: ['t
 CFG.sub = CFG.sub || {}; if (!CFG.sub.g_tim) CFG.sub.g_tim = 'tdsan';
 const SPLIT_MIG = {
   td_tl: ['tl', { tdcd: 'tdcd', tdbq: 'tdbq', tdch: 'tdch', tddp: 'dp' }],
-  td_bd: ['bd', { tdbd: 'tdbd', tdta: 'tdta', tdcp: 'tdcp', tdtb: 'tdtb', tdnl: 'tdnl' }],
+  td_bd: ['bd', { tdbd: 'tdbd', tdta: 'tdta', tddl: 'tddl', tdcp: 'tdcp', tdtb: 'tdtb', tdnl: 'tdnl' }],
   td_sys: ['them', { tdluu: 'tdluu', tdcai: 'tdcai' }],
 };
 if (CFG.nhom === 'td_tg') {
@@ -10771,6 +11083,7 @@ const VIEWS = {
     td_ch(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'ch')); },
     td_bd(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'bd')); },
     td_ta(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'ta')); },
+    td_dl(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'dl')); },
     td_cp(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'cp')); },
     td_tb(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'tb')); },
     td_nl(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'nl')); },
@@ -13219,6 +13532,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'⚡ 2.6.0: Thẻ mới Build → Dị linh căn (cạnh Tà đạo): cẩm nang từ A đến Z cho Ám, Băng, Lôi, Phong. Có thứ tự ra chiêu, nhánh ý cảnh, dị hỏa, thể chất, linh thú, danh sách việc nên làm ngay soi từ chính nhân vật của bạn, và lộ trình chiêu cần săn từ Trúc Cơ tới Hóa Thần. 🏆 Bộ xếp lưới mới: thử từng chiêu chính trên đúng màu ô, đúng huyệt kinh mạch của bạn rồi tính sát thương bằng hàm của game, không chấm điểm nữa. Xếp được cho đồ đang có, cho cảnh giới hiện tại, hoặc tính trước Nguyên Anh, Hóa Thần; chọn lối một đòn hay đánh dài; kèm hình lưới, món còn thiếu và chỗ tìm. Có trong thẻ Dị linh căn và đầu thẻ Build.',
 '🔨 2.5.8: Canh đồ giờ chỉ tính và hiện đấu giá, mở tab là có ngay, hết đơ / văng game: bỏ phần dò sự kiện, quái rơi, kệ tiệm (một món có thể có hơn 200 sự kiện nguồn, dò rất nặng mà gần như không ra đồ). Phiên đang mở và gần nhất lên đầu. Thông báo và vòng đánh dấu trên bản đồ của món đang canh cũng chỉ còn theo đấu giá.',
 '🏆 2.5.7: 5 hướng build hợp bạn nhất: không còn đề xuất Di bảo phẩm Nghịch Thiên (Hám Thiên Quyền Kinh, Vạn Tái Hàn Tinh, Nghịch Lân Thuẫn…, chỉ ra ở bí cảnh / khai bảo) ở mục "Lên Trúc Cơ săn" và "Món lõi cuối game"; giờ gợi ý đúng đồ theo cảnh giới (Trúc Cơ → phẩm Địa…). Món Di bảo bạn đã có trong túi / trên kinh mạch vẫn được tính.',
 '🏅 2.5.6: Xúc xắc đột phá: dự báo phẩm đạo cơ giờ tính thêm khi cắn đan nâng phẩm đang có trong túi (Trúc Cơ Đan, Thiên Nguyên Quả…, tối đa 2 viên) và có thẻ "Vì sao chưa ra Hoàn Mỹ" tách từng phần: bậc linh căn, đan, xung kích sớm / chưa phá bình cảnh. Phẩm đạo cơ rút theo THÁNG nên nạp lại save không đổi được, chỉ chờ sang tháng khác; thể chất như Cửu Âm không ảnh hưởng. (Antigravity)',
