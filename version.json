@@ -1,15 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.6.1",
-  "ghi": "Chỉ đúng Phân hội Vạn Bảo đang bày món bạn tìm, đúng giá, đúng năm tới nơi; nút Kệ Vạn Bảo; Canh đồ báo cả Vạn Bảo.",
+  "ver": "2.6.2",
+  "ghi": "Bản vá: hết lỗi khởi động làm điện thoại cứ nhảy về bản cũ.",
   "moi": [
-    "🏪 Tìm + Canh đồ chỉ đúng Phân hội Vạn Bảo: tính kệ và giá của đúng năm bạn tới nơi (kệ đổi sạch mỗi đầu năm), đủ mọi phân hội, xếp gần và rẻ lên đầu, báo trước năm nào nơi nào sẽ bày. Nút mới 🏪 Kệ Vạn Bảo liệt kê hàng đang mua được; món đang canh lên kệ là Mèo báo. Bỏ báo nhầm Tiên phẩm (game không bày ở kệ nào) và lỗi tính sai đường đi khi bật / tắt ⚡ 0 năm."
+    "🔧 Bản vá: sửa lỗi 2.6.0 và 2.6.1 hỏng lúc khởi động (báo \"xepChay is not defined\"), làm điện thoại cài xong cứ tự nhảy về bản cũ, còn máy tính thì mất một phần chức năng. Nếu có bản nào khởi động hỏng, mod quay về bản cũ một lần rồi thôi, không tải đi tải lại."
   ],
-  "khan": "",
+  "khan": "Sửa lỗi khởi động của 2.6.0 / 2.6.1",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "cjkhHyA7uP9uKePfp5OH9FS27baSPMz0+3Sw3yQEzLY=",
-    "mod.yaml": "uLfVDhOgI5N4yAwEFe3NvFNDqte4f8kFTD/ygH9PZ9U=",
+    "main.js": "KOU8X1dVqEKG57UDC4xXdaPYg5NWOSNujH1IJj/vVKo=",
+    "mod.yaml": "8sJpZslJGnoxmsHbT2WQ1lB/1KiR8t9hBa2e88D2CpI=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-13T17:34:50.217Z"
+  "updatedAt": "2026-12-13T23:47:16.759Z"
 }

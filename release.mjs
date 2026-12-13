@@ -6,10 +6,11 @@
  *   node release.mjs --ghi "Short summary" --khan "Urgent hotfix message"
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -128,6 +129,20 @@ function extractReleaseNotes(yamlText, ver) {
   return bullets.slice(0, 6);
 }
 
+const TEN_TRINH_DUYET = 'window document navigator location performance localStorage indexedDB crypto console CSS fetch Response URL Blob File Image Node NodeFilter Event MouseEvent PointerEvent MutationObserver IntersectionObserver MessageChannel AbortSignal DecompressionStream TextEncoder TextDecoder structuredClone btoa atob setTimeout clearTimeout setInterval clearInterval requestAnimationFrame cancelAnimationFrame requestIdleCallback getComputedStyle matchMedia addEventListener innerWidth innerHeight';
+
+function kiemTenLa(tep) {
+  const tam = fs.mkdtempSync(path.join(os.tmpdir(), 'td-lint-'));
+  try {
+    fs.copyFileSync(tep, path.join(tam, 'main.js'));
+    const globals = Object.fromEntries(TEN_TRINH_DUYET.split(' ').map((k) => [k, 'readonly']));
+    fs.writeFileSync(path.join(tam, 'eslint.config.mjs'), 'export default ' + JSON.stringify([{ files: ['**/*.js'], linterOptions: { reportUnusedDisableDirectives: 'off' }, languageOptions: { sourceType: 'script', ecmaVersion: 2024, globals }, rules: { 'no-undef': 'error', 'no-const-assign': 'error' } }]));
+    execSync('npx --yes eslint@9 main.js', { cwd: tam, stdio: 'inherit' });
+  } catch (e) {
+    throw new Error('Dừng đóng gói: main.js gọi tên chưa khai báo (xem danh sách ở trên), hoặc không chạy được eslint.');
+  } finally { fs.rmSync(tam, { recursive: true, force: true }); }
+}
+
 function main() {
   const args = parseArgs(process.argv);
   const mainPath = path.join(__dirname, 'main.js');
@@ -135,6 +150,9 @@ function main() {
 
   // 1. Verify syntax of main.js
   execFileSync(process.execPath, ['--check', mainPath], { stdio: 'inherit' });
+
+  // 1b. Chặn biến / hàm gọi mà chưa khai báo (lỗi này làm 2.6.0, 2.6.1 chết lúc khởi động; --check không thấy)
+  kiemTenLa(mainPath);
 
   const mainText = fs.readFileSync(mainPath, 'utf8');
   const yamlText = fs.readFileSync(yamlPath, 'utf8');

@@ -1,4 +1,4 @@
-// Tìm Đạo 2.6.1 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.6.2 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.6.1';
+  const VER = '2.6.2';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -5527,7 +5527,7 @@ window.__TD_KE = (() => {
       // kiếp đổi (nạp save, kiếp mới): xóa bộ nhớ đệm; cửa sổ đang mở thì để người chơi bấm ⟳ (không vẽ lại giữa chừng)
       let sk = ''; setInterval(() => { const k = seedKey(); if (k !== sk) { sk = k; CTX_RUN = null; DAO = null; SHOP.idx = null; } }, 3000);
       // v1.9: dò cơ duyên mới (chỉ tính lại khi năm / nơi / bản đồ đổi)
-      window.__timDao = { ver: VER, buonLo, cdList, skList, quetCoDuyen, coSoScan, evCanh, ctxNow, cfg: () => CFG, CD_SEEN, PILL, cdWatch, BANG, AUTO_LO, xepChay, veLuoi, XL };   // để báo lỗi / tự kiểm
+      safe(() => { window.__timDao = { ver: VER, buonLo, cdList, skList, quetCoDuyen, coSoScan, evCanh, ctxNow, cfg: () => CFG, CD_SEEN, PILL, cdWatch, BANG, AUTO_LO }; });   // để báo lỗi / tự kiểm: hỏng thì thôi, không được chặn khởi động
       setTimeout(cdWatch, 2500); setInterval(cdWatch, 4000);
       // v1.9: bảng nổi (lộ trình buôn, cơ duyên, cơ sở): vẽ lại khi năm / nơi / lựa chọn đổi
       CFG.noi = CFG.noi || { lo: true }; setTimeout(() => BANG.tick(), 3000); setInterval(() => BANG.tick(), 2500);
@@ -13583,7 +13583,8 @@ CNV.dang = ''; cnDoi();
 let CN_THU = 0;
 const cnSan = () => !!(CFG.cnCho && cnLon(CFG.cnCho.ver, CN_VER()));
 function cnDotVe() { if (FAB && FAB._cn) FAB._cn.style.display = cnSan() ? 'block' : 'none'; }
-async function cnNgam(k) { const api = cnApi(); if (!api || !k || CNV.dang) return; if (CFG.cnCho && CFG.cnCho.ver === k.ver) return;
+async function cnNgam(k) { const api = cnApi(); if (!api || !k || CNV.dang) return; { const c = safe(() => api.co(), null); if (c && c.ve && c.tu === k.ver) return; }   // bản này vừa khởi động hỏng trên máy này: không tự cài lại
+ if (CFG.cnCho && CFG.cnCho.ver === k.ver) return;
 if (safe(() => navigator.connection && navigator.connection.saveData, false)) return;
 if (cnBan()) { if (++CN_THU < 40) setTimeout(() => safe(() => cnNgam(k)), 2 * 60 * 1000); return; }
 await new Promise((ok) => ranh(ok, 4000)); CNV.dang = 'ngam'; try { const g = await api.tai(k); if (!cnLon(g.nhan.ver, CN_VER())) throw new Error('không mới hơn'); await api.cai(g);
@@ -13624,6 +13625,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🔧 2.6.2: Bản vá: sửa lỗi 2.6.0 và 2.6.1 hỏng lúc khởi động (báo "xepChay is not defined"), làm điện thoại cài xong cứ tự nhảy về bản cũ, còn máy tính thì mất một phần chức năng. Nếu có bản nào khởi động hỏng, mod quay về bản cũ một lần rồi thôi, không tải đi tải lại.',
 '🏪 2.6.1: Tìm + Canh đồ chỉ đúng Phân hội Vạn Bảo: tính kệ và giá của đúng năm bạn tới nơi (kệ đổi sạch mỗi đầu năm), đủ mọi phân hội, xếp gần và rẻ lên đầu, báo trước năm nào nơi nào sẽ bày. Nút mới 🏪 Kệ Vạn Bảo liệt kê hàng đang mua được; món đang canh lên kệ là Mèo báo. Bỏ báo nhầm Tiên phẩm (game không bày ở kệ nào) và lỗi tính sai đường đi khi bật / tắt ⚡ 0 năm.',
 '⚡ 2.6.0: Thẻ mới Build → Dị linh căn (cạnh Tà đạo): cẩm nang từ A đến Z cho Ám, Băng, Lôi, Phong. Có thứ tự ra chiêu, nhánh ý cảnh, dị hỏa, thể chất, linh thú, danh sách việc nên làm ngay soi từ chính nhân vật của bạn, và lộ trình chiêu cần săn từ Trúc Cơ tới Hóa Thần. 🏆 Bộ xếp lưới mới: thử từng chiêu chính trên đúng màu ô, đúng huyệt kinh mạch của bạn rồi tính sát thương bằng hàm của game, không chấm điểm nữa. Xếp được cho đồ đang có, cho cảnh giới hiện tại, hoặc tính trước Nguyên Anh, Hóa Thần; chọn lối một đòn hay đánh dài; kèm hình lưới, món còn thiếu và chỗ tìm. Có trong thẻ Dị linh căn và đầu thẻ Build.',
 '🔨 2.5.8: Canh đồ giờ chỉ tính và hiện đấu giá, mở tab là có ngay, hết đơ / văng game: bỏ phần dò sự kiện, quái rơi, kệ tiệm (một món có thể có hơn 200 sự kiện nguồn, dò rất nặng mà gần như không ra đồ). Phiên đang mở và gần nhất lên đầu. Thông báo và vòng đánh dấu trên bản đồ của món đang canh cũng chỉ còn theo đấu giá.',
@@ -14060,6 +14062,9 @@ safe(() => mod.log(NAME + ' ' + VER + ' đã nạp (chỉ hỗ trợ, không đ�
   }
   const cnBanCu = async () => { try { const r = await cnRieng(); try { const cu = await cnTx(r, 'ban', 'readonly', (s) => s.get('cu')); return cu ? cu.version : null; } finally { r.close(); } } catch (_) { return null; } };
 
+  // Tải lại sau khi game mở xong: tải giữa chừng thì game tưởng mod làm sập, lần sau vào chế độ an toàn và tắt mod
+  function tdTaiLai() { const t0 = Date.now(); const xem = () => { let dang = null; try { dang = localStorage.getItem('tu-tien:mods.booting'); } catch (_) {} if (dang && Date.now() - t0 < 12000) setTimeout(xem, 300); else location.reload(); }; setTimeout(xem, 500); }
+
   // Nút cứu hộ khi bản mới lỗi nghiêm trọng lúc khởi động
   function tdCuuHo(lyDo) {
     try {
@@ -14106,7 +14111,7 @@ safe(() => mod.log(NAME + ' ' + VER + ' đã nạp (chỉ hỗ trợ, không đ�
   const tdMoiCai = !!(tdCo && tdCo.toi === VER_GOC && tdCo.ok === false);
   if (tdMoiCai) { tdCo.lan = (tdCo.lan || 0) + 1; cnLs.set('capnhat', tdCo); }
   if (tdMoiCai && tdCo.lan > 2) {
-    cnVe('bản ' + VER_GOC + ' khởi động không xong').then(() => setTimeout(() => location.reload(), 300), () => tdCuuHo('khởi động không xong'));
+    cnVe('bản ' + VER_GOC + ' khởi động không xong').then(() => tdTaiLai(), () => tdCuuHo('khởi động không xong'));
     return;
   }
   const tdXongKhoiDong = () => {
@@ -14132,7 +14137,7 @@ safe(() => mod.log(NAME + ' ' + VER + ' đã nạp (chỉ hỗ trợ, không đ�
         tdXongKhoiDong();
       } catch (e) {
         tdGhiLoi('khởi động', e);
-        if (tdMoiCai) { cnVe('bản ' + VER_GOC + ' lỗi khi khởi động').then(() => setTimeout(() => location.reload(), 300), () => tdCuuHo((e && e.message) || e)); return; }
+        if (tdMoiCai) { cnVe('bản ' + VER_GOC + ' lỗi khi khởi động').then(() => tdTaiLai(), () => tdCuuHo((e && e.message) || e)); return; }
         tdCuuHo((e && e.message) || e);
       }
     },
