@@ -1,11 +1,13 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.6.0
+version: 2.6.1
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
   Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro dịch chuyển thẳng 0 năm không giới hạn, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.6.1:
+  · 🏪 Tìm + Canh đồ chỉ đúng Phân hội Vạn Bảo: tính kệ và giá của đúng năm bạn tới nơi (kệ đổi sạch mỗi đầu năm), đủ mọi phân hội, xếp gần và rẻ lên đầu, báo trước năm nào nơi nào sẽ bày. Nút mới 🏪 Kệ Vạn Bảo liệt kê hàng đang mua được; món đang canh lên kệ là Mèo báo. Bỏ báo nhầm Tiên phẩm (game không bày ở kệ nào) và lỗi tính sai đường đi khi bật / tắt ⚡ 0 năm.
   🆕 2.6.0:
   · ⚡ Thẻ mới Build → Dị linh căn (cạnh Tà đạo): cẩm nang từ A đến Z cho Ám, Băng, Lôi, Phong. Có thứ tự ra chiêu, nhánh ý cảnh, dị hỏa, thể chất, linh thú, danh sách việc nên làm ngay soi từ chính nhân vật của bạn, và lộ trình chiêu cần săn từ Trúc Cơ tới Hóa Thần.
   · 🏆 Bộ xếp lưới mới: thử từng chiêu chính trên đúng màu ô, đúng huyệt kinh mạch của bạn rồi tính sát thương bằng hàm của game, không chấm điểm nữa. Xếp được cho đồ đang có, cho cảnh giới hiện tại, hoặc tính trước Nguyên Anh, Hóa Thần; chọn lối một đòn hay đánh dài; kèm hình lưới, món còn thiếu và chỗ tìm. Có trong thẻ Dị linh căn và đầu thẻ Build.

@@ -1,16 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.6.0",
-  "ghi": "Thẻ mới Dị linh căn (Ám, Băng, Lôi, Phong) hướng dẫn từ A đến Z và bộ xếp lưới mạnh nhất tính bằng sát thương thật",
+  "ver": "2.6.1",
+  "ghi": "Chỉ đúng Phân hội Vạn Bảo đang bày món bạn tìm, đúng giá, đúng năm tới nơi; nút Kệ Vạn Bảo; Canh đồ báo cả Vạn Bảo.",
   "moi": [
-    "⚡ Thẻ mới Build → Dị linh căn (cạnh Tà đạo): cẩm nang từ A đến Z cho Ám, Băng, Lôi, Phong. Có thứ tự ra chiêu, nhánh ý cảnh, dị hỏa, thể chất, linh thú, danh sách việc nên làm ngay soi từ chính nhân vật của bạn, và lộ trình chiêu cần săn từ Trúc Cơ tới Hóa Thần.",
-    "🏆 Bộ xếp lưới mới: thử từng chiêu chính trên đúng màu ô, đúng huyệt kinh mạch của bạn rồi tính sát thương bằng hàm của game, không chấm điểm nữa. Xếp được cho đồ đang có, cho cảnh giới hiện tại, hoặc tính trước Nguyên Anh, Hóa Thần; chọn lối một đòn hay đánh dài; kèm hình lưới, món còn thiếu và chỗ tìm. Có trong thẻ Dị linh căn và đầu thẻ Build."
+    "🏪 Tìm + Canh đồ chỉ đúng Phân hội Vạn Bảo: tính kệ và giá của đúng năm bạn tới nơi (kệ đổi sạch mỗi đầu năm), đủ mọi phân hội, xếp gần và rẻ lên đầu, báo trước năm nào nơi nào sẽ bày. Nút mới 🏪 Kệ Vạn Bảo liệt kê hàng đang mua được; món đang canh lên kệ là Mèo báo. Bỏ báo nhầm Tiên phẩm (game không bày ở kệ nào) và lỗi tính sai đường đi khi bật / tắt ⚡ 0 năm."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "aSUFY8yKnfax6NULiL00CMb+nnhiQUPqX+x+J0RdRIA=",
-    "mod.yaml": "f+vit9us3RMt3A2qtR+0dWz3Rtq9oxCGFyG60b0oxZQ=",
+    "main.js": "cjkhHyA7uP9uKePfp5OH9FS27baSPMz0+3Sw3yQEzLY=",
+    "mod.yaml": "uLfVDhOgI5N4yAwEFe3NvFNDqte4f8kFTD/ygH9PZ9U=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-13T16:59:09.400Z"
+  "updatedAt": "2026-12-13T17:34:50.217Z"
 }
