@@ -1,15 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.5.7",
-  "ghi": "🏆 5 hướng build hợp bạn nhất: không còn đề xuất Di bảo phẩm Nghịch Thiên (Hám Thiên Quyền Kinh, Vạn Tái Hàn Tinh, Nghịch Lân Thuẫn…, chỉ ra",
+  "ver": "2.5.8",
+  "ghi": "🔨 Canh đồ giờ chỉ tính và hiện **đấu giá**, mở tab là có ngay, hết đơ / văng game: bỏ phần dò sự kiện, quái rơi, kệ tiệm (một món có thể có",
   "moi": [
-    "🏆 5 hướng build hợp bạn nhất: không còn đề xuất Di bảo phẩm Nghịch Thiên (Hám Thiên Quyền Kinh, Vạn Tái Hàn Tinh, Nghịch Lân Thuẫn…, chỉ ra ở bí cảnh / khai bảo) ở mục \"Lên Trúc Cơ săn\" và \"Món lõi cuối game\"; giờ gợi ý đúng đồ theo cảnh giới (Trúc Cơ → phẩm Địa…). Món Di bảo bạn đã có trong túi / trên kinh mạch vẫn được tính."
+    "🔨 Canh đồ giờ chỉ tính và hiện **đấu giá**, mở tab là có ngay, hết đơ / văng game: bỏ phần dò sự kiện, quái rơi, kệ tiệm (một món có thể có hơn 200 sự kiện nguồn, dò rất nặng mà gần như không ra đồ). Phiên đang mở và gần nhất lên đầu. Thông báo và vòng đánh dấu trên bản đồ của món đang canh cũng chỉ còn theo đấu giá."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "04CJDETPjDF6cvEfaLUCRYE4ckqmuwcfEm4fHPozDH8=",
-    "mod.yaml": "z4TQM2TpXT8tN9aLjJD43E+8i1mZI9oVoT9EFA+S2hM=",
+    "main.js": "Xv2shK1uDeBx8IUbW6mSTn3+xav7tgsnbj65dIB7nqw=",
+    "mod.yaml": "JChXxVUqO0G/wwveNy1AjreLALRySW6UYp1h9htcEIQ=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-12T12:32:16.029Z"
+  "updatedAt": "2026-12-13T05:28:24.373Z"
 }
