@@ -1,16 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.6.3",
-  "ghi": "🛟 Cứu & Chuyển đổi save cũ: khi tải bản Lưu mây hoặc Sao lưu cũ bị game báo \"thuộc bản đồ khác hoặc nội dung đã đổi\", mod tự hiện hộp xác n",
+  "ver": "2.6.4",
+  "ghi": "🔥 Mục riêng Tìm đồ → Dị Hỏa (cạnh Săn đồ): soi đủ 13 Dị Hỏa (kể cả Cửu U Hoàng Hỏa ở Yêu Phong Mộ), tự giải mã đúng quốc gia duy nhất bị kh",
   "moi": [
-    "🛟 Cứu & Chuyển đổi save cũ: khi tải bản Lưu mây hoặc Sao lưu cũ bị game báo \"thuộc bản đồ khác hoặc nội dung đã đổi\", mod tự hiện hộp xác nhận cứu save (giữ nguyên bản gốc) và tự vá mã bản đồ, dời vị trí an toàn, bảo toàn nguyên Động phủ (Kho + Linh điền + Trận bàn), vá thể chất/xuất thân & đồng bộ phiên bản mod mới.",
-    "📂 Mục 🛟 Cứu save cũ riêng ngay trong Thêm → Lưu & kiếp: hỗ trợ chọn file .vkt hoặc dán mã VKTT1 để cứu & nạp thẳng vào game, hoặc tải xuống file .vkt mới đã chuyển đổi."
+    "🔥 Mục riêng Tìm đồ → Dị Hỏa (cạnh Săn đồ): soi đủ 13 Dị Hỏa (kể cả Cửu U Hoàng Hỏa ở Yêu Phong Mộ), tự giải mã đúng quốc gia duy nhất bị khóa theo hạt giống kiếp (vung_kiep), danh sách ô địa hình hợp lệ & thời gian làm mới chính xác.",
+    "🎯 Quét & chạy lộ trình chính xác 100%: mô phỏng trên bản sao đúng lõi enterNode + sauHanhDong của game với luồng RNG hiện tại để tìm ra ô kích hoạt ở 1 bước hoặc lộ trình 2 bước, kèm nút chạy 1 chạm, mẹo chọn không hụt và quái rơi phụ."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "bw+VYtTGUC6zdO1jhWdcC3mojadGAVz9zlZ25tV24co=",
-    "mod.yaml": "NFM93JbiJY0qd3sply+zgcMCqNRLiukrWNnDnmmNosw=",
+    "main.js": "Ey0HxR0iQJcoHFmlxPDPjy61zwULLwnjHNOZBzcmvwg=",
+    "mod.yaml": "m+S0Fwvx/NANcQtob7TJm33bFqhqMlIZWYbEIEphl8k=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-14T01:14:23.127Z"
+  "updatedAt": "2026-12-14T02:40:16.740Z"
 }

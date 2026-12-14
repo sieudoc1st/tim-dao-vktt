@@ -1,11 +1,14 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.6.3
+version: 2.6.4
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
   Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro dịch chuyển thẳng 0 năm không giới hạn, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.6.4:
+  · 🔥 Mục riêng Tìm đồ → Dị Hỏa (cạnh Săn đồ): soi đủ 13 Dị Hỏa (kể cả Cửu U Hoàng Hỏa ở Yêu Phong Mộ), tự giải mã đúng quốc gia duy nhất bị khóa theo hạt giống kiếp (vung_kiep), danh sách ô địa hình hợp lệ & thời gian làm mới chính xác.
+  · 🎯 Quét & chạy lộ trình chính xác 100%: mô phỏng trên bản sao đúng lõi enterNode + sauHanhDong của game với luồng RNG hiện tại để tìm ra ô kích hoạt ở 1 bước hoặc lộ trình 2 bước, kèm nút chạy 1 chạm, mẹo chọn không hụt và quái rơi phụ.
   🆕 2.6.3:
   · 🛟 Cứu & Chuyển đổi save cũ: khi tải bản Lưu mây hoặc Sao lưu cũ bị game báo "thuộc bản đồ khác hoặc nội dung đã đổi", mod tự hiện hộp xác nhận cứu save (giữ nguyên bản gốc) và tự vá mã bản đồ, dời vị trí an toàn, bảo toàn nguyên Động phủ (Kho + Linh điền + Trận bàn), vá thể chất/xuất thân & đồng bộ phiên bản mod mới.
   · 📂 Mục 🛟 Cứu save cũ riêng ngay trong Thêm → Lưu & kiếp: hỗ trợ chọn file .vkt hoặc dán mã VKTT1 để cứu & nạp thẳng vào game, hoặc tải xuống file .vkt mới đã chuyển đổi.
