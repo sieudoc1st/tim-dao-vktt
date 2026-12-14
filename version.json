@@ -1,16 +1,17 @@
 {
   "id": "tim_dao",
-  "ver": "2.6.5",
-  "ghi": "🔥 Thẻ mới Build → Dị Hỏa (ngay sau Nuôi thú): hướng dẫn build Dị Hỏa chuẩn bản 0.3.3 đọc trực tiếp từ từng save — tính Tương hợp (linh căn ",
+  "ver": "2.6.6",
+  "ghi": "🎯 Săn đồ làm lại cho chính xác: soi đấu giá cả bản đồ 60 năm tới, tính trước trận nào, con nào, lần thứ mấy rơi đúng món",
   "moi": [
-    "🔥 Thẻ mới Build → Dị Hỏa (ngay sau Nuôi thú): hướng dẫn build Dị Hỏa chuẩn bản 0.3.3 đọc trực tiếp từ từng save — tính Tương hợp (linh căn + thể chất Cửu Âm/Liệt Dương) & Uy cùng hệ từng Bậc 1 → Bậc 5, lộ trình Luyện hóa / Dưỡng hỏa / Thôn phệ và quản lý Hỏa độc (kèm cảnh báo Đại viên mãn).",
-    "⚔ Tự soi Kinh mạch hiện tại & kiểm kê nguyên liệu Dưỡng hỏa sẵn có trong túi/kho, đề xuất chiêu cùng hệ từ Luyện Khí (1) tới Hóa Thần (5) và xếp hạng toàn bộ 15 Dị Hỏa hợp với nhân vật nhất."
+    "🎯 Săn đồ làm lại cho chính xác: soi đấu giá cả bản đồ 60 năm tới (trước chỉ 12 nhà gần nhất, 2 kỳ), kể cả ngày mở và danh mục Đại hội đấu giá sắp tới.",
+    "⚔ Tính trước chiến lợi phẩm: thắng trận nào đang chờ trên bản đồ là rơi món, Truy tìm / Lùng đầu đàn con nào, ở đâu, trận thắng thứ mấy thì rơi. Món nào quái mang mà lúc này không có trên bản đồ thì nói thẳng.",
+    "🛡 Thẻ mới \"Đồ đúng cảnh giới hợp bạn, biết chắc chỗ lấy\". Sửa lỗi chỉ nhầm sự kiện trong bí cảnh ra ngoài thành."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "9LBDnBGrvUmmkuh9HzI0kesrhBDWyLL8W+9Okqq/+Ao=",
-    "mod.yaml": "oFcBc6J1pDut2uxvBClfG+exdYIq6PEleESsXNVBIZo=",
+    "main.js": "uXr79wABLfgWp22Q4O4QvCvP8QHe45/5gwa6fQgefHo=",
+    "mod.yaml": "pmE/bL50kb6wWTNN5W9hsT3U44TDY7345wyFy8d5krk=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +19,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-14T03:39:32.285Z"
+  "updatedAt": "2026-12-14T14:41:29.760Z"
 }

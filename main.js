@@ -1,4 +1,4 @@
-// Tìm Đạo 2.6.5 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.6.6 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.6.5';
+  const VER = '2.6.6';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -344,7 +344,7 @@ window.__TD_KE = (() => {
     return out.sort((a, b) => a.E - b.E); };
   // ───── v2.4.1: đo O(n) siêu nhẹ không mô phỏng RNG nặng — phân biệt rõ điểm đang mở, thế cục, hồi chiêu/hết lượt và vùng hoang dã ─────
   const EV_EXACT = { key: '', m: new Map() };
-  const DIA_HINH_TEN = { son_mach: 'Sơn mạch', hoang_mac: 'Hoang mạc', rung_ram: 'Rừng rậm', dam_lay: 'Đầm lầy', bang_nguyen: 'Băng nguyên', dong_bang: 'Đồng bằng', hai_vuc: 'Hải vực', nui_lua: 'Núi lửa', huyen_coc: 'Huyền cốc', co_chien_truong: 'Cổ chiến trường' };
+  const DIA_HINH_TEN = { son_mach: 'Sơn mạch', hoang_mac: 'Hoang mạc', rung_ram: 'Rừng rậm', dam_lay: 'Đầm lầy', bang_nguyen: 'Băng nguyên', dong_bang: 'Đồng bằng', hai_vuc: 'Hải vực', nui_lua: 'Núi lửa', huyen_coc: 'Huyền cốc', co_chien_truong: 'Cổ chiến trường', di_tich: 'Di tích', hoang_nguyen: 'Hoang nguyên', yeu_vuc: 'Yêu vực' };
   const evExactTrack = (ctx, encId, opt) => {
     const run = ctx && ctx.run; const ct = ctx && ctx.content;
     if (!run || !ct || !encId) return null;
@@ -1029,36 +1029,127 @@ window.__TD_KE = (() => {
     if (EVP.m.has(ev.id)) return EVP.m.get(ev.id).slice(0, n || 2); const D = C('encounter/director'); const out = [];
     if (D.matchesPlace) for (const s of ctx.run.daKhamPha || []) if (safe(() => D.matchesPlace(ctx, ev, s), false)) out.push({ slot: s, ty: travelY(ctx, s) ?? 99 });
     out.sort((a, b) => a.ty - b.ty); EVP.m.set(ev.id, out); return out.slice(0, n || 2); };
+  // ───── v2.6.6: 🎯 săn đồ chính xác. Ba nguồn tính trước được, đều bằng hàm của game trên BẢN SAO của save (không đụng save thật):
+  //  1. Đấu giá cả bản đồ: danh mục mỗi kỳ chỉ phụ thuộc hạt kiếp + nơi + kỳ. Đại hội đấu giá: ngày mở ghi sẵn trong theGioi.lich, danh mục lấy ngày đó làm hạt.
+  //  2. Chiến lợi phẩm: mỗi loại sự kiện có dòng số riêng lưu trong save (rngKeys), nên thắng trận thứ mấy rơi món gì là định sẵn.
+  //  3. Trận đang chờ trên bản đồ: dựng đúng trận đó rồi phát đồ thử.
+  const SX_NAM = 60;
+  const SX = { key: '', auc: null, phien: 0, busy: '', pt: 0 };
+  const thoiDiem = (y) => 'năm ' + Math.floor(y) + ' tháng ' + (Math.min(11, Math.floor((y - Math.floor(y)) * 12 + 1e-6)) + 1);
+  const sanGhim = (ctx) => (CFG.san || []).map((id) => ctx.content.items.get(id)).filter(Boolean);
+  const daCo = (ctx, id) => { const nv = ctx.run.nhanVat; return (nv.tuiDo?.[id] || 0) > 0 || (nv.kinhMach?.manh || []).some((m) => m && m.item === id) || Object.values(nv.trangBi || {}).includes(id); };
+  // món đáng săn: món đã ghim + đồ đúng cảnh giới hiện tại hợp linh căn, phẩm từ chuẩn cảnh giới trở lên, chưa có
+  const sanMuon = (ctx) => { const nv = ctx.run.nhanVat; const cg = nv.canhGioi || 0; const m = new Map(); const he = nv.linhCan?.he || [];
+    for (const it of sanGhim(ctx)) m.set(it.id, { it, f: fit(it, he), pin: true });
+    for (const it of ctx.content.items.values()) { if (m.has(it.id) || !['cong_phap', 'phap_khi'].includes(it.loai) || (it.canh_gioi ?? 0) !== cg || (it.pham_cap || 0) < Math.min(8, cg + 2) || it.ngu_linh) continue;
+      const f = fit(it, he); if (f < 0.5 || daCo(ctx, it.id)) continue; m.set(it.id, { it, f, pin: false }); }
+    return m; };
+  const sxKey = (ctx) => seedKey() + '|' + Math.floor(ctx.run.nam);
+  async function sanAuc(ctx, after) { const key = sxKey(ctx); if (SX.key === key && SX.auc) return; if (SX.busy === key) return; SX.busy = key; SX.pt = 0;
+    const A = C('encounter/auction'); const D = C('encounter/director'); const W = C('world/the_gioi'); const run = ctx.run; const ct = ctx.content; const nam = run.nam;
+    if (!A.buildAuction || !D.matchesPlace) { SX.busy = ''; return; }
+    const idx = new Map(); let phien = 0; let t0 = performance.now(); const nghi = async () => { if (performance.now() - t0 > 12) { await tick(); t0 = performance.now(); } };
+    const lots = (d, slot, k) => { const sf = d.dau_gia.chu_ky_nam ? 'auctionHouse' : 'dauGia'; const sv = run.noiChon?.[slot]?.[sf]; if (sv && sv.key === k && Array.isArray(sv.lots)) return sv.lots.filter((l) => l && !l.result);
+      return tdFastMakeLot(() => safe(() => A.buildAuction({ ...ctx, enc: { id: d.id, slot, vars: {}, nodeFlags: {} }, noi: slot }, d, { id: d.id, slot }, k).lots, [])) || []; };
+    const ghi = (d, slot, tu, den, grand, x) => { phien++; for (const l of lots(d, slot, tu)) { let a = idx.get(l.itemId); if (!a) idx.set(l.itemId, (a = [])); a.push({ d, slot, tu, den, grand, start: l.start, ...x }); } };
+    const defs = [...ct.encounters.values()].filter((e) => e.dau_gia); const viec = [];
+    for (const s0 of ctx.world.slots || []) { await nghi(); if (SX.busy !== key) return;
+      for (const d of defs) if (d.dau_gia.chu_ky_nam && safe(() => D.matchesPlace(ctx, d, s0.id), false)) { const chu = d.dau_gia.chu_ky_nam; for (let k = Math.floor(Math.floor(nam) / chu) * chu; k < nam + SX_NAM; k += chu) viec.push([d, s0.id, k, k + chu, false, {}]); } }
+    for (const w of run.theGioi?.dangDien || []) if (w && w.denNam > nam) for (const d of defs) if (!d.dau_gia.chu_ky_nam && (ct.theCuc.get(w.id)?.encounter || []).includes(d.id)) viec.push([d, w.slot, w.tuNam, w.denNam, true, { biet: !!w.daBiet }]);
+    for (const [k, y] of Object.entries(run.theGioi?.lich || {})) { if (typeof y !== 'number' || y <= nam) continue; const at = k.lastIndexOf('@'); const slot = k.slice(at + 1); if (!/^slot\./.test(slot)) continue; const def = ct.theCuc.get(k.slice(0, at)); if (!def || !def.encounter) continue;
+      for (const d of defs) if (!d.dau_gia.chu_ky_nam && def.encounter.includes(d.id)) { if ((run.theGioi.dangDien || []).some((w) => w && w.id === def.id && w.slot === slot && w.denNam >= y)) continue; if (W.trongPhamVi && safe(() => W.trongPhamVi(ctx, def, slot), true) === false) continue;
+        const kd = def.keo_dai_nam || [0.3, 0.8]; viec.push([d, slot, y, y + kd[0], true, { lich: true, it: kd[0], nhieu: kd[1] }]); } }
+    for (let i = 0; i < viec.length; i++) { if (SX.busy !== key) return; ghi(...viec[i]); if (i % 4 === 3) { SX.pt = i / viec.length; await nghi(); } }
+    for (const a of idx.values()) a.sort((p, q) => p.tu - q.tu);
+    if (SX.busy === key) { SX.key = key; SX.auc = idx; SX.phien = phien; SX.busy = ''; SX.pt = 1; if (after) safe(after); } }
+  // các phiên có món này mà còn kịp tới (xếp theo lúc mua được sớm nhất)
+  const sanPhien = (ctx, id) => { const nam = ctx.run.nam; const out = []; for (const a of (SX.auc && SX.auc.get(id)) || []) { if (a.den <= nam) continue; const ty = travelY(ctx, a.slot) ?? 99; const toi = nam + ty; if (toi >= a.den) continue; out.push({ ...a, ty, luc: Math.max(toi, a.tu) }); } return out.sort((p, q) => p.luc - q.luc || p.start - q.start); };
+  const phienText = (ctx, a) => { const nam = ctx.run.nam; return (a.grand ? '🏛 Đại hội đấu giá ' : '🔨 ' + a.d.ten + ' ') + placeName(ctx, a.slot) + ' · ' + (a.tu <= nam ? 'đang mở, đóng ' + thoiDiem(a.den) : a.grand ? 'mở ' + thoiDiem(a.tu) + ' (' + yrs(a.tu - nam) + ' nữa), bày ít nhất ' + yrs(a.it || 0.3) : 'kỳ ' + Math.floor(a.tu) + '–' + Math.floor(a.den - 0.01) + ' (' + yrs(a.tu - nam) + ' nữa)') + ' · ' + diMat(a.ty) + ' · khởi điểm ' + num(a.start); };
+
+  // ── chiến lợi phẩm tính trước ──
+  const BT = { key: '', busy: '', data: null, pt: 0 };
+  const banSao = (run) => { const b = structuredClone(run); b.log = []; b.active = undefined; b.tran = undefined; b.bienCo = undefined; return b; };
+  const banCtx = (ctx, base, slot, encId, vars) => { const Rng = C('kernel/rng').Rng; const m = new Map(); const run = { ...base, viTri: slot, nhanVat: structuredClone(base.nhanVat), flags: { ...base.flags }, pity: { ...(base.pity || {}) }, log: [] };
+    return { ...ctx, run, meta: structuredClone(safe(() => TT.state().meta, {}) || {}), enc: { id: encId, slot, vars: { ...(vars || {}) }, nodeFlags: {} }, transcript: undefined, noticeLines: [], modEvents: [], readOnly: true, rng: new Rng(base.rng),
+      rngFor: (s) => { let c = m.get(s); if (!c) { const u = (base.rngKeys || {})[s]; c = typeof u === 'number' ? new Rng(u) : Rng.fromSeed(base.seed + '|rng|' + s); m.set(s, c); } return c; } }; };
+  // thắng n trận liên tiếp cùng loại: trả về Map(món → trận thứ mấy rơi lần đầu)
+  const thuTran = (ctx, base, o) => { const CB = C('combat/combat'); const ST = C('combat/setup'); const L = C('combat/loot'); const dich = ST.dichCuaTran || C('index').dichCuaTran; if (!CB.taoRequest || !dich || !L.grantFightLoot) return null;
+    const x = banCtx(ctx, base, o.slot, o.enc, o.vars); const ra = new Map(); let req = null; let ten = '';
+    for (let i = 1; i <= o.n; i++) { if (!req || req.kem) req = CB.taoRequest(x, o.ref, o.eff, x.rngFor('tran:' + o.enc + ':' + (req ? req.enemyId : o.id))); if (!req) return null; const def = dich(x, req); if (!def) return null; ten = def.ten;
+      const t = L.grantFightLoot(x, def, req.muc || def.muc || 'thuong', req.kem || [], 1, undefined, req.enemyBuilds, req.ten || def.ten); for (const k of Object.keys((t && t.items) || {})) if (!ra.has(k)) ra.set(k, i); }
+    return { ra, ten }; };
+  const btKey = (ctx) => { const r = ctx.run; const k = r.rngKeys || {}; return sxKey(ctx) + '|' + Math.floor(r.nam * 12) + '|' + r.viTri + '|' + (CFG.san || []).join() + '|' + JSON.stringify(r.pity || {}) + '|' + ['ev.truy_tim_yeu', 'ev.truy_tim_dau_dan'].map((e) => k['effect:' + e] + ',' + k['loot:' + e]).join() + '|' + Object.keys(r.nodes || {}).length; };
+  const coMon = (v, id) => (typeof v === 'string' ? v === id : Array.isArray(v) ? v.some((z) => coMon(z, id)) : !!v && typeof v === 'object' && Object.values(v).some((z) => coMon(z, id)));
+  async function sanTran(ctx, after) { const key = btKey(ctx); if (BT.key === key || BT.busy === key) return; BT.busy = key; BT.pt = 0; const ct = ctx.content; const H = C('world/hunt'); const NP = C('character/npc');
+    const muon = sanMuon(ctx); const pins = sanGhim(ctx); const cg = ctx.run.nhanVat.canhGioi || 0; let base; try { base = banSao(ctx.run); } catch (_) { BT.busy = ''; return; }
+    let t0 = performance.now(); const nghi = async () => { if (performance.now() - t0 > 12) { await tick(); t0 = performance.now(); } }; const thu = []; const tran = []; let soTran = 0;
+    // loài truy tìm được ở từng vùng hoang dã
+    const by = new Map();
+    if (H.huntTargets) for (const s of ctx.world.slots || []) { await nghi(); if (BT.busy !== key) return; const L = safe(() => H.huntTargets({ ...ctx, enc: undefined, run: { ...base, viTri: s.id } }), []) || []; for (const h of L) { let a = by.get(h.id); if (!a) by.set(h.id, (a = [])); a.push({ slot: s.id, th: h.months, thD: h.apexMonths }); } }
+    const conLuot = (slot, can) => { const n = Number(safe(() => H.huntCount(ctx, slot), 0)) || 0; return n + can <= (Number(H.HUNTS_PER_SLOT) || 3); };
+    const ds = [...by.keys()].map((id) => ct.enemies.get(id)).filter((e) => e && ((e.canh_gioi >= cg - 1 && e.canh_gioi <= cg + 1) || pins.some((p) => coMon(e.roi, p.id))));
+    for (let i = 0; i < ds.length; i++) { const e = ds[i]; const noi = by.get(e.id); const at = ctx.world; for (const z of noi) z.kc = safe(() => at.distance(ctx.run.viTri, z.slot), 1e9); noi.sort((p, q) => p.kc - q.kc); const gan = noi.slice(0, 6).map((z) => ({ ...z, ty: travelY(ctx, z.slot) ?? 99 })).sort((p, q) => p.ty - q.ty);
+      for (const dau of [false, true]) { await nghi(); if (BT.busy !== key) return; const enc = dau ? 'ev.truy_tim_dau_dan' : 'ev.truy_tim_yeu'; const r = safe(() => thuTran(ctx, base, { slot: gan[0].slot, enc, vars: { yeu_thu: e.id }, ref: '{yeu_thu}', id: '{yeu_thu}', eff: dau ? { combat: '{yeu_thu}', muc: 'tinh_anh' } : { combat: '{yeu_thu}' }, n: pins.some((p) => coMon(e.roi, p.id)) ? 60 : 25 }), null);
+        if (r) for (const [id, k] of r.ra) if (muon.has(id)) { const g = gan.filter((z) => conLuot(z.slot, dau ? 2 : 1)); thu.push({ id, k, e, dau, noi: (g.length ? g : gan).slice(0, 3), th: (dau ? gan[0].thD : gan[0].th) || 1 }); } }
+      BT.pt = i / Math.max(1, ds.length); }
+    // trận đang chờ trên bản đồ (địch đã chốt): thắng thì rơi gì
+    for (const q of safe(() => quetCoDuyen(ctx), []) || []) { const seen = new Set(); const effs = []; const gom = (cs) => { for (const c of cs || []) if (c) for (const br of ['effects', 'success', 'failure', 'partial']) for (const f of c[br] || []) if (f && f.combat !== undefined) effs.push(f); };
+      gom(q.ev.choices); for (const sc of Object.values(q.ev.scenes || {})) gom(sc && sc.choices);
+      for (const f of effs) { const ref = f.combat; if (typeof ref !== 'string') continue; const m = ref.match(/^\{([a-z_0-9]+)\}$/i); const id = m ? (q.vars || {})[m[1]] : ref; if (typeof id !== 'string' || (!ct.enemies.has(id) && !(base.npc || {})[id])) continue; const kk = id + '|' + (f.muc || ''); if (seen.has(kk)) continue; seen.add(kk); await nghi(); if (BT.busy !== key) return;
+        const r = safe(() => thuTran(ctx, base, { slot: q.slot, enc: q.ev.id, vars: q.vars, ref, id: ref, eff: f, n: 1 }), null); if (!r) continue; soTran++; const def = safe(() => NP.timDich(ctx, id), null) || ct.enemies.get(id); tran.push({ q, id, ten: r.ten || def?.ten, cg: def?.canh_gioi ?? 0, roi: def?.roi, ra: [...r.ra.keys()] }); } }
+    const tot = (p) => p.k * p.th * (p.dau ? 1.01 : 1) + (p.noi[0]?.ty || 0) * 12; thu.sort((p, q) => tot(p) - tot(q));
+    if (BT.busy === key) { BT.key = key; BT.data = { thu, tran, soTran, loai: ds.length, by }; BT.busy = ''; BT.pt = 1; if (after) safe(after); } }
+  // một lượt soi cho mỗi trạng thái save: vẽ lại bao nhiêu lần cũng dùng chung, hỏng thì thôi chứ không soi lại liên tục
+  const SOI = { k: '', p: null };
+  const sanXong = (ctx) => !!(SX.auc && SX.key === sxKey(ctx) && BT.data && BT.key === btKey(ctx));
+  const soiSan = (ctx) => { const k = btKey(ctx); if (SOI.k === k && SOI.p) return SOI.p; SOI.k = k; SOI.p = (async () => { try { await sanAuc(ctx); await sanTran(ctx); } catch (e) { console.warn('[Tìm Đạo] săn đồ', e); } if (SOI.k === k) { SX.busy = ''; BT.busy = ''; } return sanXong(ctx); })(); return SOI.p; };
+  const thuText = (ctx, h) => { const cg = ctx.run.nhanVat.canhGioi || 0; return '🐾 ' + (h.dau ? 'Lùng đầu đàn ' : 'Truy tìm ') + h.e.ten + ' (' + cgTen(h.e.canh_gioi || 0) + (h.e.canh_gioi > cg ? ', mạnh hơn bạn' : '') + '): rơi ở trận thắng thứ ' + h.k + ' · mỗi trận lần dấu ' + yrs(h.th / 12) + ' · ' + placeName(ctx, h.noi[0].slot) + ', ' + diMat(h.noi[0].ty) + (h.k * (h.dau ? 2 : 1) > 3 && h.noi.length > 1 ? ' · nơi này hết lượt thì sang ' + h.noi.slice(1).map((z) => placeName(ctx, z.slot)).join(', ') : ''); };
+  // địch → các sự kiện gọi đích danh nó (quét nội dung game một lần rồi nhớ)
+  let SKD = { ct: null, m: null };
+  const suKienCuaDich = (ct, id) => { if (SKD.ct !== ct) { const m = new Map(); for (const v of ct.encounters.values()) { const ids = new Set(); const di = (z) => { if (typeof z === 'string') { if (z.startsWith('enemy.')) ids.add(z); } else if (Array.isArray(z)) z.forEach(di); else if (z && typeof z === 'object') Object.values(z).forEach(di); }; di(v.choices); di(v.scenes); di(v.vars); for (const k of ids) { if (!m.has(k)) m.set(k, []); m.get(k).push(v); } } SKD = { ct, m }; } return SKD.m.get(id) || []; };
+  // dò cơ duyên đang mở: mỗi lần vẽ trang gọi nhiều lượt, nhớ lại 2 giây
+  let QN = { run: null, nam: 0, vt: '', t: 0, r: null };
+  const quetNho = (ctx) => { const r = ctx.run; const t = performance.now(); if (QN.run === r && QN.nam === r.nam && QN.vt === r.viTri && t - QN.t < 2000) return QN.r; const v = safe(() => quetCoDuyen(ctx), []) || []; QN = { run: r, nam: r.nam, vt: r.viTri, t, r: v }; return v; };
+  // sự kiện chỉ xảy ra trong bí cảnh thì không canh được ở thành, rừng
+  const trongBC = (ev) => { const t = ev.tags || {}; return !!(t.khu_bi_canh || t.duong_bi_canh || (Array.isArray(t.noi) && t.noi.length && t.noi.every((n) => n === 'bi_canh'))); };
+  // số món mà một sự kiện bốc ngẫu nhiên trong đó có món này (null: sự kiện cho đúng món này)
+  const soBoc = (ctx, ev, it) => { if (coMon(ev.choices, it.id) || coMon(ev.scenes, it.id)) return null; let n = 0; for (const v of Object.values(ev.vars || {})) { if (!v || v.from !== 'item' || (v.loai && v.loai !== it.loai)) continue; let k = 0; for (const x of ctx.content.items.values()) if ((!v.loai || x.loai === v.loai) && (x.canh_gioi ?? 0) === (it.canh_gioi ?? 0) && (!v.he || v.he.some((h) => (x.he || []).includes(h))) && !x.thuoc && !(x.tag || []).includes('di_bao')) k++; n = n ? Math.min(n, k) : k; } return n || 1; };
+
   // mọi chỗ đang / sẽ có món: đấu giá kỳ này & kỳ sau, sự kiện đang chờ, tiệm, bảo khố tông, sự kiện có thể gặp, địch rơi
   const sanWhere = (ctx, it, sm) => { const ct = ctx.content; const nam = ctx.run.nam; const out = [];
-    for (const a of aucScan(ctx) || []) if (nam + (a.ty ?? 99) < a.den) for (const l of a.lots) if (l.itemId === it.id)
+    const ph = SX.auc && SX.key === sxKey(ctx) ? sanPhien(ctx, it.id) : null;
+    if (ph) { for (const a of ph.slice(0, 3)) out.push({ t: phienText(ctx, a), slot: a.slot, chac: true, phien: true }); }
+    else for (const a of aucScan(ctx) || []) if (nam + (a.ty ?? 99) < a.den) for (const l of a.lots) if (l.itemId === it.id)
       out.push({ t: '🔨 ' + (a.grand ? 'Đại hội đấu giá ' : a.d.ten + ' ') + placeName(ctx, a.slot) + ' kỳ ' + Math.floor(a.tu) + '–' + Math.floor(a.den) + (a.sau ? ' (kỳ sau)' : '') + ' · ' + diMat(a.ty) + ' · khởi điểm ' + num(l.start), slot: a.slot, chac: true });
-    for (const e of safe(() => quetCoDuyen(ctx), []) || []) if (evItems(ctx, e.ev, e.vars, e.slot).includes(it.id)) out.push({ t: '📜 Đang chờ: ' + fill(ctx, e.ev.ten, e.vars) + ' · ' + placeName(ctx, e.slot) + ' · ' + diMat(e.ty), slot: e.slot, chac: true });
+    for (const e of safe(() => quetNho(ctx), []) || []) if (evItems(ctx, e.ev, e.vars, e.slot).includes(it.id)) out.push({ t: '📜 Đang chờ: ' + fill(ctx, e.ev.ten, e.vars) + ' · ' + placeName(ctx, e.slot) + ' · ' + diMat(e.ty), slot: e.slot, chac: true });
+    const BD = BT.data && BT.key === btKey(ctx) ? BT.data : null;
+    if (BD) { for (const x of BD.tran) if (x.ra.includes(it.id)) out.push({ t: '⚔ Thắng ' + x.ten + ' (' + cgTen(x.cg) + ') ở ' + placeName(ctx, x.q.slot) + ' là rơi · ' + fill(ctx, x.q.ev.ten, x.q.vars) + ' · ' + diMat(x.q.ty) + (x.q.het ? ' · hết ' + thoiDiem(x.q.het) : ''), slot: x.q.slot, chac: true });
+      const th = BD.thu.filter((x) => x.id === it.id).slice(0, 2); for (const h of th) out.push({ t: thuText(ctx, h), slot: h.noi[0].slot, chac: true }); }
     const sh = shopText(ctx, it.id); if (sh) out.push({ t: sh, chac: true });
     const tg = (DAO && DAO.byItem.get(it.id)) || []; if (tg.length) out.push({ t: '🏯 Bảo khố ' + tg.slice(0, 2).map((x) => x.ten + ' (' + num(x.gia) + ' cống hiến)').join(', '), slot: tg[0].slot, chac: true });
     if (sm) { const ss = (sm.get(it.id) || []).filter((x) => x.kind !== 'sect_treasury');
       const evs = [...new Set(ss.filter((x) => /encounter|special|shelf/.test(x.kind)).flatMap((x) => String(x.from || '').match(/ev\.[a-z0-9_]+/g) || []).filter((id) => { const e = ct.encounters.get(id); return e && !e.tien_ich; }))];
-      for (const id of evs.slice(0, 4)) { const ev = ct.encounters.get(id); if (!ev) continue; const tr = evExactTrack(ctx, id, { withOdds: true }); const tenEv = String(ev.ten || id).replace(/\{[^}]*\}/g, '…');
-        if (tr && tr.exhausted && !tr.active.length) {
-          out.push({ t: '🚫 ' + tenEv + ' đã hết lượt trong kiếp này' });
-          continue;
-        }
-        if (tr && tr.scheduled.length) {
-          const s0 = tr.scheduled[0];
-          out.push({ t: '🗓 Thế cục sắp mở (' + s0.tenTheCuc + '): ' + tenEv + ' tại ' + placeName(ctx, s0.slot) + ' từ năm ' + Math.floor(s0.tu) + ' (' + yrs(s0.tu - nam) + ' nữa)', slot: s0.slot, chac: true });
-        }
-        if (tr && tr.cdEnd) {
-          out.push({ t: '⏳ ' + tenEv + ' đang hồi chiêu, mở lại từ năm ' + Math.floor(tr.cdEnd) + ' (còn ' + yrs(tr.cdEnd - nam) + ')' });
-        } else if (tr && tr.isWild && !tr.active.length) {
-          const dh = tr.terrains.length ? ' (địa hình: ' + tr.terrains.join(', ') + ')' : '';
-          out.push({ t: '🌿 Sự kiện hoang dã (' + tenEv + '): mọc ngẫu nhiên trên bản đồ' + dh + ', không cố định ở thành — mod sẽ báo ngay khi xuất hiện gần bạn.' });
-        } else if (!tr || (!tr.active.length && !tr.scheduled.length)) {
-          const pl = ((tr && tr.odds) || evCanh(ctx, ev, 4)).slice(0, 2);
-          out.push({ t: '🗺 Sự kiện thoáng qua (' + tenEv + '): hiện chưa mở' + (pl.length ? ' · nên canh: ' + pl.map((p) => p.t).join(' | ') : ' · chưa thấy ở nơi đã khám phá'), slot: pl[0] && pl[0].slot });
-        } }
-      const ens = [...new Set(ss.filter((x) => /enemy|loot/.test(x.kind)).flatMap((x) => String(x.from || '').match(/enemy\.[a-z0-9_]+/g) || []))].map((id) => ct.enemies.get(id)).filter(Boolean).sort((p, q) => (p.canh_gioi || 0) - (q.canh_gioi || 0));
-      if (ens.length) out.push({ t: '⚔ Địch rơi: ' + ens.slice(0, 3).map((e) => e.ten + ' (' + cgTen(e.canh_gioi || 0) + ')').join(', ') + (ens.length > 3 ? ' và ' + (ens.length - 3) + ' loại khác' : '') });
-      if (!out.length && ss.some((x) => x.kind === 'shelf')) out.push({ t: '🏪 ' + gradeRule(it) }); }
+      const ngoai = []; const bc = []; for (const id of evs) { const ev = ct.encounters.get(id); if (ev && !ev.dau_gia) (trongBC(ev) ? bc : ngoai).push(ev); }
+      const hetLuot = []; const canh = []; let mayRui = 0;
+      for (const ev of ngoai) { const tenEv = String(ev.ten || ev.id).replace(/\{[^}]*\}/g, '…'); const nb = soBoc(ctx, ev, it); const mr = ev.limits && ev.limits.moi_run; const lan = (ctx.run.history && ctx.run.history[ev.id] && ctx.run.history[ev.id].lan) || 0;
+        if (nb > 12) { if (typeof mr === 'number' && lan >= mr) hetLuot.push(tenEv); else mayRui++; continue; }   // bốc trong cả kho: khỏi dò chi tiết (dò hết rất nặng)
+        const tr = evExactTrack(ctx, ev.id, {}); if (!tr) continue; if (tr.exhausted && !tr.active.length) { hetLuot.push(tenEv); continue; }
+        const ty = nb === null ? 'cho đúng món này' : 'bốc 1 trong khoảng ' + nb + ' món'; const uu = nb === null ? 0 : nb;
+        if (tr.active.length) { const a0 = tr.active[0]; if (a0.het && a0.het <= nam + (a0.ty ?? 0)) continue; if (!out.some((o) => o.slot === a0.slot && o.chac && /Đang chờ/.test(o.t))) canh.push({ uu: uu - 1000, t: '📜 Đang mở: ' + tenEv + ' · ' + placeName(ctx, a0.slot) + ' · ' + diMat(a0.ty) + (a0.het ? ' · hết ' + thoiDiem(a0.het) : '') + ' · ' + ty, slot: a0.slot }); }
+        else if (tr.scheduled.length) { const s0 = tr.scheduled[0]; canh.push({ uu: uu - 500, t: '🗓 ' + tenEv + ' · ' + placeName(ctx, s0.slot) + ' mở ' + thoiDiem(s0.tu) + ' (' + yrs(s0.tu - nam) + ' nữa, ' + s0.tenTheCuc + ') · ' + ty, slot: s0.slot }); }
+        else if (tr.cdEnd) canh.push({ uu: uu + 500, t: '⏳ ' + tenEv + ': chờ hồi tới ' + thoiDiem(tr.cdEnd) + ' · ' + ty });
+        else if (tr.isWild) canh.push({ uu: uu + 300, t: '🌿 ' + tenEv + ': mọc ngẫu nhiên ở hoang dã' + (tr.terrains.length ? ' ' + tr.terrains.join(', ').toLowerCase() : '') + ', chưa có điểm nào trên bản đồ · ' + ty }); }
+      canh.sort((p, q) => p.uu - q.uu); out.push(...canh.slice(0, 3)); if (canh.length > 3) mayRui += canh.length - 3; if (mayRui) out.push({ t: '🎲 ' + mayRui + ' sự kiện ngoài bí cảnh bốc ngẫu nhiên 1 trong hàng chục món cùng cấp: gặp thì làm, đừng canh.' });
+      if (hetLuot.length) out.push({ t: '🚫 Hết lượt trong kiếp này: ' + hetLuot.slice(0, 3).join(', ') + (hetLuot.length > 3 ? ' và ' + (hetLuot.length - 3) + ' sự kiện khác' : '') });
+      if (bc.length) { const tenBC = [...new Set(bc.flatMap((e) => (e.tags && e.tags.bi_canh) || []))].map((k) => safe(() => (ct.realmTemplates.get('bi_canh.' + k) || ct.realmTemplates.get(k) || [...ct.realmTemplates.values()].find((z) => String(z.id).endsWith(k)))?.ten, null)).filter(Boolean); const dung = bc.filter((e) => soBoc(ctx, e, it) === null).length;
+        out.push({ t: '🌀 ' + bc.length + ' sự kiện chỉ có trong bí cảnh' + (tenBC.length ? ' (' + tenBC.slice(0, 3).join(', ') + (tenBC.length > 3 ? '…' : '') + ')' : '') + (dung ? ', ' + dung + ' cái cho đúng món này' : ', món bốc ngẫu nhiên trong cả loại') + '. Không canh được ở ngoài.' }); }
+      const idCua = (re) => [...new Set(ss.filter((x) => re.test(x.kind)).flatMap((x) => String(x.from || '').match(/enemy\.[a-z0-9_]+/g) || []))].map((id) => ct.enemies.get(id)).filter(Boolean).sort((p, q) => (p.canh_gioi || 0) - (q.canh_gioi || 0));
+      const mang = idCua(/^enemy/); const daRoi = !!(ctx.run.flags || {})['roi_quy.' + it.id]; const D2 = BT.data && BT.key === btKey(ctx) ? BT.data : null;
+      if (mang.length && daRoi && mang.every((e) => !coMon((e.roi || []).filter((r) => r && r.add_item !== undefined), it.id))) out.push({ t: '🚫 Món này đã rơi một lần trong kiếp: quái không rơi lại nữa.' });
+      else if (mang.length) { for (const e of mang.slice(0, 3)) { const truy = D2 && D2.by.get(e.id); const cho = D2 ? D2.tran.filter((x) => x.id === e.id) : []; const dh = (e.dia_hinh || []).map((k) => (DIA_HINH_TEN[k] || k.replace(/_/g, ' ')).toLowerCase());
+          const rieng1 = suKienCuaDich(ct, e.id); const ngoai1 = rieng1.filter((v) => !trongBC(v) && v.ten).map((v) => String(v.ten).replace(/\{[^}]*\}/g, '…'));
+          out.push({ t: '⚔ Mang món này: ' + e.ten + ' (' + cgTen(e.canh_gioi || 0) + ')' + (cho.length ? ' · đang có ở ' + cho.map((x) => placeName(ctx, x.q.slot)).slice(0, 3).join(', ') : truy ? ' · truy tìm được ở ' + truy.slice(0, 2).map((z) => placeName(ctx, z.slot)).join(', ') : D2 ? ' · lúc này không có con nào trên bản đồ' + (ngoai1.length ? ', gặp ở sự kiện ' + ngoai1.slice(0, 2).join(', ') : rieng1.length ? ', chỉ gặp trong bí cảnh' : e.loai === 'tu_si' ? ', gặp ngẫu nhiên khi đi đường, ở hoang dã' : '') : '') + (dh.length && !cho.length && !truy ? ' (' + dh.join(', ') + ')' : ''), slot: cho[0] ? cho[0].q.slot : undefined }); } }
+      const bang = idCua(/^loot/).length; if (bang && !mang.length) out.push({ t: '⚔ ' + bang + ' loại tu sĩ có thể rơi, nhưng phải trúng chung với mọi món cùng cấp: không đáng đi săn riêng.' }); }
     const th = String(it.thuoc || '').split(':');
     if (th[0] === 'tong_mon' && th[2] === 'gia_toc') { const q = safe(() => { const m = ctx.world.quocGiaById; return (m.get ? m.get(th[1]) : m[th[1]])?.ten; }, null) || th[1];
       out.push({ t: '👪 Đồ gia truyền của một thế gia ở ' + q + ': thường chỉ có qua người của thế gia đó (hạ, kết giao, nhận thưởng nhà họ) hoặc lọt ra đấu giá. Tới các thành của ' + q + ' mà tìm.' }); }
@@ -5122,22 +5213,34 @@ window.__TD_KE = (() => {
     // ───── 🎯 săn đồ (thẻ Tu luyện) ─────
     function tabSan(root, ctx) {
       const run = ctx.run; const nv = run.nhanVat; const ct = ctx.content; const nam = run.nam;
-      root.append(el('div', S.sub, '🎯 Món nào, ở đâu, kỳ nào, đi mất bao lâu. Đấu giá tính đúng danh mục game sẽ bày; sự kiện tính theo lúc bạn TỚI NƠI, kèm năm địa danh bốc bộ sự kiện mới và tỉ lệ ra đúng sự kiện cần.'));
+      root.append(el('div', S.sub, '🎯 Dòng có ✓ là chắc chắn có: đấu giá cả bản đồ trong ' + SX_NAM + ' năm tới, trận đang chờ và thú truy tìm được, đều tính bằng đúng hàm của game. Dòng không có ✓ là may rủi.'));
       ((b) => {
-        const auc = aucScan(ctx) || []; const evs = safe(() => quetCoDuyen(ctx), []) || [];
+        const auc = aucScan(ctx) || []; const evs = safe(() => quetNho(ctx), []) || [];
         const tien = nv.linhThach || 0; const pins = (CFG.san || []).map((id) => ct.items.get(id)).filter(Boolean);
         const lotLine = (w, start) => { const it = w.it; return (w.pin ? '🎯 ' : w.f >= 1 ? '✅ ' : '◐ ') + it.ten + ' · ' + (PHAM[it.pham_cap] || '') + ' phẩm ' + ({ cong_phap: 'công pháp', phap_khi: 'pháp khí', don_phuong: 'bí phương' }[it.loai] || it.loai) + (['cong_phap', 'phap_khi'].includes(it.loai) ? ' · hợp ' + Math.round(w.f * 100) + '%' : '')
           + ((it.canh_gioi ?? 0) > nv.canhGioi ? ' · dùng từ ' + cgTen(it.canh_gioi) : '') + (start ? ' · khởi điểm ' + num(start) + ' linh thạch' + (start > tien ? ' (bạn có ' + num(tien) + ')' : '') : ''); };
         // món đang săn (ghim từ thẻ Công pháp)
         if (pins.length) { const c = card('🎯 Món đang săn (' + pins.length + ')', null, 'vang'); const sm = srcReady(ctx); if (!sm) srcWarm(() => { if (c.isConnected) again(); });
-          for (const it of pins) { const w = sanWhere(ctx, it, sm);
+          for (const it of pins) { const w = sanWhere(ctx, it, sm).sort((p, q) => (q.chac ? 1 : 0) - (p.chac ? 1 : 0));
             const hd = el('div', S.h, (it.loai === 'phap_khi' ? '🗡 ' : '📖 ') + it.ten + ' · ' + (PHAM[it.pham_cap] || '') + ' phẩm ' + ({ cong_phap: 'công pháp', phap_khi: 'pháp khí' }[it.loai] || it.loai) + ' · hợp ' + Math.round(fit(it, nv.linhCan?.he || []) * 100) + '%');
             c.append(hd);
             if (!w.length) c.append(el('div', S.sub, sm ? 'Chưa thấy ở đâu trong tầm. Đấu giá đổi danh mục mỗi kỳ, sự kiện mọc khi bạn đi lại: quay lại xem sau.' : 'Đang dò nguồn…'));
-            for (const x of w.slice(0, 7)) { const t0 = el('div', S.sub + ';flex:1 1 200px;min-width:0', (x.chac ? '✓ ' : '') + x.t); c.append(x.slot ? row(t0, btn('📍', () => ghim(ctx, x.slot), 'nut-nho')) : t0); }
+            if (SX.auc && SX.key === sxKey(ctx) && !w.some((x) => x.phien)) c.append(el('div', S.sub, '🔨 Đã soi ' + SX.phien + ' phiên tới năm ' + Math.floor(nam + SX_NAM) + ': không phiên nào bày món này.'));
+            for (const x of w.slice(0, 9)) { const t0 = el('div', S.sub + ';flex:1 1 200px;min-width:0', (x.chac ? '✓ ' : '') + x.t); c.append(x.slot ? row(t0, btn('📍', () => ghim(ctx, x.slot), 'nut-nho')) : t0); }
             const x = btn('Bỏ săn', () => { CFG.san = CFG.san.filter((i) => i !== it.id); saveCfg(); again(); }, 'nut-nho'); c.append(row(x)); }
-          c.append(el('div', S.sub, '✓ = chắc chắn đang có (đấu giá kỳ này / kỳ sau, sự kiện đã mọc, kệ tiệm, bảo khố). 🗺 = sự kiện có thể cho món, kèm nơi đã khám phá gần nhất mà sự kiện đó có thể xảy ra. Ghim thêm pháp khí ở 🛡 Trang bị → 🗡 Săn pháp khí.'));
+          c.append(el('div', S.sub, 'Số trận rơi tính cho save lúc này, nếu bạn chỉ đánh đúng loại đó. Đánh trận khác, lên cảnh giới hay rơi món Tiên khác thì số đổi: mở lại trang này là mod tính lại.'));
           b.append(c); }
+        // đồ đúng cảnh giới, hợp linh căn, có nơi lấy chắc chắn
+        { const cgN = nv.canhGioi || 0; const o = el('div'); b.append(o); const ve = () => { o.replaceChildren(); const xongA = SX.auc && SX.key === sxKey(ctx); const D1 = BT.data && BT.key === btKey(ctx) ? BT.data : null; const L = [];
+            for (const { it, pin, f } of sanMuon(ctx).values()) { if (pin || (CFG.sanLoai && CFG.sanLoai !== 'tat' && it.loai !== CFG.sanLoai)) continue; const c0 = []; const a = xongA ? sanPhien(ctx, it.id)[0] : null; if (a) c0.push({ luc: a.luc - nam, t: phienText(ctx, a), slot: a.slot });
+              if (D1) { for (const x of D1.tran) if (x.ra.includes(it.id)) c0.push({ luc: x.q.ty ?? 0, t: '⚔ Thắng ' + x.ten + ' (' + cgTen(x.cg) + ') ở ' + placeName(ctx, x.q.slot) + ' là rơi · ' + diMat(x.q.ty), slot: x.q.slot }); const h = D1.thu.find((x) => x.id === it.id); if (h) c0.push({ luc: (h.noi[0].ty || 0) + h.k * h.th / 12, t: thuText(ctx, h), slot: h.noi[0].slot }); }
+              for (const x of (DAO && DAO.byItem.get(it.id)) || []) if (x.slot === run.tongMon?.slot) c0.push({ luc: 0, t: '🏯 Bảo khố ' + x.ten + ' · ' + num(x.gia) + ' cống hiến', slot: x.slot });
+              if (c0.length) { c0.sort((p, q) => p.luc - q.luc); L.push({ it, c0, f }); } }
+            L.sort((p, q) => p.c0[0].luc - q.c0[0].luc || q.f - p.f); const dang = !xongA || !D1; const c = card('🛡 Đồ ' + cgTen(cgN) + ' hợp bạn, biết chắc chỗ lấy' + (L.length ? ' (' + L.length + ')' : ''), dang ? '⏳ Đang soi đấu giá cả bản đồ và thử chiến lợi phẩm… ' + Math.round(((xongA ? 1 : SX.pt) + (D1 ? 1 : BT.pt)) * 50) + '%' : L.length ? 'Xếp theo lúc lấy được sớm nhất. Đã soi ' + SX.phien + ' phiên đấu giá, ' + D1.soTran + ' trận đang chờ, ' + D1.loai + ' loài truy tìm được.' : 'Đã soi ' + SX.phien + ' phiên đấu giá, ' + D1.soTran + ' trận đang chờ, ' + D1.loai + ' loài truy tìm được: chưa có món nào.', L.length ? 'xanh' : null);
+            for (const { it, c0, f } of L.slice(0, CFG.sanDoHet ? 60 : 8)) { c.append(el('div', S.h, (it.loai === 'phap_khi' ? '🗡 ' : '📖 ') + it.ten + ' · ' + (PHAM[it.pham_cap] || '') + ' phẩm ' + (it.loai === 'phap_khi' ? 'pháp khí' : 'công pháp') + ' · hợp ' + Math.round(f * 100) + '%'));
+              c0.slice(0, 2).forEach((x, i) => c.append(row(el('div', S.sub + ';flex:1 1 200px;min-width:0', '✓ ' + x.t), x.slot ? btn('📍', () => ghim(ctx, x.slot), 'nut-nho') : null, i ? null : btn('🎯 Săn', () => { CFG.san = [...new Set([...(CFG.san || []), it.id])]; saveCfg(); again(); }, 'nut-nho')))); }
+            if (L.length > 8) c.append(btn(CFG.sanDoHet ? 'Thu gọn' : 'Xem cả ' + L.length + ' món', () => { CFG.sanDoHet = !CFG.sanDoHet; saveCfg(); ve(); }, 'nut-nho')); o.append(c); };
+          ve(); if (!sanXong(ctx)) { const iv = setInterval(() => { if (!o.isConnected) { clearInterval(iv); return; } ve(); }, 900); soiSan(ctx).then((ok) => { clearInterval(iv); if (!o.isConnected) return; if (ok) again(); else o.replaceChildren(card('🛡 Đồ hợp bạn, biết chắc chỗ lấy', 'Chưa soi xong vì trạng thái game vừa đổi. Bấm để soi lại.', null), btn('🔄 Soi lại', () => { SOI.k = ''; again(); }, 'nut-nho')); }); } }
         b.append(chips('Đấu giá / sự kiện: hiện món', [['tat', 'Cả hai'], ['cong_phap', 'Công pháp'], ['phap_khi', 'Pháp khí']], (v) => (CFG.sanLoai || 'tat') === v, (v) => { CFG.sanLoai = v; saveCfg(); again(); }));
         // các phiên đấu giá có món hợp
         const rows = [];
@@ -14827,6 +14930,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🎯 2.6.6: Săn đồ làm lại cho chính xác: soi đấu giá cả bản đồ 60 năm tới, kể cả ngày mở và danh mục Đại hội đấu giá; tính trước thắng trận nào, truy tìm con nào, trận thứ mấy thì rơi đúng món; thẻ mới Đồ hợp bạn, biết chắc chỗ lấy. Hết chỉ nhầm sự kiện trong bí cảnh ra ngoài thành.',
 '🔥 2.6.5: Thêm thẻ mới Build → Dị Hỏa (ngay sau Nuôi thú): hướng dẫn build Dị Hỏa chuẩn 0.3.3 đọc trực tiếp từ từng save — lộ trình từ Bậc 1 lên Bậc 5 (luyện hóa, Dưỡng hỏa, Thôn phệ, tính đúng Tương hợp & Uy cùng hệ +5%/bậc, quản lý Hỏa độc & cảnh báo Đại viên mãn), kiểm kê nguyên liệu nạp sẵn trong túi/kho và lộ trình chiêu cùng hệ từ Luyện Khí (1) tới Hóa Thần (5)',
 '🔥 2.6.4: Thêm mục riêng Tìm đồ → Dị Hỏa: soi đủ 13 Dị Hỏa (gồm Cửu U Hoàng Hỏa), giải mã đúng quốc gia duy nhất theo hạt giống kiếp (vung_kiep), mô phỏng chính xác 100% lõi enterNode + sauHanhDong để tìm đúng ô & thời gian (đang mở / đi thẳng 1 bước / lộ trình 2 bước) không lệch một nhịp, kèm nút chạy lộ trình 1 chạm, mẹo chọn không hụt và bãi quái rơi phụ',
 '🛟 2.6.3: Thêm tính năng Cứu & Chuyển đổi save cũ (tự bật khi tải Lưu mây / Sao lưu bị báo "thuộc bản đồ khác hoặc nội dung đã đổi" + mục chọn file .vkt riêng): tự vá mã bản đồ, dời vị trí an toàn, bảo toàn nguyên Động phủ (Kho + Linh điền + Trận bàn), vá thể chất/xuất thân & đồng bộ phiên bản mod mới để chơi tiếp save cũ',
