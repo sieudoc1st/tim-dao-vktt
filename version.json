@@ -1,17 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.6.6",
-  "ghi": "🎯 Săn đồ làm lại cho chính xác: soi đấu giá cả bản đồ 60 năm tới, tính trước trận nào, con nào, lần thứ mấy rơi đúng món",
+  "ver": "2.6.7",
+  "ghi": "🎲 Ngẫu nhiên thật cho MỌI thứ: thôn phệ Dị hỏa, ấp trứng, rơi đồ, bắt thú, luyện chế, sự kiện, trận đánh; nạp lại save là rút số mới",
   "moi": [
-    "🎯 Săn đồ làm lại cho chính xác: soi đấu giá cả bản đồ 60 năm tới (trước chỉ 12 nhà gần nhất, 2 kỳ), kể cả ngày mở và danh mục Đại hội đấu giá sắp tới.",
-    "⚔ Tính trước chiến lợi phẩm: thắng trận nào đang chờ trên bản đồ là rơi món, Truy tìm / Lùng đầu đàn con nào, ở đâu, trận thắng thứ mấy thì rơi. Món nào quái mang mà lúc này không có trên bản đồ thì nói thẳng.",
-    "🛡 Thẻ mới \"Đồ đúng cảnh giới hợp bạn, biết chắc chỗ lấy\". Sửa lỗi chỉ nhầm sự kiện trong bí cảnh ra ngoài thành."
+    "🎲 Ngẫu nhiên thật cho MỌI thứ (trước chỉ có đột phá): thôn phệ / luyện hóa Dị hỏa, ấp trứng, lai thú, rơi đồ, bắt thú, luyện chế, sự kiện, trận đánh. Game vốn lưu sẵn kết quả trong save nên nạp lại trăm lần vẫn y như cũ; bật lên thì mỗi lần nạp là rút số mới, ghi 70% là đúng 70%. Không đổi tỉ lệ nào. Bật ở Thêm → Tìm Đạo; ai đang bật xúc xắc đột phá thì tự có.",
+    "🎯 Khi bật, Săn đồ báo trung bình mấy trận thắng thì rơi thay vì đúng trận thứ mấy; đấu giá vẫn chính xác; lộ trình Dị Hỏa 2 bước vẫn chạy đúng. Vô Nhai Uyên, tiệm, đấu giá và phẩm đạo cơ theo tháng giữ nguyên."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "uXr79wABLfgWp22Q4O4QvCvP8QHe45/5gwa6fQgefHo=",
-    "mod.yaml": "pmE/bL50kb6wWTNN5W9hsT3U44TDY7345wyFy8d5krk=",
+    "main.js": "zpEID8eiJb9Ypf1oRPAuTI9VT58YdS5Wp1RzLlel+Cw=",
+    "mod.yaml": "fHZkouLdIGUeV+znuRoqC3lIlrrSzp7g3ib4IXdxvZE=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -19,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-14T14:41:29.760Z"
+  "updatedAt": "2026-12-14T17:11:48.545Z"
 }
