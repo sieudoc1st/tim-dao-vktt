@@ -1,4 +1,4 @@
-// Tìm Đạo 2.6.4 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.6.5 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.6.4';
+  const VER = '2.6.5';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -84,17 +84,17 @@ window.__TD_KE = (() => {
   let GOP = false;
   const HB = () => (GOP && window.__TD_HTT) || null;
   const NUT = () => (GOP ? 'nút mèo' : 'nút 道');
-  const MUC_HTT = { cd: ['tl', 'tdcd'], tl: ['tl', 'tdbq'], ch: ['tl', 'tdch'], bd: ['bd', 'tdbd'], ta: ['bd', 'tdta'], dl: ['bd', 'tddl'], cp: ['bd', 'tdcp'], tb: ['bd', 'tdtb'], nl: ['bd', 'tdnl'], san: ['tim', 'tdsan'], dh: ['tim', 'tddh'], coso: ['th', 'tdcs'], lt: ['th', 'tdlt'], ng: ['th', 'tdng'], cs: ['them', 'tdluu'], cai: ['them', 'tdcai'], sk: ['th', 'tdsk'] };
+  const MUC_HTT = { cd: ['tl', 'tdcd'], tl: ['tl', 'tdbq'], ch: ['tl', 'tdch'], bd: ['bd', 'tdbd'], ta: ['bd', 'tdta'], dl: ['bd', 'tddl'], cp: ['bd', 'tdcp'], tb: ['bd', 'tdtb'], nl: ['bd', 'tdnl'], dhb: ['bd', 'tddhb'], san: ['tim', 'tdsan'], dh: ['tim', 'tddh'], coso: ['th', 'tdcs'], lt: ['th', 'tdlt'], ng: ['th', 'tdng'], cs: ['them', 'tdluu'], cai: ['them', 'tdcai'], sk: ['th', 'tdsk'] };
   const moMuc = (m) => { CFG.muc = m; saveCfg(); const h = HB(); if (h && MUC_HTT[m]) { safe(() => h.open(MUC_HTT[m][0], MUC_HTT[m][1])); return; } WIN.open(); };
   const dangMo = () => { const h = HB(); return h ? !!safe(() => h.isOpen(), false) : !!WIN.el; };
   const neo = () => { const h = HB(); return h ? safe(() => h.fab(), null) : FAB; };
   const fn = (m, k) => { const f = C(m)[k]; return typeof f === 'function' ? f : null; };
   const lsGet = (k, d) => { try { const v = localStorage.getItem(LS + k); return v ? JSON.parse(v) : d; } catch (_) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (_) { /* đầy bộ nhớ */ } };
-  const CFG = Object.assign({ san: [], he: [], loai: 'tat', cg: 'gan', min: 1, tab: 'cp', cdSort: 'gan', fab: null, win: null, nlKind: null, pkCg: 'gan', pkMin: 1, pkLoai: 'tat', sanLoai: 'tat', dhFilter: 'all', taRole: 'dot', taSchool: 'all', taCg: 'gan', taFit: 0, taGuideSchool: 'auto', taNatalMode: 'phai', taNatalCg: 'gan', taAutoMode: 'balanced', revSelf: ['kiem'], revDe: [], revPath: 'auto' }, lsGet('cfg', {}));
+  const CFG = Object.assign({ san: [], he: [], loai: 'tat', cg: 'gan', min: 1, tab: 'cp', cdSort: 'gan', fab: null, win: null, nlKind: null, pkCg: 'gan', pkMin: 1, pkLoai: 'tat', sanLoai: 'tat', dhFilter: 'all', dhbItem: '', taRole: 'dot', taSchool: 'all', taCg: 'gan', taFit: 0, taGuideSchool: 'auto', taNatalMode: 'phai', taNatalCg: 'gan', taAutoMode: 'balanced', revSelf: ['kiem'], revDe: [], revPath: 'auto' }, lsGet('cfg', {}));
   CFG.open = Object.assign({ hb: true, rev: true, sm: true, tong: true, nguon: false, cp: true, cd: true, dan: true, chuong: true, ch8: false, phai: true, luat: false, bo: true, tb: false, bm: false, nghe: true, dtran: true, bp: true, xx: false, san: true, buon: true, ban: false, lsk: true, giu: true,
     tay: true, lotrinh: true, benmau: false, pk: true, nlTong: true, nlLo: true, nlMon: false, nlLoai: false, nlLuat: false, nlCon: true, nlSan: true, nlHuyetMach: true, nlBuildChuan: true, reset: true,
-    taStatus: true, taAuto: true, taSkills: true, taBuild: true, taNatal: true, taStealth: false, taGuide: false, xepTop: true, dlChoi: true, dlViec: true, dlXep: true, dlLo: false, dlPet: false }, CFG.open || {});
+    taStatus: true, taAuto: true, taSkills: true, taBuild: true, taNatal: true, taStealth: false, taGuide: false, xepTop: true, dlChoi: true, dlViec: true, dlXep: true, dlLo: false, dlPet: false, dhbStatus: true, dhbTiers: true, dhbFeed: true, dhbSkills: true, dhbRank: false }, CFG.open || {});
   const saveCfg = () => lsSet('cfg', CFG);
   const toast = (t) => safe(() => TT.ui.toast(t));
 
@@ -2082,6 +2082,248 @@ window.__TD_KE = (() => {
     return { ok: false, err: 'Đã đi hết lộ trình nhưng không thấy sự kiện xuất hiện (khả năng bị biến cố dọc đường làm lệch RNG).' };
   }
 
+  // ───── v2.6.5: 🔥 Hướng dẫn Build Dị Hỏa (chuẩn 0.3.3 · Bậc 1→5 · Cảnh giới 1→5) ─────
+  const DHB_BASE_UY = { 3: 0.15, 4: 0.22, 5: 0.30, 6: 0.38, 7: 0.46, 8: 0.52 };
+  const DHB_EXP_TIER = [0, 150, 300, 500, 750, 0];
+  const DHB_SINH = { kim: 'thuy', thuy: 'moc', moc: 'hoa', hoa: 'tho', tho: 'kim' };
+  const DHB_KHAC = { kim: 'moc', moc: 'tho', tho: 'thuy', thuy: 'hoa', hoa: 'kim' };
+  const DHB_GOC = { am: 'thuy', bang: 'thuy', loi: 'moc', phong: 'moc' };
+  const DHB_TRAIT_INFO = {
+    thieu_chay: { ten: 'Thiêu cháy', desc: 'Chiêu công/khống chế cùng hệ gây thêm đốt theo lượt — hợp đánh kéo dài.' },
+    dot_hon: { ten: 'Đốt hồn', desc: 'Chiêu công/khống chế cùng hệ bỏ qua % hộ thể mục tiêu (Thiên Bậc 1: 17%) — cực mạnh để xuyên giáp boss.' },
+    khac_ta: { ten: 'Khắc tà', desc: 'Tăng sát thương mạnh lên ma tu, tà tu và yêu tà trên chiêu công/khống chế cùng hệ.' },
+    tinh_hoa: { ten: 'Tịnh hóa', desc: 'Hỗ trợ hóa giải hiệu ứng bất lợi & giữ nhịp bền khi giao chiến.' },
+    han_diem: { ten: 'Hàn diễm', desc: 'Cộng hưởng Băng/Thủy, tăng hiệu quả khống chế & tích hàn khí.' },
+    pha_cam: { ten: 'Phá cấm', desc: 'Chuyên phá hộ thể / khiên phòng thủ / cấm chế của địch.' },
+    bat_diet: { ten: 'Bất diệt', desc: 'Đặc tính riêng của Dị bảo Cửu U Hoàng Hỏa (Nghịch Thiên).' },
+  };
+  const DHB_TRAIT_BY_ID = {
+    'item.bich_dang_hoa': 'tinh_hoa',
+    'item.dia_tam_hoa': 'thieu_chay',
+    'item.canh_kim_diem': 'pha_cam',
+    'item.cuu_u_minh_hoa': 'dot_hon',
+    'item.hau_tho_hoa': 'tinh_hoa',
+    'item.huyen_bang_diem': 'han_diem',
+    'item.cuong_phong_hoa': 'thieu_chay',
+    'item.huyen_am_hac_hoa': 'dot_hon',
+    'item.kho_moc_u_diem': 'dot_hon',
+    'item.cot_linh_lanh_hoa': 'dot_hon',
+    'item.tam_muoi_chan_hoa': 'khac_ta',
+    'item.tu_loi_hoa': 'pha_cam',
+    'item.niet_ban_phuong_hoa': 'tinh_hoa',
+    'item.thai_duong_chan_hoa': 'khac_ta',
+    'item.cuu_thien_huyen_bang_hoa': 'han_diem',
+    'item.cuu_u_hoang_hoa': 'bat_diet',
+  };
+  const DHB_BUILT_IN_FUSION = {
+    'item.niet_ban_phuong_hoa': 'Phượng Vũ Phần Thiên (+ Bất khuất hồi 30% khí huyết khi sắp ngã)',
+    'item.thai_duong_chan_hoa': 'Liệt Nhật Phần Sơn',
+    'item.cuu_thien_huyen_bang_hoa': 'Cửu Thiên Băng Diễm',
+  };
+  const dhTraitOf = (it) => {
+    if (!it) return DHB_TRAIT_INFO.thieu_chay;
+    const rawKey = (typeof it.dac_tinh === 'string' && it.dac_tinh)
+      || (Array.isArray(it.dac_tinh) && it.dac_tinh[0])
+      || it.di_hoa_loai
+      || DHB_TRAIT_BY_ID[it.id]
+      || 'thieu_chay';
+    return DHB_TRAIT_INFO[rawKey] || { ten: rawKey, desc: 'Kích hoạt trên chiêu công / khống chế cùng hệ lửa.' };
+  };
+  const calcDhCompat = (nv, ct, flameItem) => {
+    const myHe = nv?.linhCan?.he || [];
+    const flameHe = flameItem?.he && flameItem.he.length ? flameItem.he : ['hoa'];
+    const baseOf = (h) => DHB_GOC[h] || h;
+    let bestMult = 0.75;
+    let bestRank = 0;
+    let baseLabel = 'Khác hệ ×0,75';
+    const hasExact = flameHe.some((fh) => myHe.includes(fh));
+    if (hasExact) {
+      bestMult = 1.15; bestRank = 4; baseLabel = 'Đồng hệ ×1,15';
+    } else {
+      for (const mh of myHe) {
+        for (const fh of flameHe) {
+          const bm = baseOf(mh); const bf = baseOf(fh);
+          let m = 0.75; let rk = 2; let lb = 'Khác hệ ×0,75';
+          if (bm === bf || DHB_SINH[bm] === bf || DHB_SINH[bf] === bm) {
+            m = 1.0; rk = 3; lb = 'Tương sinh / trùng một phần ×1';
+          } else if (DHB_KHAC[bm] === bf || DHB_KHAC[bf] === bm) {
+            m = 0.5; rk = 1; lb = 'Tương khắc ×0,5';
+          }
+          if (rk > bestRank) { bestRank = rk; bestMult = m; baseLabel = lb; }
+        }
+      }
+    }
+    const tcId = String(nv?.theChat || '');
+    const tcTen = String(safe(() => ct?.theChat?.get(tcId)?.ten, '') || tcId).toLowerCase();
+    let tcBonus = 0;
+    let tcNote = '';
+    if ((tcId.includes('liet_duong') || tcTen.includes('liệt dương')) && flameHe.some((h) => h === 'hoa' || h === 'loi')) {
+      tcBonus = 0.1; tcNote = ' +0,1 Liệt Dương';
+    } else if ((tcId.includes('cuu_am') || tcTen.includes('cửu âm')) && flameHe.some((h) => h === 'bang' || h === 'thuy' || h === 'am')) {
+      tcBonus = 0.1; tcNote = ' +0,1 Cửu Âm';
+    }
+    const mult = Math.round((bestMult + tcBonus) * 100) / 100;
+    return { mult, rank: bestRank, label: baseLabel + tcNote, tcBonus, tcNote };
+  };
+  const readSaveDiHoaState = (ctx, itemId) => {
+    const run = ctx?.run || {};
+    const nv = run.nhanVat || {};
+    const cg = nv.canhGioi ?? 0;
+    const equippedId = nv.trangBi?.di_hoa || null;
+    const ownedCount = countOwnedDh(run, itemId);
+    // Probe possible runtime 0.3.3 Dị Hỏa fields in live save
+    const dhObj = nv.diHoa || nv.di_hoa || {};
+    const byId = (dhObj.fires && dhObj.fires[itemId]) || (nv.fires && nv.fires[itemId]) || (dhObj.item === itemId ? dhObj : null);
+    const tier = Math.max(1, Math.min(5, Number((byId && (byId.bac || byId.tier || byId.level)) || (dhObj.item === itemId ? (dhObj.bac || dhObj.tier) : 1) || 1)));
+    const exp = Number((byId && (byId.exp ?? byId.kinhNghiem)) ?? (dhObj.item === itemId ? (dhObj.exp ?? dhObj.kinhNghiem) : 0)) || 0;
+    const refined = equippedId === itemId || !!(byId && (byId.refined || byId.daLuyenHoa || byId.luyenHoa));
+    const hoaDoc = Number(nv.hoaDoc ?? nv.firePoison ?? dhObj.hoaDoc ?? dhObj.poison ?? run.hoaDoc ?? 0) || 0;
+    const devoured = Array.isArray(byId?.devoured) ? byId.devoured : (Array.isArray(dhObj.devoured) ? dhObj.devoured : []);
+    const realmFactor = cg >= 5 ? 0.25 : cg >= 4 ? 0.5 : 1;
+    const naturalDecay = Math.round(0.3 * realmFactor * 1000) / 1000;
+    const iceMedDecay = Math.round(1.0 * realmFactor * 1000) / 1000;
+    const totalIceDecay = Math.round((naturalDecay + iceMedDecay) * 1000) / 1000;
+    return {
+      equipped: equippedId === itemId,
+      equippedId,
+      ownedCount,
+      tier,
+      exp,
+      refined,
+      hoaDoc,
+      devoured,
+      realmFactor,
+      naturalDecay,
+      iceMedDecay,
+      totalIceDecay,
+      needExpNext: DHB_EXP_TIER[tier] || 0,
+    };
+  };
+  const buildDhTierTable = (flameItem, compatMult) => {
+    const base1 = DHB_BASE_UY[flameItem?.pham_cap || 5] ?? 0.30;
+    const rows = [];
+    for (let tier = 1; tier <= 5; tier++) {
+      const baseUy = base1 + 0.05 * (tier - 1);
+      const effUy = Math.round(baseUy * compatMult * 10000) / 100;
+      const xpNext = DHB_EXP_TIER[tier] || 0;
+      const poisonEst = xpNext ? Math.round((xpNext / 40) * 10) / 10 : 0;
+      rows.push({
+        tier,
+        basePct: Math.round(baseUy * 1000) / 10,
+        effPct: effUy,
+        xpNext,
+        poisonEst,
+      });
+    }
+    return rows;
+  };
+  const scanDhFeedItems = (ctx, flameItem) => {
+    const run = ctx?.run || {};
+    const nv = run.nhanVat || {};
+    const ct = ctx?.content;
+    if (!ct || !ct.items || !flameItem) return { ownedFeeds: [], totalXp: 0, totalPoison: 0, farmTop: [] };
+    const flameHe = flameItem.he && flameItem.he.length ? flameItem.he : ['hoa'];
+    const flameGrade = flameItem.pham_cap || 5;
+    const locked = new Set(nv.lockedItems || []);
+    const feedKinds = new Set(['nguyen_lieu', 'linh_duoc', 'yeu_tai']);
+    const counts = new Map();
+    for (const [id, n] of Object.entries(nv.tuiDo || {})) if (n > 0) counts.set(id, (counts.get(id) || 0) + n);
+    for (const nc of Object.values(run.noiChon || {})) {
+      if (nc && nc.chuNhan === 'nguoi_choi' && nc.dongPhu?.kho) {
+        for (const [id, n] of Object.entries(nc.dongPhu.kho)) if (n > 0) counts.set(id, (counts.get(id) || 0) + n);
+      }
+    }
+    const xpOfItem = (it) => {
+      const gap = flameGrade - (it.pham_cap || 1);
+      const base = 20;
+      const xpPer = gap <= 0 ? base : gap === 1 ? Math.round(base * 0.5) : Math.max(1, Math.round(base * 0.1));
+      const poisonPer = xpPer / 40;
+      return { xpPer, poisonPer, gap };
+    };
+    const ownedFeeds = [];
+    let totalXp = 0;
+    let totalPoison = 0;
+    for (const [id, qty] of counts) {
+      const it = ct.items.get(id);
+      if (!it || !feedKinds.has(it.loai)) continue;
+      if (!(it.he || []).some((h) => h !== 'vo_sac' && flameHe.includes(h))) continue;
+      const { xpPer, poisonPer, gap } = xpOfItem(it);
+      const isLocked = locked.has(id);
+      const xpSum = xpPer * qty;
+      const pSum = Math.round(poisonPer * qty * 100) / 100;
+      if (!isLocked) {
+        totalXp += xpSum;
+        totalPoison += poisonPer * qty;
+      }
+      ownedFeeds.push({ it, qty, xpPer, poisonPer: Math.round(poisonPer * 100) / 100, xpSum, pSum, gap, isLocked });
+    }
+    ownedFeeds.sort((a, b) => b.xpPer - a.xpPer || b.xpSum - a.xpSum);
+    const farmTop = [];
+    for (const it of ct.items.values()) {
+      if (!it || !feedKinds.has(it.loai)) continue;
+      if ((it.pham_cap || 1) < flameGrade - 1) continue;
+      if (!(it.he || []).some((h) => h !== 'vo_sac' && flameHe.includes(h))) continue;
+      const { xpPer, poisonPer, gap } = xpOfItem(it);
+      farmTop.push({ it, xpPer, poisonPer: Math.round(poisonPer * 100) / 100, gap });
+    }
+    farmTop.sort((a, b) => b.xpPer - a.xpPer || (a.it.gia || 0) - (b.it.gia || 0));
+    return {
+      ownedFeeds,
+      totalXp,
+      totalPoison: Math.round(totalPoison * 10) / 10,
+      farmTop: farmTop.slice(0, 8),
+    };
+  };
+  const buildDhRealmSkills = (ctx, flameItem) => {
+    const ct = ctx?.content;
+    const nv = ctx?.run?.nhanVat;
+    if (!ct || !ct.items || !flameItem) return [];
+    const flameHe = flameItem.he && flameItem.he.length ? flameItem.he : ['hoa'];
+    const myHe = nv?.linhCan?.he || [];
+    const equippedSet = new Set((nv?.kinhMach?.manh || []).map((m) => m.item));
+    const bagSet = new Set(Object.entries(nv?.tuiDo || {}).filter(([, v]) => v > 0).map(([k]) => k));
+    const realms = [];
+    for (let r = 1; r <= 5; r++) {
+      const list = [];
+      for (const it of ct.items.values()) {
+        if (!it || (it.loai !== 'cong_phap' && it.loai !== 'phap_khi') || !it.chieu) continue;
+        if ((it.canh_gioi ?? 0) !== r) continue;
+        const iHe = it.he && it.he.length ? it.he : (it.chieu.he ? [it.chieu.he] : []);
+        if (!iHe.some((h) => h !== 'vo_sac' && flameHe.includes(h))) continue;
+        const dang = it.chieu.dang || 'cong';
+        const triggerTrait = dang === 'cong' || dang === 'khong_che';
+        const f = fit(it, myHe);
+        const sc = (it.pham_cap || 0) * 10 + (triggerTrait ? 12 : 0) + f * 8 + (equippedSet.has(it.id) ? 5 : 0);
+        list.push({ it, dang, triggerTrait, f, owned: bagSet.has(it.id), equipped: equippedSet.has(it.id), sc });
+      }
+      list.sort((a, b) => b.sc - a.sc || (b.it.gia || 0) - (a.it.gia || 0));
+      realms.push({ realm: r, items: list.slice(0, 4) });
+    }
+    return realms;
+  };
+  const auditKinhMachWithDh = (ctx, flameItem) => {
+    const ct = ctx?.content;
+    const nv = ctx?.run?.nhanVat;
+    if (!ct || !ct.items || !nv || !flameItem) return { buffed: [], unbuffed: [] };
+    const flameHe = flameItem.he && flameItem.he.length ? flameItem.he : ['hoa'];
+    const seen = new Set();
+    const buffed = [];
+    const unbuffed = [];
+    for (const m of nv.kinhMach?.manh || []) {
+      if (!m || !m.item || seen.has(m.item)) continue;
+      seen.add(m.item);
+      const it = ct.items.get(m.item);
+      if (!it || !it.chieu) continue;
+      const iHe = it.he && it.he.length ? it.he : (it.chieu.he ? [it.chieu.he] : []);
+      const match = iHe.some((h) => h !== 'vo_sac' && flameHe.includes(h));
+      const dang = it.chieu.dang || 'cong';
+      const triggerTrait = match && (dang === 'cong' || dang === 'khong_che');
+      if (match) buffed.push({ it, dang, triggerTrait });
+      else unbuffed.push({ it, dang, iHe });
+    }
+    return { buffed, unbuffed };
+  };
+
   // ── một khung Tìm Đạo (dùng cho cửa sổ nổi và bảng Mod của game) ──
   function view(host, opt) {
     const CO_DINH = opt && opt.muc;   // gộp: vẽ đúng một thẻ, không hàng mục / nhóm
@@ -2101,7 +2343,7 @@ window.__TD_KE = (() => {
     // v1.9: bố cục nhóm ở dưới (vùng ngón cái) + hàng mục ở trên, như Hỗ Trợ Tân Thủ 4.x
     const NHOM = [
       { k: 'tl', ten: 'Tu luyện', han: '修', items: [['cd', '✨ Cơ duyên'], ['tl', '🧘 Bế quan & đan'], ['ch', '🧱 Chướng'], ['bd', '⚔ Build'], ['ta', '☠ Tà đạo'], ['dl', '⚡ Dị linh căn'], ['cp', '📖 Công pháp']] },
-      { k: 'san', ten: 'Săn đồ', han: '尋', items: [['san', '🎯 Săn đồ'], ['dh', '🔥 Dị Hỏa'], ['tb', '🛡 Trang bị & Bộ'], ['nl', '🐾 Ngự linh']] },
+      { k: 'san', ten: 'Săn đồ', han: '尋', items: [['san', '🎯 Săn đồ'], ['dh', '🔥 Dị Hỏa'], ['tb', '🛡 Trang bị & Bộ'], ['nl', '🐾 Ngự linh'], ['dhb', '🔥 Build Dị Hỏa']] },
       { k: 'tg', ten: 'Thế gian', han: '塵', items: [['coso', '🏪 Cơ sở gần'], ['sk', '📅 Sự kiện'], ['lt', '💰 Linh thạch'], ['ng', '⚗ Nghề phụ']] },
       { k: 'them', ten: 'Thêm', han: '雜', items: [['cs', '☁ Lưu & kiếp'], ['cai', '⚙ Cài đặt']] } ];
     const nhomOf = (m) => NHOM.find((g) => g.items.some((x) => x[0] === m)) || NHOM[0];
@@ -2131,7 +2373,7 @@ window.__TD_KE = (() => {
       }
       if (!CO_DINH) root.append(tabBar());
       const m = muc();
-      const T = { cd: tabCoDuyen, cp: tabCongPhap, tl: tabTuLuyen, ch: tabChuong, bd: tabBuild, ta: tabTaDao, dl: tabDiLinhCan, nl: tabNguLinh, tb: tabTrangBi, ng: tabNghe, lt: tabLinhThach, cs: tabCloud, san: tabSan, dh: tabDiHoa, coso: tabCoSo, cai: tabCaiDat, sk: tabSuKien }[m] || tabCoDuyen;
+      const T = { cd: tabCoDuyen, cp: tabCongPhap, tl: tabTuLuyen, ch: tabChuong, bd: tabBuild, ta: tabTaDao, dl: tabDiLinhCan, nl: tabNguLinh, dhb: tabBuildDiHoa, tb: tabTrangBi, ng: tabNghe, lt: tabLinhThach, cs: tabCloud, san: tabSan, dh: tabDiHoa, coso: tabCoSo, cai: tabCaiDat, sk: tabSuKien }[m] || tabCoDuyen;
       const t0 = performance.now();
       try { T(root, ctx); } catch (e) { root.append(card('Lỗi khi vẽ', String((e && e.message) || e) + '\nGame có thể vừa cập nhật. Bấm ⟳ hoặc báo lại kèm dòng này.', 'do')); }
       const ms = performance.now() - t0;
@@ -5339,6 +5581,165 @@ window.__TD_KE = (() => {
         root.append(c);
       }
     }
+    function tabBuildDiHoa(root, ctx) {
+      const run = ctx.run;
+      const nv = run.nhanVat;
+      const ct = ctx.content;
+      const cg = nv.canhGioi ?? 0;
+      const myHe = nv.linhCan?.he || [];
+      const cat = buildDiHoaCatalog(ctx);
+      if (!cat.length) {
+        root.append(card('🔥 Build Dị Hỏa', 'Bản game này chưa có dữ liệu Dị Hỏa (loai === di_hoa).'));
+        return;
+      }
+      const rankedAll = cat.map((e) => {
+        const compat = calcDhCompat(nv, ct, e.it);
+        const st = readSaveDiHoaState(ctx, e.it.id);
+        const tiers = buildDhTierTable(e.it, compat.mult);
+        const sc = (st.equipped ? 1e6 : st.ownedCount > 0 ? 1e4 : 0) + compat.rank * 100 + (e.it.pham_cap || 0) * 15 + compat.tcBonus * 200;
+        return { e, compat, st, tiers, sc };
+      }).sort((a, b) => b.sc - a.sc);
+
+      const selId = (CFG.dhbItem && rankedAll.some((x) => x.e.it.id === CFG.dhbItem))
+        ? CFG.dhbItem
+        : rankedAll[0].e.it.id;
+      const cur = rankedAll.find((x) => x.e.it.id === selId) || rankedAll[0];
+      const flame = cur.e.it;
+      const flameHe = flame.he && flame.he.length ? flame.he : ['hoa'];
+      const fHeTxt = flameHe.map((h) => HE_TEN[h] || h).join('/');
+      const trait = dhTraitOf(flame);
+      const st = cur.st;
+      const curTierRow = cur.tiers.find((t) => t.tier === st.tier) || cur.tiers[0];
+      const tiers = cur.tiers;
+      const feeds = scanDhFeedItems(ctx, flame);
+      const realmSkills = buildDhRealmSkills(ctx, flame);
+      const audit = auditKinhMachWithDh(ctx, flame);
+      const isPeak = (nv.tieuCanhGioi ?? 0) >= 3 || !!nv.binhCanh;
+
+      const chipItems = [];
+      const seenChip = new Set();
+      for (const x of rankedAll.filter((r) => r.st.equipped || r.st.ownedCount > 0 || r.e.it.id === selId).concat(rankedAll.slice(0, 6))) {
+        if (seenChip.has(x.e.it.id)) continue;
+        seenChip.add(x.e.it.id);
+        const tagMark = x.st.equipped ? '🔥 ' : x.st.ownedCount > 0 ? '🎒 ' : '';
+        chipItems.push([x.e.it.id, tagMark + x.e.it.ten]);
+      }
+      root.append(chips('Chọn Dị Hỏa đang xét (tự ưu tiên ngọn đang đeo/có trong save)', chipItems, (v) => v === selId, (v) => {
+        CFG.dhbItem = v; saveCfg(); again();
+      }));
+
+      // 1. Hiện trạng save & Hướng hành động ngay
+      root.append(section('dhbStatus', '🔥 1. Hiện trạng & Lối chơi cho ' + (nv.ten || 'bạn'), flame.ten + ' (' + (PHAM[flame.pham_cap] || '') + ' · Hệ ' + fHeTxt + ' · ' + cur.compat.label + ')', (b) => {
+        const statusDesc = [
+          '• Tình trạng: ' + (st.equipped ? '🔥 Đang đeo ở ô Dị hỏa · ' + (st.refined ? 'đã luyện hóa' : 'CHƯA luyện hóa') : st.ownedCount > 0 ? '🎒 Đang có trong túi/kho (chưa đeo ở ô Dị hỏa)' : '❌ Chưa sở hữu — qua Tìm đồ → Dị Hỏa để quét vị trí 100%') + ' · Bậc ' + st.tier + ' / 5' + (st.needExpNext ? ' (' + st.exp + ' / ' + st.needExpNext + ' kinh nghiệm)' : ''),
+          '• Linh căn bạn: ' + (myHe.map((h) => HE_TEN[h] || h).join(' · ') || 'Chưa rõ') + ' → Tương hợp: ' + cur.compat.label,
+          '• Lực chiến hiện tại (Bậc ' + st.tier + '): Chiêu hệ ' + fHeTxt + ' uy +' + curTierRow.effPct + '% (gốc ' + curTierRow.basePct + '% × ' + cur.compat.mult + ') · Đặc tính [' + trait.ten + ']: ' + trait.desc,
+          '• Luyện chế: +' + (flame.di_hoa || 0) + ' điểm lửa cho cả Luyện đan & Luyện bảo (Chế phù & Trận pháp không cộng).',
+          DHB_BUILT_IN_FUSION[flame.id] ? '• Chiêu dung hỏa sẵn có: ' + DHB_BUILT_IN_FUSION[flame.id] : null,
+        ].filter(Boolean).join('\n');
+        b.append(card(flame.ten + ' · Bậc ' + st.tier + ' / 5', statusDesc, st.equipped ? 'xanh' : st.ownedCount > 0 ? 'vang' : 'do', icon(flame.id)));
+
+        if (isPeak) {
+          b.append(card(
+            '⚠ Đang ở Đại viên mãn / Bình cảnh — giữ sạch Hỏa độc!',
+            'Mỗi 1 điểm Hỏa độc trừ 1% tỉ lệ đột phá (nạp Dưỡng hỏa cộng +1 độc mỗi 40 XP; Băng Phách Đan / Hàn Tủy Đan có dược kháng 60%). Đừng nạp Dưỡng hỏa hay Thôn phệ ngay trước khi xung kích! Hãy đột phá xong lên cảnh giới mới rồi mới nuôi lửa tiếp.'
+            + (st.hoaDoc > 0 ? '\nHiện tại save đang có ~' + num(st.hoaDoc, 1) + ' điểm Hỏa độc.' : ''),
+            'do'
+          ));
+        }
+
+        if (!st.ownedCount) {
+          b.append(row(btn('🔥 Qua Tìm đồ → Dị Hỏa lấy ' + flame.ten, () => moMuc('dh'), 'nut-chinh')));
+        }
+      }));
+
+      // 2. Lộ trình Build Bậc 1 -> Bậc 5
+      root.append(section('dhbTiers', '📈 2. Lộ trình Build từ Bậc 1 → Bậc 5 (' + flame.ten + ')', 'Số liệu thực tế 0.3.3 (+5% gốc mỗi bậc × ' + cur.compat.mult + '), chi phí Dưỡng hỏa & cách xả Hỏa độc', (b) => {
+        b.append(card(
+          'Quy tắc Bậc 1 → 5 & Hỏa độc (bản 0.3.3 mới nhất)',
+          '1) Luyện hóa trước: Đeo lửa → vào Kinh mạch · Túi đồ → ô Trang bị Dị hỏa → Luyện hóa (đánh hỏa linh trong thức hải; thua sẽ bị phản phệ theo phẩm lửa). Lửa chưa luyện hóa CHƯA tăng sát thương trong trận!\n'
+          + '2) Công thức Uy: (Gốc phẩm +' + tiers[0].basePct + '% + 5% × (Bậc − 1)) × Hệ số tương hợp (' + cur.compat.mult + '). Mỗi bậc mới tăng thêm +' + (Math.round(5 * cur.compat.mult * 100) / 100) + '% uy cho toàn bộ chiêu cùng hệ ' + fHeTxt + '.\n'
+          + '3) Tốc độ tan Hỏa độc ở ' + cgTen(cg) + ': tự tan ' + st.naturalDecay + '/năm · bế quan ở nơi đất Băng/Thủy tan thêm ' + st.iceMedDecay + '/năm (tổng ' + st.totalIceDecay + '/năm, lưu ý ở Nguyên Anh tan 1/2, Hóa Thần tan 1/4). Băng Phách Đan / Hàn Tủy Đan bị dược kháng 60% từ viên thứ 2.',
+          'vang'
+        ));
+        for (const rowT of tiers) {
+          const isCur = rowT.tier === st.tier && (st.equipped || st.ownedCount > 0);
+          const roleAdvice = rowT.tier === 1
+            ? 'Mở khóa Uy +' + rowT.effPct + '% & Đặc tính [' + trait.ten + '] + +' + (flame.di_hoa || 0) + ' điểm Luyện đan/Luyện bảo. Xếp tối thiểu 2–3 chiêu hệ ' + fHeTxt + ' lên kinh mạch để ăn trọn buff.'
+            : rowT.tier <= 3
+              ? 'Dùng nguyên liệu hệ ' + fHeTxt + ' cùng phẩm (+20 XP) hoặc kém 1 phẩm (+10 XP) để Dưỡng hỏa (tích +' + (tiers[rowT.tier - 2].poisonEst || '?') + ' hỏa độc khi cắn đủ XP từ bậc trước). Nên xả hỏa độc xong mới đột phá!'
+              : 'Mốc cuối (Bậc ' + rowT.tier + '): giữ nguyên liệu Thiên/Tiên phẩm hoặc thôn phệ ngọn phụ nếu cần mở thêm chiêu Dung hỏa 1 lần/trận (chú ý Hỏa độc cao hơn).';
+          b.append(card(
+            (isCur ? '▶ ' : '') + 'Bậc ' + rowT.tier + ' / 5 · Uy cùng hệ +' + rowT.effPct + '% (gốc ' + rowT.basePct + '%)',
+            (rowT.xpNext ? '• Cần để lên Bậc ' + (rowT.tier + 1) + ': ~' + rowT.xpNext + ' kinh nghiệm (≈ +' + rowT.poisonEst + ' Hỏa độc nếu nạp hoàn toàn bằng Dưỡng hỏa).\n' : '• Đỉnh tối đa (Bậc 5 / 5): không cần nạp thêm XP.\n') + '• Việc nên làm: ' + roleAdvice,
+            isCur ? 'xanh' : null
+          ));
+        }
+      }));
+
+      // 3. Nguồn nuôi Dưỡng hỏa & Thôn phệ trong save hiện tại
+      root.append(section('dhbFeed', '🍖 3. Đồ nạp Dưỡng hỏa hiện có trong save (' + feeds.ownedFeeds.length + ' loại)', 'Chỉ vật liệu / linh dược / yêu tài hệ ' + fHeTxt + ' mới nạp được · tổng sẵn: +' + feeds.totalXp + ' XP / +' + feeds.totalPoison + ' hỏa độc', (b) => {
+        if (!feeds.ownedFeeds.length) {
+          b.append(card('Chưa có vật hệ ' + fHeTxt + ' trong túi / Động phủ', 'Linh dược, Nguyên liệu, Yêu tài có hệ ' + fHeTxt + ' mới hiện trong tab Dưỡng hỏa (cùng phẩm +20 XP, kém 1 phẩm +10 XP, kém từ 2 phẩm +2 XP).'));
+        } else {
+          const box = card('Vật phẩm nạp được ngay trong túi & kho Động phủ', 'Cứ 40 XP cộng 1 điểm Hỏa độc (−1% tỉ lệ đột phá). Bật khóa đồ nếu không muốn bấm nhầm mất nguyên liệu quý.', feeds.totalXp >= (st.needExpNext || 150) ? 'xanh' : 'vang');
+          for (const f of feeds.ownedFeeds.slice(0, 12)) {
+            box.append(el('div', S.txt, '· ' + f.it.ten + ' (' + (PHAM[f.it.pham_cap] || '') + ') ×' + f.qty + ' → +' + f.xpPer + ' XP/cái, hỏa độc +' + f.poisonPer + ' (tổng +' + f.xpSum + ' XP)' + (f.isLocked ? ' 🔒 đang khóa' : '')));
+          }
+          b.append(box);
+        }
+        if (feeds.farmTop.length) {
+          const fg = card('Nguồn cày XP nhanh nhất (cùng phẩm hoặc kém 1 phẩm hệ ' + fHeTxt + ')', 'Ưu tiên món cùng phẩm để vừa ít tốn linh thạch vừa tránh bấm mỏi tay:');
+          for (const x of feeds.farmTop) {
+            fg.append(el('div', S.sub, '· ' + x.it.ten + ' (' + (PHAM[x.it.pham_cap] || '') + ') · +' + x.xpPer + ' XP/cái, hỏa độc +' + x.poisonPer));
+          }
+          b.append(fg);
+        }
+      }));
+
+      // 4. Lộ trình Chiêu & Trang bị theo Cảnh giới 1 -> 5 + Soi Kinh Mạch hiện tại
+      root.append(section('dhbSkills', '⚔ 4. Build Chiêu theo Cảnh giới 1 → 5 & Soi Kinh Mạch', 'Đang hợp lửa: ' + audit.buffed.length + ' chiêu · Không ăn lửa: ' + audit.unbuffed.length + ' chiêu', (b) => {
+        const kmCard = card(
+          'Soi Kinh mạch hiện tại của ' + (nv.ten || 'bạn'),
+          audit.buffed.length
+            ? 'Đang ăn trọn +' + curTierRow.effPct + '% Uy' + (audit.buffed.some((x) => x.triggerTrait) ? ' + Đặc tính [' + trait.ten + ']' : '') + ': ' + audit.buffed.map((x) => x.it.ten + (x.triggerTrait ? ' ★' : '')).join(', ')
+            : 'Trên kinh mạch chưa có chiêu nào hệ ' + fHeTxt + '! Hãy lắp chiêu bên dưới để tận dụng +' + curTierRow.effPct + '% Uy.',
+          audit.buffed.length ? 'xanh' : 'vang'
+        );
+        if (audit.unbuffed.length) {
+          kmCard.append(el('div', S.sub, 'Chiêu KHÔNG được ' + flame.ten + ' trợ sức (khác hệ hoặc Vô sắc): ' + audit.unbuffed.map((x) => x.it.ten).join(', ')));
+        }
+        b.append(kmCard);
+
+        for (const rs of realmSkills) {
+          const isCurCg = rs.realm === cg;
+          const rCard = card(
+            (isCurCg ? '▶ ' : '') + 'Cảnh giới ' + rs.realm + ': ' + cgTen(rs.realm) + ' (chiêu hệ ' + fHeTxt + ')',
+            rs.items.length ? null : 'Cảnh giới này chưa có chiêu chuyên hệ ' + fHeTxt + ' — giữ chiêu bậc trước hoặc dùng chiêu hệ tương sinh.',
+            isCurCg ? 'xanh' : null
+          );
+          for (const s of rs.items) {
+            const flag = s.equipped ? ' · ✓ đang lắp' : s.owned ? ' · 🎒 trong túi' : '';
+            const tagT = s.triggerTrait ? '🔥 Ăn cả Uy & ' + trait.ten : '✨ Ăn phần Uy';
+            rCard.append(el('div', S.txt, '· ' + s.it.ten + ' (' + (PHAM[s.it.pham_cap] || '') + ' · ' + ({ cong_phap: 'Công pháp', phap_khi: 'Pháp khí' }[s.it.loai] || s.it.loai) + ') · hợp căn ' + Math.round(s.f * 100) + '% · ' + tagT + flag));
+          }
+          b.append(rCard);
+        }
+      }));
+
+      // 5. Xếp hạng 15 Dị Hỏa hợp với save này nhất
+      root.append(section('dhbRank', '🏆 5. Xếp hạng toàn bộ ' + rankedAll.length + ' Dị Hỏa hợp với bạn nhất', 'So dựa trên linh căn ' + (myHe.map((h) => HE_TEN[h] || h).join('/') || '?') + ' & thể chất hiện tại', (b) => {
+        rankedAll.slice(0, 15).forEach((x, idx) => {
+          const it = x.e.it;
+          const tr = dhTraitOf(it);
+          const fHe = (it.he || []).map((h) => HE_TEN[h] || h).join('/') || 'Hỏa';
+          const u1 = x.tiers[0].effPct;
+          const u5 = x.tiers[4].effPct;
+          const mark = x.st.equipped ? ' 🔥 ĐANG ĐEO' : x.st.ownedCount > 0 ? ' 🎒 ĐÃ CÓ' : '';
+          b.append(el('div', S.txt, (idx + 1) + '. ' + it.ten + ' (' + (PHAM[it.pham_cap] || '') + ' · ' + fHe + ' · ' + tr.ten + ')' + mark + ' — ' + x.compat.label + ' · Uy B1→B5: +' + u1 + '% → +' + u5 + '%'));
+        });
+      }));
+    }
     function tabCloud(root) {
       resetSection(root);
       root.append(diceSection(safe(() => TT.state().run, null)));
@@ -6332,7 +6733,7 @@ window.__TD_KE = (() => {
     },
   };
   // gói gộp (build.py): khung ngoài gọi ready và vẽ từng thẻ vào menu Hỗ Trợ Tân Thủ; chạy lẻ thì tự đăng ký như cũ
-  if (window.__TD_BUNDLE) window.__TD_API = { info: DANG_KY, render: (host, m) => { TT = TT || window.tuTien; return view(host, { muc: m }); }, setGop: (v) => { GOP = !!v; }, openRev: () => { CFG.open.rev = true; saveCfg(); moMuc('bd'); }, skMap, timSK, onSaveLoaded: () => { CTX_RUN = null; DAO = null; SHOP.idx = null; TY_KEY = ''; TY = new Map(); }, saveRescue: { rescue: phanTichVaCuuSave, importWithRescue: tryImportWithRescue }, diHoa: { catalog: buildDiHoaCatalog, inspect: inspectDiHoa, scan: scanDiHoaExact, execute: executeDiHoaPlan, stateSig: dhStateSig, findEncInRun },
+  if (window.__TD_BUNDLE) window.__TD_API = { info: DANG_KY, render: (host, m) => { TT = TT || window.tuTien; return view(host, { muc: m }); }, setGop: (v) => { GOP = !!v; }, openRev: () => { CFG.open.rev = true; saveCfg(); moMuc('bd'); }, skMap, timSK, onSaveLoaded: () => { CTX_RUN = null; DAO = null; SHOP.idx = null; TY_KEY = ''; TY = new Map(); }, saveRescue: { rescue: phanTichVaCuuSave, importWithRescue: tryImportWithRescue }, diHoa: { catalog: buildDiHoaCatalog, inspect: inspectDiHoa, scan: scanDiHoaExact, execute: executeDiHoaPlan, stateSig: dhStateSig, findEncInRun }, buildDiHoa: { compat: calcDhCompat, state: readSaveDiHoaState, tiers: buildDhTierTable, feed: scanDhFeedItems, skills: buildDhRealmSkills, audit: auditKinhMachWithDh },
     npc: {
       track: npcTrack,
       list: npcTrackList,
@@ -10501,7 +10902,8 @@ const GROUPS = [   // Tìm Đạo + HTT 4.16.1
 { k: 'tddl', ten: 'Dị linh căn', ic: 'x_swirl', v: 'td_dl', whole: true },
 { k: 'tdcp', ten: 'Công pháp', ic: 'i_cn', v: 'td_cp', whole: true },
 { k: 'tdtb', ten: 'Trang bị', ic: 'i_pb', v: 'td_tb', whole: true },
-{ k: 'tdnl', ten: 'Nuôi thú', ic: 'i_nl', v: 'td_nl', whole: true } ] },
+{ k: 'tdnl', ten: 'Nuôi thú', ic: 'i_nl', v: 'td_nl', whole: true },
+{ k: 'tddhb', ten: 'Dị Hỏa', ic: 'i_db', v: 'td_dhb', whole: true } ] },
 { k: 'td', ten: 'Tự động', ic: 'td', gi: 'war', items: [
 { k: 'hop', ten: 'Hộp tin', ic: 'i_hop', parts: [['hop', null, null, null, true], ['tq', ['tq_tin'], '_gap']] },
 { k: 'san', ten: 'Tự săn', ic: 'i_san', parts: [['td', ['td_san', 'td_cd']], ['nk', ['td_nk'], '_gap']], help: 'td' },
@@ -11970,6 +12372,7 @@ const VIEWS = {
     td_cp(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'cp')); },
     td_tb(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'tb')); },
     td_nl(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'nl')); },
+    td_dhb(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'dhb')); },
     td_san(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'san')); },
     td_dh(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'dh')); },
     td_coso(a) { const w = document.createElement('div'); a.append(w); safe(() => window.__TD_API.render(w, 'coso')); },
@@ -14424,6 +14827,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🔥 2.6.5: Thêm thẻ mới Build → Dị Hỏa (ngay sau Nuôi thú): hướng dẫn build Dị Hỏa chuẩn 0.3.3 đọc trực tiếp từ từng save — lộ trình từ Bậc 1 lên Bậc 5 (luyện hóa, Dưỡng hỏa, Thôn phệ, tính đúng Tương hợp & Uy cùng hệ +5%/bậc, quản lý Hỏa độc & cảnh báo Đại viên mãn), kiểm kê nguyên liệu nạp sẵn trong túi/kho và lộ trình chiêu cùng hệ từ Luyện Khí (1) tới Hóa Thần (5)',
 '🔥 2.6.4: Thêm mục riêng Tìm đồ → Dị Hỏa: soi đủ 13 Dị Hỏa (gồm Cửu U Hoàng Hỏa), giải mã đúng quốc gia duy nhất theo hạt giống kiếp (vung_kiep), mô phỏng chính xác 100% lõi enterNode + sauHanhDong để tìm đúng ô & thời gian (đang mở / đi thẳng 1 bước / lộ trình 2 bước) không lệch một nhịp, kèm nút chạy lộ trình 1 chạm, mẹo chọn không hụt và bãi quái rơi phụ',
 '🛟 2.6.3: Thêm tính năng Cứu & Chuyển đổi save cũ (tự bật khi tải Lưu mây / Sao lưu bị báo "thuộc bản đồ khác hoặc nội dung đã đổi" + mục chọn file .vkt riêng): tự vá mã bản đồ, dời vị trí an toàn, bảo toàn nguyên Động phủ (Kho + Linh điền + Trận bàn), vá thể chất/xuất thân & đồng bộ phiên bản mod mới để chơi tiếp save cũ',
 '🔧 2.6.2: Bản vá: sửa lỗi 2.6.0 và 2.6.1 hỏng lúc khởi động (báo "xepChay is not defined"), làm điện thoại cài xong cứ tự nhảy về bản cũ, còn máy tính thì mất một phần chức năng. Nếu có bản nào khởi động hỏng, mod quay về bản cũ một lần rồi thôi, không tải đi tải lại.',

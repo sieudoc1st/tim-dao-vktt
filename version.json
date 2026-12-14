@@ -1,16 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.6.4",
-  "ghi": "🔥 Mục riêng Tìm đồ → Dị Hỏa (cạnh Săn đồ): soi đủ 13 Dị Hỏa (kể cả Cửu U Hoàng Hỏa ở Yêu Phong Mộ), tự giải mã đúng quốc gia duy nhất bị kh",
+  "ver": "2.6.5",
+  "ghi": "🔥 Thẻ mới Build → Dị Hỏa (ngay sau Nuôi thú): hướng dẫn build Dị Hỏa chuẩn bản 0.3.3 đọc trực tiếp từ từng save — tính Tương hợp (linh căn ",
   "moi": [
-    "🔥 Mục riêng Tìm đồ → Dị Hỏa (cạnh Săn đồ): soi đủ 13 Dị Hỏa (kể cả Cửu U Hoàng Hỏa ở Yêu Phong Mộ), tự giải mã đúng quốc gia duy nhất bị khóa theo hạt giống kiếp (vung_kiep), danh sách ô địa hình hợp lệ & thời gian làm mới chính xác.",
-    "🎯 Quét & chạy lộ trình chính xác 100%: mô phỏng trên bản sao đúng lõi enterNode + sauHanhDong của game với luồng RNG hiện tại để tìm ra ô kích hoạt ở 1 bước hoặc lộ trình 2 bước, kèm nút chạy 1 chạm, mẹo chọn không hụt và quái rơi phụ."
+    "🔥 Thẻ mới Build → Dị Hỏa (ngay sau Nuôi thú): hướng dẫn build Dị Hỏa chuẩn bản 0.3.3 đọc trực tiếp từ từng save — tính Tương hợp (linh căn + thể chất Cửu Âm/Liệt Dương) & Uy cùng hệ từng Bậc 1 → Bậc 5, lộ trình Luyện hóa / Dưỡng hỏa / Thôn phệ và quản lý Hỏa độc (kèm cảnh báo Đại viên mãn).",
+    "⚔ Tự soi Kinh mạch hiện tại & kiểm kê nguyên liệu Dưỡng hỏa sẵn có trong túi/kho, đề xuất chiêu cùng hệ từ Luyện Khí (1) tới Hóa Thần (5) và xếp hạng toàn bộ 15 Dị Hỏa hợp với nhân vật nhất."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "Ey0HxR0iQJcoHFmlxPDPjy61zwULLwnjHNOZBzcmvwg=",
-    "mod.yaml": "m+S0Fwvx/NANcQtob7TJm33bFqhqMlIZWYbEIEphl8k=",
+    "main.js": "9LBDnBGrvUmmkuh9HzI0kesrhBDWyLL8W+9Okqq/+Ao=",
+    "mod.yaml": "oFcBc6J1pDut2uxvBClfG+exdYIq6PEleESsXNVBIZo=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-14T02:40:16.740Z"
+  "updatedAt": "2026-12-14T03:39:32.285Z"
 }
