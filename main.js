@@ -1,4 +1,4 @@
-// Tìm Đạo 2.6.2 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.6.3 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.6.2';
+  const VER = '2.6.3';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -1526,6 +1526,156 @@ window.__TD_KE = (() => {
     }).slice(0, 3).map((it) => ({ it, note: '' }));
 
     return { napPicked, dotPicked, mhPicked, tamPicked, napPT, dotPT };
+  };
+
+  // ───── v2.6.3: 🛟 Cứu & Chuyển đổi save cũ khi game/mod cập nhật đổi bản đồ hoặc nội dung ─────
+  const resetModCaches = () => {
+    CTX_RUN = null; DAO = null; SHOP.idx = null; TY_KEY = ''; TY = new Map();
+    safe(() => window.__TD_HTT && window.__TD_HTT.onSaveLoaded && window.__TD_HTT.onSaveLoaded());
+  };
+  const phanTichVaCuuSave = (raw) => {
+    if (typeof raw !== 'string' || !raw.trim()) return { ok: false, err: 'Dữ liệu save trống.' };
+    if (!raw.trim().startsWith('VKTT1.')) return { ok: false, err: 'Dữ liệu save không đúng định dạng VKTT1.' };
+    const unpack = fn('kernel/save', 'unpackSave');
+    const pack = fn('kernel/save', 'packSave');
+    const openSeal = fn('kernel/save_codec', 'open');
+    const seal = fn('kernel/save_codec', 'seal');
+    const migrate = fn('kernel/save', 'migrate');
+    let parsed = unpack ? safe(() => unpack(raw), null) : null;
+    if (!parsed && openSeal) {
+      const dec = safe(() => openSeal(raw), null);
+      if (dec && dec.status === 'sealed' && dec.value && dec.value.meta) {
+        const m0 = migrate ? safe(() => migrate(dec.value.meta), dec.value.meta) : dec.value.meta;
+        const r0 = dec.value.run ? (migrate ? safe(() => migrate(dec.value.run), dec.value.run) : dec.value.run) : undefined;
+        parsed = { meta: m0, run: r0 };
+      }
+    }
+    if (!parsed || !parsed.meta) return { ok: false, err: 'Bản lưu bị hỏng hoặc không giải mã được.' };
+    const meta = structuredClone(parsed.meta);
+    const run = parsed.run ? structuredClone(parsed.run) : null;
+    if (!run) {
+      const rep = pack ? safe(() => pack(meta, undefined), null) : (seal ? safe(() => seal({ game: 'tu-tien', version: meta.version || 7, luuLuc: new Date().toISOString(), meta }), null) : null);
+      return rep ? { ok: true, repacked: rep, notes: ['Bản lưu chỉ có tiến trình luân hồi (chưa vào kiếp chơi).'], meta, run: null } : { ok: false, err: 'Không đóng gói lại được file save.' };
+    }
+    const env = safe(() => TT.game.env, null) || {};
+    const W = env.world || null;
+    const ct = env.content || null;
+    const notes = [];
+    const hasSl = (s) => !!(W && typeof s === 'string' && (typeof W.hasSlot === 'function' ? W.hasSlot(s) : W.slot ? !!W.slot(s) : (W.slots || []).some((x) => x.id === s)));
+    const slotTen = (s) => (W && safe(() => W.info(s)?.ten, null)) || s;
+    const pickSafeSlot = () => {
+      const arr = (W && W.slots) || [];
+      const b = arr.find((x) => x && ['kinh_do', 'thanh', 'tran'].includes(x.loai)) || arr[0];
+      return b ? b.id : null;
+    };
+    if (W && W.id && (run.banDo !== W.id || meta.banDo !== W.id)) {
+      notes.push('Cập nhật mã bản đồ (' + (run.banDo || meta.banDo || '?') + ' → ' + W.id + ')');
+      run.banDo = W.id; meta.banDo = W.id;
+    }
+    if (W && !hasSl(run.viTri)) {
+      const s0 = pickSafeSlot();
+      if (!s0) return { ok: false, err: 'Bản đồ hiện tại không tìm thấy địa danh hợp lệ nào.' };
+      notes.push('Dời vị trí nhân vật về ' + slotTen(s0) + ' (ô cũ ' + run.viTri + ' không còn trên map mới)');
+      run.viTri = s0;
+    }
+    if (W && run.xuatPhat && !hasSl(run.xuatPhat)) run.xuatPhat = run.viTri;
+    const relocatedSlots = [];
+    if (W && run.noiChon && typeof run.noiChon === 'object') {
+      const usedDp = new Set(Object.entries(run.noiChon).filter(([sl, v]) => v && v.chuNhan === 'nguoi_choi' && v.dongPhu && hasSl(sl)).map(([sl]) => sl));
+      for (const [oldSl, v] of Object.entries(run.noiChon)) {
+        if (!v || v.chuNhan !== 'nguoi_choi' || !v.dongPhu || hasSl(oldSl)) continue;
+        const arr = W.slots || [];
+        const match = (v.tenMoi && arr.find((s) => !usedDp.has(s.id) && s.ten === v.tenMoi))
+          || arr.find((s) => !usedDp.has(s.id) && s.loai === 'son_mach' && !(run.noiChon[s.id] && run.noiChon[s.id].dongPhu))
+          || arr.find((s) => !usedDp.has(s.id) && !(run.noiChon[s.id] && run.noiChon[s.id].dongPhu))
+          || { id: run.viTri };
+        const dest = match.id;
+        run.noiChon[dest] = Object.assign({}, run.noiChon[dest] || {}, { ...v, chuNhan: 'nguoi_choi' });
+        delete run.noiChon[oldSl];
+        usedDp.add(dest);
+        relocatedSlots.push(dest);
+        notes.push('Dời Động phủ "' + (v.tenMoi || oldSl) + '" sang ' + slotTen(dest) + ' (giữ nguyên Kho, Linh điền & Trận bàn)');
+      }
+    }
+    if (W && run.tongMon && run.tongMon.slot && !hasSl(run.tongMon.slot)) {
+      const tmSlot = ((W.slots || []).find((s) => s.dia_danh === run.tongMon.id || s.id === run.tongMon.id) || {}).id || run.viTri;
+      run.tongMon.slot = tmSlot;
+      notes.push('Cập nhật vị trí Tông môn về ' + slotTen(tmSlot));
+    }
+    if (W && Array.isArray(run.daKhamPha)) {
+      const keep = run.daKhamPha.filter((s) => hasSl(s));
+      const extras = [run.viTri, ...relocatedSlots, ...(run.tongMon && hasSl(run.tongMon.slot) ? [run.tongMon.slot] : [])].filter(Boolean);
+      run.daKhamPha = [...new Set([...keep, ...extras])];
+    }
+    if (run.active && ((ct && ct.encounters && !ct.encounters.has(run.active.id)) || (W && run.active.slot && !hasSl(run.active.slot)))) {
+      delete run.active; delete run.tran;
+      notes.push('Đóng sự kiện/trận dở vì ID không còn ở bản mới');
+    }
+    if (run.realmTrip && W && run.realmTrip.slot && !hasSl(run.realmTrip.slot)) {
+      delete run.realmTrip;
+      notes.push('Thoát khỏi bí cảnh cũ không còn trên bản mới');
+    }
+    const nv = run.nhanVat || {};
+    if (ct && ct.theChat && ct.theChat.size && (!nv.theChat || !ct.theChat.has(nv.theChat))) {
+      const fallbackTc = ct.theChat.has('the_chat.pham_the') ? 'the_chat.pham_the' : [...ct.theChat.keys()][0];
+      notes.push('Đổi thể chất cũ (' + (nv.theChat || '?') + ') → ' + (ct.theChat.get(fallbackTc)?.ten || fallbackTc) + ' (tránh lỗi rơi kiếp)');
+      nv.theChat = fallbackTc;
+    }
+    if (ct && ct.origins && ct.origins.size && (!nv.xuatThan || !(ct.origins.has(nv.xuatThan) || ct.origins.has('origin.' + nv.xuatThan)))) {
+      const firstOr = ct.origins.has('origin.tan_tu') ? 'tan_tu' : String([...ct.origins.keys()][0] || 'tan_tu').replace(/^origin./, '');
+      notes.push('Đổi xuất thân cũ (' + (nv.xuatThan || '?') + ') → ' + firstOr + ' (tránh lỗi rơi kiếp)');
+      nv.xuatThan = firstOr;
+    }
+    const curMods = safe(() => TT.game.mods, null);
+    if (Array.isArray(curMods)) {
+      const normM = curMods.filter(Boolean).map((m) => (typeof m === 'string' ? { id: m, version: '', hash: '' } : { id: m.id, version: String(m.version || ''), hash: String(m.hash || '') }));
+      const oldSig = JSON.stringify((run.mods || []).map((m) => m.id + '@' + (m.version || '') + '#' + (m.hash || '')));
+      const newSig = JSON.stringify(normM.map((m) => m.id + '@' + m.version + '#' + m.hash));
+      if (oldSig !== newSig) {
+        run.mods = normM.length ? normM : undefined;
+        meta.mods = normM.length ? [...normM] : undefined;
+        notes.push('Đồng bộ danh sách mod sang bản đang chạy (' + (normM.map((m) => m.id + ' ' + m.version).join(', ') || 'không mod') + ')');
+      }
+    }
+    if (!notes.length) notes.push('Làm mới cấu trúc save tương thích với phiên bản game/mod hiện tại');
+    const repacked = pack ? safe(() => pack(meta, run), null) : (seal ? safe(() => seal({ game: 'tu-tien', version: meta.version || 7, luuLuc: new Date().toISOString(), meta, run }), null) : null);
+    if (!repacked) return { ok: false, err: 'Không đóng gói lại được file save đã chuyển đổi.' };
+    return { ok: true, repacked, notes, meta, run };
+  };
+  const tryImportWithRescue = async (raw, label, askFn, onAfter) => {
+    if (safe(() => TT.game.oneLifeActive, false)) {
+      return { ok: false, err: 'Kiếp Tuyệt Mệnh không nạp lại được bản lưu nào.' };
+    }
+    const unpack = fn('kernel/save', 'unpackSave');
+    const parsed0 = unpack ? safe(() => unpack(raw), null) : null;
+    const W = safe(() => TT.game.env.world, null);
+    const hasSl0 = (s) => !!(W && (typeof W.hasSlot === 'function' ? W.hasSlot(s) : W.slot ? !!W.slot(s) : true));
+    const mapOk = !(parsed0 && parsed0.run && W && (parsed0.run.banDo !== W.id || !hasSl0(parsed0.run.viTri)));
+    let directErr = null;
+    if (mapOk && typeof TT?.game?.importSave === 'function') {
+      try { directErr = TT.game.importSave(raw); } catch (e) { directErr = String((e && e.message) || e); }
+      if (!directErr) {
+        resetModCaches();
+        if (onAfter) safe(onAfter);
+        return { ok: true, rescued: false };
+      }
+    }
+    const res = phanTichVaCuuSave(raw);
+    if (!res.ok) return { ok: false, err: res.err || directErr || 'Không đọc được bản lưu.' };
+    const confirmFn = askFn || ((o) => Promise.resolve(safe(() => TT.ui.confirm(o), window.confirm(o.title + '\n' + o.text))));
+    const ok = await confirmFn({
+      title: '🛟 Cứu save cũ' + (label ? ' · ' + label : '') + '?',
+      text: 'Bản gốc trên mây/file vẫn giữ nguyên. Mod sẽ chuyển bản sao khi nạp với các thay đổi sau:\n• ' + res.notes.join('\n• ') + '\n\n(Mọi vật phẩm/công pháp mod cũ không còn ID sẽ được game tự dọn gọn; chỉ số, tuổi, linh thạch & Động phủ được giữ nguyên.)',
+      ok: '🛟 Cứu & Nạp save',
+    });
+    if (!ok) return { ok: false, cancelled: true };
+    let impErr = null;
+    try { impErr = TT.game.importSave(res.repacked); } catch (e) { impErr = String((e && e.message) || e); }
+    if (impErr) return { ok: false, err: impErr };
+    resetModCaches();
+    if (onAfter) safe(onAfter);
+    toast('🛟 Đã cứu & nạp thành công' + (label ? ': ' + label : '.'));
+    return { ok: true, rescued: true, notes: res.notes, repacked: res.repacked };
   };
 
   // ── một khung Tìm Đạo (dùng cho cửa sổ nổi và bảng Mod của game) ──
@@ -4526,10 +4676,7 @@ window.__TD_KE = (() => {
       if (err) throw new Error(err);
       return save;
     };
-    const resetAllCaches = () => {
-      CTX_RUN = null; DAO = null; SHOP.idx = null; NLR = null; TY_KEY = ''; TY = new Map();
-      safe(() => window.__TD_HTT && window.__TD_HTT.onSaveLoaded && window.__TD_HTT.onSaveLoaded());
-    };
+    const resetAllCaches = () => { NLR = null; resetModCaches(); };
     // hộp xác nhận/cảnh báo của game đã được nâng z-index lên trên cửa sổ mod; giữ dự phòng nếu trình duyệt chưa hỗ trợ :has()
     const askGame = (o) => {
       const hasHas = !!(window.CSS && CSS.supports && CSS.supports('selector(:has(*))'));
@@ -4587,6 +4734,45 @@ window.__TD_KE = (() => {
       const input =(ph, type, val) => { const i = el('input', 'flex:1 1 180px;min-width:0;padding:6px 8px;border:1px solid var(--vien-hud,#cbbd9f);border-radius:4px;background:var(--giay,#fff);color:var(--muc,#2b2b2b);' + F(13)); i.placeholder = ph; i.type = type || 'text'; if (val) i.value = val; return i; };
       const status = el('div', S.sub, '');
       const say = (t) => { status.textContent = t; };
+      const addRescueCard = () => {
+        const cR = card('🛟 Cứu save cũ (đổi map / đổi mod)', 'Nếu file .vkt hoặc save Lưu mây bị game báo "thuộc bản đồ khác hoặc nội dung đã đổi", chọn file hoặc dán mã VKTT1 để chuyển đổi an toàn mà vẫn giữ nhân vật & Động phủ.');
+        const inp = el('input', S.inp + ';width:100%;box-sizing:border-box'); inp.placeholder = 'Dán chuỗi VKTT1... hoặc chọn file .vkt bên dưới';
+        const fIn = document.createElement('input'); fIn.type = 'file'; fIn.accept = '.vkt,.txt'; fIn.style.display = 'none';
+        const outMsg = el('div', S.sub, '');
+        let fName = '';
+        fIn.onchange = async () => {
+          const f = fIn.files && fIn.files[0]; if (!f) return;
+          fName = f.name;
+          inp.value = (await f.text()).trim();
+          outMsg.textContent = 'Đã đọc ' + f.name + ' (' + num(inp.value.length) + ' ký tự). Bấm nút Cứu & Nạp bên dưới.';
+        };
+        const dlVkt = (ten, data) => { try { const u = URL.createObjectURL(new Blob([data], { type: 'text/plain;charset=utf-8' })); const l = document.createElement('a'); l.href = u; l.download = ten; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); return true; } catch (_) { return false; } };
+        cR.append(
+          inp, fIn,
+          row(
+            btn('📂 Chọn file .vkt', () => fIn.click(), 'nut-nho'),
+            btn('🛟 Cứu & Nạp vào game', async () => {
+              const raw = inp.value.trim();
+              if (!raw) { outMsg.textContent = 'Hãy chọn file .vkt hoặc dán mã save trước.'; return; }
+              const r = await tryImportWithRescue(raw, fName || 'File save', askGame, () => { resetAllCaches(); draw(); });
+              outMsg.textContent = r.ok ? (r.rescued ? '✓ Đã vá ' + r.notes.length + ' mục & nạp thành công: ' + r.notes.join(' · ') : '✓ Save hợp lệ, đã nạp trực tiếp!') : (r.cancelled ? 'Đã hủy.' : '✕ ' + r.err);
+            }, 'nut-chinh'),
+            btn('⬇ Tải file .vkt đã chuyển', () => {
+              const raw = inp.value.trim();
+              if (!raw) { outMsg.textContent = 'Chưa có dữ liệu save.'; return; }
+              const r = phanTichVaCuuSave(raw);
+              if (!r.ok) { outMsg.textContent = '✕ ' + r.err; return; }
+              const ten = (r.run?.nhanVat?.ten || 'cuu-save').replace(/[^\p{L}\d_-]+/gu, '-');
+              if (dlVkt('van-kiep-tu-tien-' + ten + '-v263.vkt', r.repacked)) {
+                outMsg.textContent = '⬇ Đã xuất file mới (' + r.notes.length + ' mục đã vá): ' + r.notes.join(' · ');
+                toast('Đã tải file .vkt đã chuyển đổi.');
+              }
+            }, 'nut-nho')
+          ),
+          outMsg
+        );
+        root.append(cR);
+      };
       const auth = CS.auth();
       if (!auth) {
         const u = input('Tên đăng nhập'); const p = input('Mật khẩu', 'password'); u.autocomplete = 'username'; p.autocomplete = 'current-password';
@@ -4597,14 +4783,14 @@ window.__TD_KE = (() => {
         const c = card('☁ Tài khoản lưu mây', 'Lưu save lên máy chủ riêng (5 slot), tải lại ở máy khác. Đăng nhập một lần mỗi máy, máy chỉ giữ phiên, không giữ mật khẩu.');
         c.append(row(u), row(p), row(btn('Đăng nhập', () => go('login'), 'nut-chinh'), btn('Tạo tài khoản', () => go('register'))), status,
           el('div', S.sub, 'Tên: 3–20 ký tự, chữ thường / số / _. Mật khẩu ít nhất 6 ký tự.'));
-        root.append(c); return;
+        root.append(c); addRescueCard(); return;
       }
       const name = input('Tên khi lưu', 'text', CS.defaultName());
       const list = el('div', 'display:grid;gap:5px');
       const head = card('☁ Lưu mây', null);
       head.append(row(el('span', S.txt, 'Tài khoản: ' + auth.username), btn('Đăng xuất', () => { CS.setAuth(null); draw(); }, 'nut-nho')),
         row(el('span', S.sub, 'Tên lưu:'), name), status);
-      root.append(head, list);
+      root.append(head, list); addRescueCard();
       const refresh = async () => {
         say('Đang tải danh sách…');
         let slots; try { slots = await CS.api('/slots'); } catch (e) { if (!list.isConnected) return; return e.status === 401 ? draw() : say('Lỗi: ' + e.message); }
@@ -4644,11 +4830,11 @@ window.__TD_KE = (() => {
         say('Đang tải slot ' + s.slot + '…');
         try {
           const d = await CS.api('/slots/' + s.slot);
-          const vErr = kiemTraSave(d && d.save, true);
-          if (vErr) { say('Tải lỗi: ' + vErr); toast('Tải lỗi: ' + vErr); return; }
-          const err = TT.game.importSave(d.save); // game kiểm tra lần cuối khi nạp
-          if (err) { say('Tải lỗi: ' + err); toast('Tải lỗi: ' + err); return; }
-          resetAllCaches(); toast('Đã tải: ' + d.name); draw();
+          const r = await tryImportWithRescue(d && d.save, d && d.name, ask, () => { resetAllCaches(); draw(); });
+          if (r.cancelled) { say('Đã hủy nạp save.'); return; }
+          if (!r.ok) { say('Tải lỗi: ' + r.err); toast('Tải lỗi: ' + r.err); return; }
+          if (!r.rescued) toast('Đã tải: ' + d.name);
+          say(r.rescued ? '🛟 Đã cứu & nạp xong (' + r.notes.length + ' mục đã vá).' : '');
         } catch (e) { say('Tải lỗi: ' + e.message); toast('Tải lỗi: ' + e.message); if (e.status === 401) draw(); }
         finally { busy = false; }
       };
@@ -5535,7 +5721,7 @@ window.__TD_KE = (() => {
     },
   };
   // gói gộp (build.py): khung ngoài gọi ready và vẽ từng thẻ vào menu Hỗ Trợ Tân Thủ; chạy lẻ thì tự đăng ký như cũ
-  if (window.__TD_BUNDLE) window.__TD_API = { info: DANG_KY, render: (host, m) => { TT = TT || window.tuTien; return view(host, { muc: m }); }, setGop: (v) => { GOP = !!v; }, openRev: () => { CFG.open.rev = true; saveCfg(); moMuc('bd'); }, skMap, timSK, onSaveLoaded: () => { CTX_RUN = null; DAO = null; SHOP.idx = null; TY_KEY = ''; TY = new Map(); },
+  if (window.__TD_BUNDLE) window.__TD_API = { info: DANG_KY, render: (host, m) => { TT = TT || window.tuTien; return view(host, { muc: m }); }, setGop: (v) => { GOP = !!v; }, openRev: () => { CFG.open.rev = true; saveCfg(); moMuc('bd'); }, skMap, timSK, onSaveLoaded: () => { CTX_RUN = null; DAO = null; SHOP.idx = null; TY_KEY = ''; TY = new Map(); }, saveRescue: { rescue: phanTichVaCuuSave, importWithRescue: tryImportWithRescue },
     npc: {
       track: npcTrack,
       list: npcTrackList,
@@ -12384,7 +12570,7 @@ const ve = async () => { const all = await bkAll().catch(() => []); list.replace
 for (const x of all) { const c = card(x.ten + ' · ' + x.cg, 'Năm game ' + Math.floor(x.nam) + ' · ' + (SL_TEN[x.why] || x.why) + ' · lúc ' + new Date(x.t).toLocaleString('vi-VN'), null);
 c.append(row(btn('↺ Khôi phục', async () => { const w = WIN.el; if (w) w.style.display = 'none';
 const ok = await safe(() => TT.ui.confirm({ title: 'Khôi phục bản sao lưu?', text: 'Kiếp đang chơi sẽ quay về lúc ' + x.ten + ', năm ' + Math.floor(x.nam) + ' (' + (SL_TEN[x.why] || x.why) + '). Mọi thứ sau thời điểm đó mất. Nên Sao lưu ngay bản hiện tại trước.', ok: 'Khôi phục' }), Promise.resolve(false));
-if (w && WIN.el === w) w.style.display = 'flex'; if (!ok) return; try { TT.game.importSave(x.data); CTX_RUN = null; safe(() => window.__TD_API && window.__TD_API.onSaveLoaded && window.__TD_API.onSaveLoaded()); act('khôi phục sao lưu'); toast('Đã khôi phục.'); } catch (e) { toast('Không khôi phục được: ' + (e.message || e)); } }, 'nut-phu'),
+if (w && WIN.el === w) w.style.display = 'flex'; if (!ok) return; try { const err = TT.game.importSave(x.data); if (err) { const sr = window.__TD_API && window.__TD_API.saveRescue; if (sr && sr.importWithRescue) { const r = await sr.importWithRescue(x.data, x.ten, null, () => { CTX_RUN = null; safe(() => window.__TD_API && window.__TD_API.onSaveLoaded && window.__TD_API.onSaveLoaded()); }); if (r && r.ok) act('cứu & khôi phục sao lưu'); else if (r && r.err) toast('Không khôi phục được: ' + r.err); return; } toast('Không khôi phục được: ' + err); return; } CTX_RUN = null; safe(() => window.__TD_API && window.__TD_API.onSaveLoaded && window.__TD_API.onSaveLoaded()); act('khôi phục sao lưu'); toast('Đã khôi phục.'); } catch (e) { toast('Không khôi phục được: ' + (e.message || e)); } }, 'nut-phu'),
 btn('⬇ Tải file', () => { taiVe('van-kiep-tu-tien-' + norm(x.ten).replace(/\s+/g, '-') + '-nam' + Math.floor(x.nam) + '.vkt', x.data); }, 'nut-nho'))); list.append(c); } };
 ve();
 }, false, 'Tự cất trước khi vào bí cảnh / đột phá lớn · khôi phục'));
@@ -13625,6 +13811,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🛟 2.6.3: Thêm tính năng Cứu & Chuyển đổi save cũ (tự bật khi tải Lưu mây / Sao lưu bị báo "thuộc bản đồ khác hoặc nội dung đã đổi" + mục chọn file .vkt riêng): tự vá mã bản đồ, dời vị trí an toàn, bảo toàn nguyên Động phủ (Kho + Linh điền + Trận bàn), vá thể chất/xuất thân & đồng bộ phiên bản mod mới để chơi tiếp save cũ',
 '🔧 2.6.2: Bản vá: sửa lỗi 2.6.0 và 2.6.1 hỏng lúc khởi động (báo "xepChay is not defined"), làm điện thoại cài xong cứ tự nhảy về bản cũ, còn máy tính thì mất một phần chức năng. Nếu có bản nào khởi động hỏng, mod quay về bản cũ một lần rồi thôi, không tải đi tải lại.',
 '🏪 2.6.1: Tìm + Canh đồ chỉ đúng Phân hội Vạn Bảo: tính kệ và giá của đúng năm bạn tới nơi (kệ đổi sạch mỗi đầu năm), đủ mọi phân hội, xếp gần và rẻ lên đầu, báo trước năm nào nơi nào sẽ bày. Nút mới 🏪 Kệ Vạn Bảo liệt kê hàng đang mua được; món đang canh lên kệ là Mèo báo. Bỏ báo nhầm Tiên phẩm (game không bày ở kệ nào) và lỗi tính sai đường đi khi bật / tắt ⚡ 0 năm.',
 '⚡ 2.6.0: Thẻ mới Build → Dị linh căn (cạnh Tà đạo): cẩm nang từ A đến Z cho Ám, Băng, Lôi, Phong. Có thứ tự ra chiêu, nhánh ý cảnh, dị hỏa, thể chất, linh thú, danh sách việc nên làm ngay soi từ chính nhân vật của bạn, và lộ trình chiêu cần săn từ Trúc Cơ tới Hóa Thần. 🏆 Bộ xếp lưới mới: thử từng chiêu chính trên đúng màu ô, đúng huyệt kinh mạch của bạn rồi tính sát thương bằng hàm của game, không chấm điểm nữa. Xếp được cho đồ đang có, cho cảnh giới hiện tại, hoặc tính trước Nguyên Anh, Hóa Thần; chọn lối một đòn hay đánh dài; kèm hình lưới, món còn thiếu và chỗ tìm. Có trong thẻ Dị linh căn và đầu thẻ Build.',

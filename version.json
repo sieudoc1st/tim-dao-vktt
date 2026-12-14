@@ -1,15 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.6.2",
-  "ghi": "Bản vá: hết lỗi khởi động làm điện thoại cứ nhảy về bản cũ.",
+  "ver": "2.6.3",
+  "ghi": "🛟 Cứu & Chuyển đổi save cũ: khi tải bản Lưu mây hoặc Sao lưu cũ bị game báo \"thuộc bản đồ khác hoặc nội dung đã đổi\", mod tự hiện hộp xác n",
   "moi": [
-    "🔧 Bản vá: sửa lỗi 2.6.0 và 2.6.1 hỏng lúc khởi động (báo \"xepChay is not defined\"), làm điện thoại cài xong cứ tự nhảy về bản cũ, còn máy tính thì mất một phần chức năng. Nếu có bản nào khởi động hỏng, mod quay về bản cũ một lần rồi thôi, không tải đi tải lại."
+    "🛟 Cứu & Chuyển đổi save cũ: khi tải bản Lưu mây hoặc Sao lưu cũ bị game báo \"thuộc bản đồ khác hoặc nội dung đã đổi\", mod tự hiện hộp xác nhận cứu save (giữ nguyên bản gốc) và tự vá mã bản đồ, dời vị trí an toàn, bảo toàn nguyên Động phủ (Kho + Linh điền + Trận bàn), vá thể chất/xuất thân & đồng bộ phiên bản mod mới.",
+    "📂 Mục 🛟 Cứu save cũ riêng ngay trong Thêm → Lưu & kiếp: hỗ trợ chọn file .vkt hoặc dán mã VKTT1 để cứu & nạp thẳng vào game, hoặc tải xuống file .vkt mới đã chuyển đổi."
   ],
-  "khan": "Sửa lỗi khởi động của 2.6.0 / 2.6.1",
+  "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "KOU8X1dVqEKG57UDC4xXdaPYg5NWOSNujH1IJj/vVKo=",
-    "mod.yaml": "8sJpZslJGnoxmsHbT2WQ1lB/1KiR8t9hBa2e88D2CpI=",
+    "main.js": "bw+VYtTGUC6zdO1jhWdcC3mojadGAVz9zlZ25tV24co=",
+    "mod.yaml": "NFM93JbiJY0qd3sply+zgcMCqNRLiukrWNnDnmmNosw=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-13T23:47:16.759Z"
+  "updatedAt": "2026-12-14T01:14:23.127Z"
 }
