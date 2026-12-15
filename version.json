@@ -1,16 +1,17 @@
 {
   "id": "tim_dao",
-  "ver": "2.6.7",
-  "ghi": "🎲 Ngẫu nhiên thật cho MỌI thứ: thôn phệ Dị hỏa, ấp trứng, rơi đồ, bắt thú, luyện chế, sự kiện, trận đánh; nạp lại save là rút số mới",
+  "ver": "2.6.8",
+  "ghi": "⚡ Build → Dị linh căn (Lôi / Phong / Băng) đúng bản sắc từng hệ: loại bỏ hoàn toàn đồ Ám sát thủ (Dạ Tức Quyết, U Tức Hoàn, Minh Phủ Lệnh, Á",
   "moi": [
-    "🎲 Ngẫu nhiên thật cho MỌI thứ (trước chỉ có đột phá): thôn phệ / luyện hóa Dị hỏa, ấp trứng, lai thú, rơi đồ, bắt thú, luyện chế, sự kiện, trận đánh. Game vốn lưu sẵn kết quả trong save nên nạp lại trăm lần vẫn y như cũ; bật lên thì mỗi lần nạp là rút số mới, ghi 70% là đúng 70%. Không đổi tỉ lệ nào. Bật ở Thêm → Tìm Đạo; ai đang bật xúc xắc đột phá thì tự có.",
-    "🎯 Khi bật, Săn đồ báo trung bình mấy trận thắng thì rơi thay vì đúng trận thứ mấy; đấu giá vẫn chính xác; lộ trình Dị Hỏa 2 bước vẫn chạy đúng. Vô Nhai Uyên, tiệm, đấu giá và phẩm đạo cơ theo tháng giữ nguyên."
+    "⚡ Build → Dị linh căn (Lôi / Phong / Băng) đúng bản sắc từng hệ: loại bỏ hoàn toàn đồ Ám sát thủ (Dạ Tức Quyết, U Tức Hoàn, Minh Phủ Lệnh, Ám Ti Ấn, Mặc Uyên Kinh, Bỉ Ngạn Trâm, Huyền Dạ Chân Kinh) khỏi lộ trình và đề xuất của Lôi, Phong, Băng; bổ sung bộ Lôi Âm Tỏa Thân / Cửu Tiêu Liên Lôi, Hồi Phong Tụ Ảnh / đồ Thân pháp & Haste, bộ Huyền Minh Băng Quan & Hàn khí.",
+    "✨ Chế độ xếp lưới mới `Chuẩn hệ` cho Lôi / Phong / Băng (tự ghép cặp Rải ấn + Kích nổ + Phá khiên, Haste + Thân pháp, Đóng băng + Hàn khí) mà không nhồi đồ mở màn Ám.",
+    "⚔ Mục mới `2 · Thứ tự xếp chiêu khi đánh (áp thẳng Tự chiến đấu)`: tự phân loại và xếp đúng thứ tự chiêu đang có của từng hệ (Lôi rải ấn → kích nổ → kết liễu; Băng đóng băng → rải Hàn khí → kích nổ; Phong Haste → công chủ lực; Ám mở màn lượt 1) và có nút 1 chạm áp thẳng vào Tự chiến đấu (tự mở khóa tung chiêu ấn/khống chế trên Boss)."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "zpEID8eiJb9Ypf1oRPAuTI9VT58YdS5Wp1RzLlel+Cw=",
-    "mod.yaml": "fHZkouLdIGUeV+znuRoqC3lIlrrSzp7g3ib4IXdxvZE=",
+    "main.js": "ETtUFMqEKY9ROQUxCQet9dHhxgUsZBNRCB7lBvwjPCc=",
+    "mod.yaml": "rbZlQyeNyg5XsroA2wNHcSI1zlvkemJK4dpjVU561rE=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +19,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-14T17:11:48.545Z"
+  "updatedAt": "2026-12-15T07:41:35.046Z"
 }

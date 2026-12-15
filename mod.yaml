@@ -1,11 +1,15 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.6.7
+version: 2.6.8
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
   Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro dịch chuyển thẳng 0 năm không giới hạn, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.6.8:
+  · ⚡ Build → Dị linh căn (Lôi / Phong / Băng) đúng bản sắc từng hệ: loại bỏ hoàn toàn đồ Ám sát thủ (Dạ Tức Quyết, U Tức Hoàn, Minh Phủ Lệnh, Ám Ti Ấn, Mặc Uyên Kinh, Bỉ Ngạn Trâm, Huyền Dạ Chân Kinh) khỏi lộ trình và đề xuất của Lôi, Phong, Băng; bổ sung bộ Lôi Âm Tỏa Thân / Cửu Tiêu Liên Lôi, Hồi Phong Tụ Ảnh / đồ Thân pháp & Haste, bộ Huyền Minh Băng Quan & Hàn khí.
+  · ✨ Chế độ xếp lưới mới `Chuẩn hệ` cho Lôi / Phong / Băng (tự ghép cặp Rải ấn + Kích nổ + Phá khiên, Haste + Thân pháp, Đóng băng + Hàn khí) mà không nhồi đồ mở màn Ám.
+  · ⚔ Mục mới `2 · Thứ tự xếp chiêu khi đánh (áp thẳng Tự chiến đấu)`: tự phân loại và xếp đúng thứ tự chiêu đang có của từng hệ (Lôi rải ấn → kích nổ → kết liễu; Băng đóng băng → rải Hàn khí → kích nổ; Phong Haste → công chủ lực; Ám mở màn lượt 1) và có nút 1 chạm áp thẳng vào Tự chiến đấu (tự mở khóa tung chiêu ấn/khống chế trên Boss).
   🆕 2.6.7:
   · 🎲 Ngẫu nhiên thật cho MỌI thứ (trước chỉ có đột phá): thôn phệ / luyện hóa Dị hỏa, ấp trứng, lai thú, rơi đồ, bắt thú, luyện chế, sự kiện, trận đánh. Game vốn lưu sẵn kết quả trong save nên nạp lại trăm lần vẫn y như cũ; bật lên thì mỗi lần nạp là rút số mới, ghi 70% là đúng 70%. Không đổi tỉ lệ nào. Bật ở Thêm → Tìm Đạo; ai đang bật xúc xắc đột phá thì tự có.
   · 🎯 Khi bật, Săn đồ báo trung bình mấy trận thắng thì rơi thay vì đúng trận thứ mấy; đấu giá vẫn chính xác; lộ trình Dị Hỏa 2 bước vẫn chạy đúng. Vô Nhai Uyên, tiệm, đấu giá và phẩm đạo cơ theo tháng giữ nguyên.
