@@ -1,15 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.6.9",
-  "ghi": "🧱 Nâng cấp thẻ Tu luyện → Chướng: tự động quét chính xác 100% đúng địa điểm & đúng thời điểm 3 sự kiện phá Chướng trên bản đồ bằng đúng lõi",
+  "ver": "2.7.0",
+  "ghi": "☠ Nâng cấp Build → Tà đạo: bổ sung mục ⚙ Xếp lưới công pháp mạnh nhất (như bên Dị linh căn) cho 5 phái Tà (Huyết/Ma, Độc Cổ, Luyện Thi, Luyệ",
   "moi": [
-    "🧱 Nâng cấp thẻ Tu luyện → Chướng: tự động quét chính xác 100% đúng địa điểm & đúng thời điểm 3 sự kiện phá Chướng trên bản đồ bằng đúng lõi `enterNode + sauHanhDong` của game (đang có sẵn trên bản đồ + kiểm tra còn kịp hạn khi tới nơi / đi thẳng 1 bước là nổ ngay / lộ trình 2 bước / lịch năm làm mới gần nhất), kèm nút 🚀 Đi thẳng 1 chạm khóa luồng số, không cần bấm mò từng thôn thành trấn nữa."
+    "☠ Nâng cấp Build → Tà đạo: bổ sung mục ⚙ Xếp lưới công pháp mạnh nhất (như bên Dị linh căn) cho 5 phái Tà (Huyết/Ma, Độc Cổ, Luyện Thi, Luyện Hồn, Hợp Hoan) — tự giữ ≥33% ô Tà cho Đạo cơ Tà, ghép cặp chiêu Nạp–Đốt giữ Ma hóa ≥80% trần, thêm chế độ riêng `🩸 Huyết sốc dame & hút máu` kèm ước tính % hút máu & bản đồ lưới chi tiết từng ô."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "sbnllhqqCaPLVwtCULpK25ukd14eg1NjCCOYm2ZFpp8=",
-    "mod.yaml": "DLfQxqZG8Qg61sPCVTV4QjHcOw7HLHZizsE0Y5riL4A=",
+    "main.js": "bTb3Uqut6Dkj/bROY5fN02TEdc/XcF3MtWXj9dmzyHI=",
+    "mod.yaml": "XofEBcU5u0TSPFQV5yB+95671fjT7wSZDMIi3C2I2qU=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-16T03:38:15.627Z"
+  "updatedAt": "2026-12-16T15:45:27.872Z"
 }
