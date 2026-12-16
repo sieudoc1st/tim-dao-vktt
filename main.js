@@ -1,4 +1,4 @@
-// Tìm Đạo 2.6.8 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.6.9 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.6.8';
+  const VER = '2.6.9';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -1821,6 +1821,7 @@ window.__TD_KE = (() => {
   const resetModCaches = () => {
     CTX_RUN = null; DAO = null; SHOP.idx = null; TY_KEY = ''; TY = new Map();
     DH_CAT = null; DH_SCAN.sig = ''; DH_SCAN.map.clear(); DH_SCAN.stop = true; DH_SCAN.busy = false;
+    CHUONG_SCAN.key = ''; CHUONG_SCAN.res = null; CHUONG_SCAN.stop = true; CHUONG_SCAN.busy = false;
     safe(() => window.__TD_HTT && window.__TD_HTT.onSaveLoaded && window.__TD_HTT.onSaveLoaded());
   };
   const phanTichVaCuuSave = (raw) => {
@@ -2369,6 +2370,418 @@ window.__TD_KE = (() => {
       return { ok: true, arrived: true, hit };
     }
     return { ok: false, err: 'Đã đi hết lộ trình nhưng không thấy sự kiện xuất hiện (khả năng bị biến cố dọc đường làm lệch RNG).' };
+  }
+
+  // ───── v2.6.9: 🧱 Chướng bình cảnh — quét chính xác 100% đúng nơi & thời điểm 3 sự kiện phá chướng + đi thẳng 1 chạm ─────
+  const CHUONG_SCAN = { key: '', res: null, busy: false, stop: false };
+  const chuongRefreshPeriod = (ctx) => safe(() => C('world/timing').nhipNam(ctx), 0) || safe(() => C('world/timing').NHIP_GOC, 0) || 5;
+  const chuongEncList = (ctx, chuongId) => {
+    const ct = ctx && ctx.content;
+    if (!ct || !ct.encounters) return [];
+    const rows = (chuongData(ct).by[chuongId] || []).filter((r) => r && r.ev && r.ev.weight);
+    const byEv = new Map();
+    for (const r of rows) {
+      if (!byEv.has(r.ev.id)) byEv.set(r.ev.id, { ev: r.ev, rows: [] });
+      byEv.get(r.ev.id).rows.push(r);
+    }
+    return [...byEv.values()];
+  };
+  const findChuongHitsInRun = (run, targetIdSet, nhip, preferSlot) => {
+    if (!run || !targetIdSet || !targetIdSet.size) return [];
+    const per = nhip || 5;
+    const out = [];
+    const seen = new Set();
+    const push = (hit) => {
+      const k = hit.hitSlot + '|' + hit.encId;
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push(hit);
+    };
+    if (run.active && targetIdSet.has(run.active.id)) {
+      push({ where: 'active', hitSlot: run.active.slot || run.viTri, encId: run.active.id, expiresAt: undefined });
+    }
+    for (const nd of Object.values(run.nodes || {})) {
+      if (nd && targetIdSet.has(nd.encounter) && (nd.hetHanNam === undefined || nd.hetHanNam > run.nam)) {
+        push({ where: 'ban_do', hitSlot: nd.slot, encId: nd.encounter, expiresAt: nd.hetHanNam });
+      }
+    }
+    const scanNc = (sl, nc) => {
+      if (!nc) return;
+      for (const id of nc.standing || []) {
+        if (targetIdSet.has(id) && !(nc.standingDoneAt && id in nc.standingDoneAt)) {
+          push({ where: 'tai_cho', kind: 'standing', hitSlot: sl, encId: id, expiresAt: undefined });
+        }
+      }
+      for (const id of nc.contextual || []) {
+        if (targetIdSet.has(id)) push({ where: 'tai_cho', kind: 'contextual', hitSlot: sl, encId: id, expiresAt: undefined });
+      }
+      const exp = nc.namLamMoi !== undefined ? nc.namLamMoi + per : undefined;
+      const validSu = sl === run.viTri || exp === undefined || run.nam < exp;
+      if (validSu) {
+        for (const raw of nc.suKien || []) {
+          const id = typeof raw === 'string' ? raw : raw?.id;
+          if (id && targetIdSet.has(id)) push({ where: 'tai_cho', kind: 'su_kien', hitSlot: sl, encId: id, expiresAt: exp, refreshedAt: nc.namLamMoi });
+        }
+      }
+    };
+    if (preferSlot && run.noiChon && run.noiChon[preferSlot]) scanNc(preferSlot, run.noiChon[preferSlot]);
+    for (const [sl, nc] of Object.entries(run.noiChon || {})) {
+      if (sl !== preferSlot) scanNc(sl, nc);
+    }
+    return out;
+  };
+  const chuongMatchSlot = (ctx, ev, slotId) => {
+    const D = C('encounter/director');
+    if (D && typeof D.matchesPlace === 'function') return !!safe(() => D.matchesPlace(ctx, ev, slotId), false);
+    const noiMod = C('world/noi');
+    if (noiMod.eligibleTags && !safe(() => noiMod.eligibleTags(ctx, ev, slotId), false)) return false;
+    const reqNoi = ev.tags && ev.tags.noi;
+    if (reqNoi && reqNoi.length && noiMod.placeKind && noiMod.khopNoi) {
+      const pk = safe(() => noiMod.placeKind(ctx, ctx.run, slotId), null);
+      if (pk && !safe(() => noiMod.khopNoi(pk, reqNoi), false)) return false;
+    }
+    return true;
+  };
+  const chuongEligibleSlots = (ctx, ev, nhip) => {
+    const W = ctx && ctx.world;
+    const run = ctx && ctx.run;
+    if (!W || !run) return { slots: [], readyNow: [], readyOnArrive: [], cooling: [] };
+    const per = nhip || 5;
+    const vipOn = safe(() => HB() && HB().vipTravel && HB().vipTravel.get(), false);
+    const blkFn = !vipOn ? fn('world/bien', 'chanVuotBien') : null;
+    const daMoFn = !vipOn ? fn('world/suong', 'slotDaMo') : null;
+    const slots = [];
+    for (const s0 of W.slots || []) {
+      const id = typeof s0 === 'string' ? s0 : s0?.id;
+      if (!id || (typeof s0 === 'object' && s0.an)) continue;
+      if (!chuongMatchSlot(ctx, ev, id)) continue;
+      const nc = run.noiChon && run.noiChon[id];
+      const readyAt = nc && nc.namLamMoi !== undefined ? nc.namLamMoi + per : null;
+      const ty = travelY(ctx, id);
+      const cost = ty === null || ty === undefined ? 9999 : Math.max(0, ty);
+      const arriveNam = run.nam + (cost < 9000 ? cost : 0);
+      const coolingNow = readyAt !== null && readyAt > run.nam;
+      const readyOnArrive = readyAt === null || arriveNam >= readyAt - 1e-9;
+      const blocked = !vipOn && !!((blkFn && safe(() => blkFn(ctx, run, run.viTri, id), null)) || (daMoFn && !safe(() => daMoFn(ctx, id), true)));
+      slots.push({ id, ten: placeName(ctx, id), readyAt, coolingNow, readyOnArrive, blocked, ty: cost });
+    }
+    slots.sort((a, b) => (a.blocked ? 1 : 0) - (b.blocked ? 1 : 0) || a.ty - b.ty);
+    const readyNow = slots.filter((x) => !x.coolingNow);
+    const readyOnArrive = slots.filter((x) => x.readyOnArrive);
+    const cooling = slots.filter((x) => x.coolingNow).sort((a, b) => a.readyAt - b.readyAt);
+    return { slots, readyNow, readyOnArrive, cooling };
+  };
+  const simStepChuong = (simCtx, slot, targetIdSet) => {
+    const enterFn = fn('world/travel', 'enterNode');
+    const sauFn = fn('world/the_gioi', 'sauHanhDong');
+    if (!enterFn) return { ok: false, err: 'Thiếu hàm enterNode' };
+    let res;
+    try {
+      res = enterFn(simCtx, slot);
+      if (res !== 'khong_tick' && sauFn) sauFn(simCtx);
+    } catch (e) {
+      return { ok: false, err: String((e && e.message) || e) };
+    }
+    const r = simCtx.run;
+    if (r.active && targetIdSet.has(r.active.id)) return { ok: true, hitActive: true };
+    if (r.ketThuc || r.active || r.tran || r.bienCo || r.viTri !== slot) return { ok: false, interrupted: true };
+    return { ok: true };
+  };
+  async function scanChuongExact(chuongId, opts, onProgress) {
+    const run0 = runNow();
+    if (!run0 || !run0.nhanVat) return { ok: false, err: 'Chưa vào kiếp chơi.' };
+    const rootCtx = safe(() => TT.game.readCtx({ live: true }), null) || ctxNow();
+    if (!rootCtx || !rootCtx.run) return { ok: false, err: 'Không đọc được ngữ cảnh game.' };
+    const sig = dhStateSig(rootCtx.run) + '|' + (CFG.xx ? DICE.muoi || 'xx' : '');
+    const nhip = chuongRefreshPeriod(rootCtx);
+    const vipOn = safe(() => HB() && HB().vipTravel && HB().vipTravel.get(), false);
+    const blkFn = !vipOn ? fn('world/bien', 'chanVuotBien') : null;
+    const daMoFn = !vipOn ? fn('world/suong', 'slotDaMo') : null;
+    const isBlocked = (sl) => vipOn ? false : !!((blkFn && safe(() => blkFn(rootCtx, rootCtx.run, rootCtx.run.viTri, sl), null)) || (daMoFn && !safe(() => daMoFn(rootCtx, sl), true)));
+
+    const OB = C('progress/obstacle');
+    const dang = safe(() => OB.gateObstacle(rootCtx.run.nhanVat, rootCtx.content), null);
+    const dangId = dang ? String(dang.id).replace(/^chuong./, '') : null;
+    const allEntries = chuongEncList(rootCtx, chuongId);
+    const encEntries = allEntries.filter(({ ev }) => {
+      const maxRun = ev.limits && ev.limits.moi_run;
+      const used = rootCtx.run.history && rootCtx.run.history[ev.id] ? (rootCtx.run.history[ev.id].lan || 0) : 0;
+      return !(maxRun !== undefined && used >= maxRun);
+    });
+    const encById = new Map(encEntries.map((x) => [x.ev.id, x]));
+    const targetIdSet = new Set(encById.keys());
+    const perEvent = new Map();
+    for (const x of allEntries) perEvent.set(x.ev.id, chuongEligibleSlots(rootCtx, x.ev, nhip));
+
+    // Tier 0: đang có sẵn trên bản đồ / trong noiChon ngay lúc này + kiểm tra xem đi tới có bị quá hạn làm mới không
+    const rawHits0 = findChuongHitsInRun(rootCtx.run, targetIdSet, nhip, rootCtx.run.viTri);
+    const tier0 = [];
+    const tier0Keys = new Set();
+    for (const h of rawHits0) {
+      const entry = encById.get(h.encId);
+      const blocked = isBlocked(h.hitSlot);
+      const tyRaw = travelY(rootCtx, h.hitSlot);
+      const ty = tyRaw === null || tyRaw === undefined ? 9999 : Math.max(0, tyRaw);
+      const atHere = h.hitSlot === rootCtx.run.viTri || h.where === 'active';
+      let keepOnArrive = atHere;
+      if (!atHere && !blocked) {
+        if (h.where === 'tai_cho' && h.kind === 'su_kien') {
+          const c0 = cloneSimCtx(rootCtx);
+          simStepChuong(c0, h.hitSlot, targetIdSet);
+          const after = findChuongHitsInRun(c0.run, new Set([h.encId]), nhip, h.hitSlot);
+          keepOnArrive = after.some((x) => x.hitSlot === h.hitSlot);
+        } else {
+          keepOnArrive = h.expiresAt === undefined || rootCtx.run.nam + ty < h.expiresAt;
+        }
+      }
+      tier0Keys.add(h.hitSlot + '|' + h.encId);
+      tier0.push({
+        tier: 0,
+        sig,
+        encId: h.encId,
+        encTen: entry?.ev?.ten || h.encId,
+        hit: h,
+        slot: h.hitSlot,
+        slotTen: placeName(rootCtx, h.hitSlot),
+        hitSlot: h.hitSlot,
+        hitTen: placeName(rootCtx, h.hitSlot),
+        ty,
+        atHere,
+        blocked,
+        keepOnArrive,
+        expiresAt: h.expiresAt,
+        steps: atHere ? [] : [{ slot: h.hitSlot, ten: placeName(rootCtx, h.hitSlot), arriveYear: rootCtx.run.nam + (ty < 9000 ? ty : 0), costYears: ty < 9000 ? ty : 0 }],
+      });
+    }
+    tier0.sort((a, b) => (a.atHere ? 0 : 1) - (b.atHere ? 0 : 1) || (b.keepOnArrive ? 1 : 0) - (a.keepOnArrive ? 1 : 0) || (a.blocked ? 1 : 0) - (b.blocked ? 1 : 0) || a.ty - b.ty);
+
+    let earliestCool = null;
+    for (const [eid, loc] of perEvent) {
+      for (const c of loc.cooling) {
+        if (c.blocked) continue;
+        if (!earliestCool || c.readyAt < earliestCool.readyAt) {
+          earliestCool = { slot: c.id, ten: c.ten, encId: eid, encTen: encById.get(eid)?.ev?.ten || eid, readyAt: c.readyAt, waitYears: Math.max(0, c.readyAt - rootCtx.run.nam) };
+        }
+        break;
+      }
+    }
+
+    if (dangId !== chuongId || !targetIdSet.size) {
+      return {
+        ok: tier0.some((x) => x.keepOnArrive),
+        activeGate: dangId === chuongId,
+        dangId,
+        chuongId,
+        sig,
+        vipOn,
+        trueRng: !!CFG.xx,
+        nhip,
+        testedCount: 0,
+        tier0,
+        tier1: [],
+        tier2: null,
+        earliestCool,
+        perEvent,
+        note: dangId !== chuongId ? 'Chưa kẹt bình cảnh với chướng này nên game chưa bốc mới 3 cơ duyên phá chướng.' : '',
+      };
+    }
+
+    // Tier 1: đi thẳng 1 bước là nổ ngay 100%
+    const candMap = new Map();
+    const tamFn = fn('world/suong', 'tamNhin');
+    const tam = tamFn ? (safe(() => tamFn(rootCtx), 140) || 140) : 140;
+    const wildElig = [];
+    for (const [eid, loc] of perEvent) {
+      if (!encById.has(eid)) continue;
+      const ev = encById.get(eid).ev;
+      const isWild = (ev.tags?.noi || []).includes('hoang_da');
+      for (const s of loc.readyOnArrive) {
+        if (s.blocked) continue;
+        if (s.id === rootCtx.run.viTri && !s.coolingNow && rootCtx.run.noiChon?.[s.id]?.namLamMoi !== undefined && s.readyAt > rootCtx.run.nam) continue;
+        if (s.id === rootCtx.run.viTri && s.readyAt === null) continue;
+        if (isWild) wildElig.push(s);
+        if (!candMap.has(s.id)) candMap.set(s.id, s);
+      }
+    }
+    if (wildElig.length) {
+      for (const s0 of rootCtx.world.slots || []) {
+        const sid = typeof s0 === 'string' ? s0 : s0?.id;
+        if (!sid || (typeof s0 === 'object' && s0.an) || sid === rootCtx.run.viTri || candMap.has(sid) || isBlocked(sid)) continue;
+        if (rootCtx.run.nodes?.[sid]?.encounter) continue;
+        if (wildElig.some((w) => safe(() => rootCtx.world.distance(sid, w.id), 1e9) <= tam)) {
+          const tyRaw = travelY(rootCtx, sid);
+          candMap.set(sid, { id: sid, ten: placeName(rootCtx, sid), ty: tyRaw === null || tyRaw === undefined ? 9999 : Math.max(0, tyRaw), blocked: false });
+        }
+      }
+    }
+    const maxStep1 = (opts && opts.maxStep1) || 85;
+    const step1List = [...candMap.values()].sort((a, b) => a.ty - b.ty).slice(0, maxStep1);
+    const tier1 = [];
+    const tier1Keys = new Set();
+    let tested = 0;
+
+    for (let i = 0; i < step1List.length; i++) {
+      if (CHUONG_SCAN.stop) return { ok: false, aborted: true, sig };
+      const s1 = step1List[i];
+      tested++;
+      const c1 = cloneSimCtx(rootCtx);
+      simStepChuong(c1, s1.id, targetIdSet);
+      const hits1 = findChuongHitsInRun(c1.run, targetIdSet, nhip, s1.id);
+      for (const h of hits1) {
+        if (tier0Keys.has(h.hitSlot + '|' + h.encId)) continue;
+        const k1 = h.hitSlot + '|' + h.encId;
+        if (tier1Keys.has(k1)) continue;
+        tier1Keys.add(k1);
+        const entry = encById.get(h.encId);
+        const costYears = Math.max(0, c1.run.nam - rootCtx.run.nam);
+        tier1.push({
+          tier: 1,
+          sig,
+          encId: h.encId,
+          encTen: entry?.ev?.ten || h.encId,
+          hit: h,
+          slot: s1.id,
+          slotTen: s1.ten,
+          hitSlot: h.hitSlot,
+          hitTen: placeName(rootCtx, h.hitSlot),
+          arriveYear: c1.run.nam,
+          costYears,
+          steps: [{ slot: s1.id, ten: s1.ten, arriveYear: c1.run.nam, costYears }],
+        });
+      }
+      if (i % 8 === 7) {
+        if (onProgress) safe(() => onProgress('Đang quét ' + (i + 1) + '/' + step1List.length + ' địa điểm…'));
+        await dhWait(0);
+      }
+    }
+    tier1.sort((a, b) => a.costYears - b.costYears || (a.hitSlot === a.slot ? 0 : 1) - (b.hitSlot === b.slot ? 0 : 1));
+
+    // Tier 2: lộ trình 2 bước (chỉ quét khi depth >= 2 và chưa có Tier 0 ăn chắc hay Tier 1, hoặc forceDepth2)
+    let tier2 = null;
+    const needDepth2 = opts && ((opts.forceDepth2) || (opts.depth >= 2 && !tier0.some((x) => x.keepOnArrive && !x.blocked) && !tier1.length));
+    if (needDepth2 && step1List.length) {
+      const stones = (rootCtx.world.slots || [])
+        .map((s0) => (typeof s0 === 'string' ? s0 : s0?.id))
+        .filter((sid) => sid && sid !== rootCtx.run.viTri && !isBlocked(sid) && !(rootCtx.run.nodes?.[sid]?.encounter))
+        .map((sid) => ({ id: sid, ten: placeName(rootCtx, sid), ty: travelY(rootCtx, sid) ?? 9999 }))
+        .sort((a, b) => a.ty - b.ty)
+        .slice(0, 14);
+      const targets2 = step1List.slice(0, 22);
+      outer2:
+      for (let i = 0; i < stones.length; i++) {
+        if (CHUONG_SCAN.stop) return { ok: false, aborted: true, sig };
+        const s1 = stones[i];
+        const c1 = cloneSimCtx(rootCtx);
+        const st1 = simStepChuong(c1, s1.id, targetIdSet);
+        if (!st1.ok) continue;
+        for (let j = 0; j < targets2.length; j++) {
+          if (CHUONG_SCAN.stop) return { ok: false, aborted: true, sig };
+          const s2 = targets2[j];
+          if (s2.id === s1.id) continue;
+          tested++;
+          const c2 = cloneSimCtx(c1);
+          simStepChuong(c2, s2.id, targetIdSet);
+          const hits2 = findChuongHitsInRun(c2.run, targetIdSet, nhip, s2.id).filter((h) => !tier0Keys.has(h.hitSlot + '|' + h.encId));
+          if (hits2.length) {
+            const h = hits2[0];
+            const entry = encById.get(h.encId);
+            tier2 = {
+              tier: 2,
+              sig,
+              encId: h.encId,
+              encTen: entry?.ev?.ten || h.encId,
+              hit: h,
+              slot: s2.id,
+              slotTen: s2.ten,
+              hitSlot: h.hitSlot,
+              hitTen: placeName(rootCtx, h.hitSlot),
+              arriveYear: c2.run.nam,
+              costYears: Math.max(0, c2.run.nam - rootCtx.run.nam),
+              steps: [
+                { slot: s1.id, ten: s1.ten, arriveYear: c1.run.nam, costYears: Math.max(0, c1.run.nam - rootCtx.run.nam) },
+                { slot: s2.id, ten: s2.ten, arriveYear: c2.run.nam, costYears: Math.max(0, c2.run.nam - c1.run.nam) },
+              ],
+            };
+            break outer2;
+          }
+          if (tested % 10 === 0) {
+            if (onProgress) safe(() => onProgress('Đang dò lộ trình 2 bước (' + tested + ' điểm)…'));
+            await dhWait(0);
+          }
+        }
+      }
+    }
+
+    return {
+      ok: tier0.some((x) => x.keepOnArrive && !x.blocked) || tier1.length > 0 || !!tier2,
+      activeGate: true,
+      dangId,
+      chuongId,
+      sig,
+      vipOn,
+      trueRng: !!CFG.xx,
+      nhip,
+      testedCount: tested,
+      tier0,
+      tier1,
+      tier2,
+      earliestCool,
+      perEvent,
+    };
+  }
+  async function executeChuongPlan(plan, onStatus) { DICE.giu = true; try { return await chayChuong(plan, onStatus); } finally { DICE.giu = false; safe(() => DICE.reroll()); } }
+  async function chayChuong(plan, onStatus) {
+    const r0 = runNow();
+    if (!r0 || r0.ketThuc) return { ok: false, err: 'Chưa vào kiếp chơi.' };
+    if (r0.realmTrip) return { ok: false, err: 'Đang trong bí cảnh, hãy ra cửa trước.' };
+    if (r0.active || r0.tran) return { ok: false, err: 'Đang có sự kiện/trận đánh chưa xử lý.' };
+    const sigNow = dhStateSig(r0) + '|' + (CFG.xx ? DICE.muoi || 'xx' : '');
+    if (plan.tier > 0 && sigNow !== plan.sig) {
+      return { ok: false, stale: true, err: 'Trạng thái game vừa đổi sau khi quét — hãy bấm Quét lại để đảm bảo chính xác 100%!' };
+    }
+    const g = TT && TT.game;
+    if (!g || typeof g.enterNode !== 'function') return { ok: false, err: 'Bản game thiếu TT.game.enterNode.' };
+    const rootCtx = safe(() => g.readCtx({ live: true }), null) || ctxNow();
+    const nhip = chuongRefreshPeriod(rootCtx);
+    const idSet = new Set([plan.encId]);
+    if (plan.tier === 0 && plan.hit && plan.hit.hitSlot) {
+      if (plan.hit.where === 'active' || plan.hit.hitSlot === r0.viTri) {
+        safe(() => TT.hud.setState((st) => ({ bayToi: { slot: plan.hit.hitSlot, n: ((st.bayToi && st.bayToi.n) || 0) + 1 }, guide: null })));
+        toast('🧱 [' + plan.encTen + '] đang có sẵn ngay tại ' + placeName(ctxNow(), plan.hit.hitSlot) + '! Mở địa điểm để chọn phá chướng.');
+        return { ok: true, arrived: true, hit: plan.hit };
+      }
+      if (onStatus) safe(() => onStatus('Đang tới ' + placeName(ctxNow(), plan.hit.hitSlot) + '…'));
+      PHU_BYPASS = true;
+      try { g.enterNode(plan.hit.hitSlot); } catch (e) { PHU_BYPASS = false; return { ok: false, err: String((e && e.message) || e) }; } finally { PHU_BYPASS = false; }
+      const hitAfter = findChuongHitsInRun(runNow(), idSet, nhip, plan.hit.hitSlot)[0] || plan.hit;
+      safe(() => TT.hud.setState((st) => ({ bayToi: { slot: hitAfter.hitSlot || plan.hit.hitSlot, n: ((st.bayToi && st.bayToi.n) || 0) + 1 }, guide: null })));
+      toast('🧱 Đã tới ' + placeName(ctxNow(), hitAfter.hitSlot || plan.hit.hitSlot) + ' — mở địa điểm để làm [' + plan.encTen + '] phá chướng!');
+      return { ok: true, arrived: true, hit: hitAfter };
+    }
+    const steps = plan.steps || [];
+    if (!steps.length) return { ok: false, err: 'Lộ trình trống.' };
+    for (let i = 0; i < steps.length; i++) {
+      const stp = steps[i];
+      if (onStatus) safe(() => onStatus('Bước ' + (i + 1) + '/' + steps.length + ': ' + stp.ten + '…'));
+      PHU_BYPASS = true;
+      try { g.enterNode(stp.slot); } catch (e) { PHU_BYPASS = false; return { ok: false, err: String((e && e.message) || e) }; } finally { PHU_BYPASS = false; }
+      if (i + 1 < steps.length) {
+        await dhWait(60);
+        const rMid = runNow();
+        if (!rMid || rMid.ketThuc || rMid.active || rMid.tran || rMid.bienCo) {
+          return { ok: false, interrupted: true, step: i + 1, err: 'Gặp biến cố/trận giữa bước ' + (i + 1) + '. Xử lý xong hãy quét lại!' };
+        }
+      }
+    }
+    const lastSlot = steps[steps.length - 1].slot;
+    const hit = findChuongHitsInRun(runNow(), idSet, nhip, lastSlot)[0];
+    if (hit) {
+      const hs = hit.hitSlot || lastSlot;
+      safe(() => TT.hud.setState((st) => ({ bayToi: { slot: hs, n: ((st.bayToi && st.bayToi.n) || 0) + 1 }, guide: null })));
+      toast('🧱 Đã tới ' + placeName(ctxNow(), hs) + ' — [' + plan.encTen + '] đã nổ! Mở địa điểm để chọn phá chướng.');
+      return { ok: true, arrived: true, hit };
+    }
+    return { ok: false, err: 'Đã đi hết lộ trình nhưng chưa thấy sự kiện (có thể gặp biến cố dọc đường làm đổi RNG).' };
   }
 
   // ───── v2.6.5: 🔥 Hướng dẫn Build Dị Hỏa (chuẩn 0.3.3 · Bậc 1→5 · Cảnh giới 1→5) ─────
@@ -3005,7 +3418,7 @@ window.__TD_KE = (() => {
 
     // ════════ 🧱 Chướng bình cảnh ════════
     function tabChuong(root, ctx) {
-      const run = ctx.run; const nv = run.nhanVat; const ct = ctx.content; const cg = nv.canhGioi; const OB = C('progress/obstacle'); const D = C('encounter/director');
+      const run = ctx.run; const nv = run.nhanVat; const ct = ctx.content; const cg = nv.canhGioi; const OB = C('progress/obstacle');
       const CD = chuongData(ct); const defOf = (id) => safe(() => ct.obstacles.get('chuong.' + id), null);
       const dang = safe(() => OB.gateObstacle(nv, ct), null); const dangId = dang ? String(dang.id).replace(/^chuong\./, '') : null;
       const mang = nv.obstacle ? defOf(nv.obstacle.id) : null; const cho = safe(() => OB.pendingEnlightenment(nv, ct), null);
@@ -3013,26 +3426,150 @@ window.__TD_KE = (() => {
       if (cho) root.append(card('✨ Đã phá ' + (cho.obstacle?.ten || '') + ': chọn ngộ ở màn game', cho.options.map((o) => '· ' + ngoText(o)).join('\n'), 'xanh'));
       else if (mang) root.append(card('Đang mang ' + mang.ten + (dang ? '' : ' (chưa chạm bình cảnh nên cơ duyên phá chướng chưa mọc)'), '“' + (mang.goi_y || '') + '”', dang ? 'vang' : null));
       else root.append(card('Chưa mang chướng nào', 'Khi tu vi đầy ở đỉnh cảnh giới, game rút một chướng. Xem bên dưới chướng nào dễ ra với bạn.'));
-      const quanh = (ev) => { const sl = (run.daKhamPha || []).filter((s0) => safe(() => D.matchesPlace(ctx, ev, s0), false)).map((s0) => ({ s0, y: travelY(ctx, s0) ?? 99 })).sort((p, q) => p.y - q.y);
-        const co = Object.entries(run.noiChon || {}).filter(([, v]) => (v?.suKien || []).some((x) => (typeof x === 'string' ? x : x?.id) === ev.id)).map(([s0]) => s0); return { sl, co }; };
       const dkTen = (dk) => { const j = JSON.stringify(dk || ''); return j === '"lost"' || /"not":\{"node_flag":"won"\}/.test(j) ? ' (phải THUA trận)' : j === '"won"' || /node_flag":"won"/.test(j) ? ' (phải thắng trận)' : dk ? ' (tùy lựa chọn ở bước trước)' : ''; };
-      const cachPha = (b, id, chiTiet) => { const rows = CD.by[id] || []; const rieng = rows.filter((r) => r.ev.weight); const chuoi = rows.filter((r) => !r.ev.weight);
-        for (const r of rieng) { const noi = (r.ev.tags?.noi || []).map((x) => NOI_TEN[x] || x).join(', ');
-          const c2 = { ...ctx, enc: { id: r.ev.id, slot: run.viTri, vars: {} } }; const yc = r.c.requires ? condText(r.c.requires, c2) : '';
-          const c = card('📜 ' + r.ev.ten + ' · gặp ở ' + (noi || 'nhiều nơi'),
-            '➤ Chọn «' + fill(ctx, r.c.text, {}) + '»' + dkTen(r.dk) + (r.br === 'success' ? ' (phải qua kiểm tra ' + (r.c.check?.chi_so || '') + ')' : '') + (r.c.requires ? (yc ? '\n✗ Cần: ' + yc : '\n✓ Bạn đủ điều kiện của lựa chọn này') : ''), yc ? 'vang' : 'xanh');
-          if (chiTiet) { const q = quanh(r.ev);
-            if (q.co.length) c.append(el('div', S.txt + ';color:' + MUC.xanh + ';font-weight:700', '★ Đang có sẵn ở ' + q.co.map((s0) => placeName(ctx, s0)).join(', ')));
-            if (q.sl.length) c.append(el('div', S.sub, 'Nơi đã khám phá có thể bốc ra: ' + q.sl.slice(0, 4).map((x) => placeName(ctx, x.s0) + ' (' + (x.y <= 0 ? 'tại đây' : yrs(x.y)) + ')').join(' · ')));
-            const go = q.co[0] || q.sl[0]?.s0; if (go) c.append(row(btn('📍 Đi tới', () => ghim(ctx, go), 'nut-nho'))); }
-          b.append(c); }
+      const hintOfEv = (rows) => {
+        const parts = [];
+        for (const r of rows) {
+          const c2 = { ...ctx, enc: { id: r.ev.id, slot: run.viTri, vars: {} } };
+          const yc = r.c.requires ? condText(r.c.requires, c2) : '';
+          parts.push('➤ Chọn «' + fill(ctx, r.c.text, {}) + '»' + dkTen(r.dk) + (r.br === 'success' ? ' (check ' + (r.c.check?.chi_so || '') + ')' : '') + (yc ? ' [Thiếu: ' + yc + ']' : ''));
+        }
+        return parts[0] || '';
+      };
+      const cachPha = (b, id, chiTiet, scanRes) => {
+        const rows = CD.by[id] || [];
+        const riengRows = rows.filter((r) => r.ev.weight);
+        const chuoi = rows.filter((r) => !r.ev.weight);
+        const byEv = new Map();
+        for (const r of riengRows) { if (!byEv.has(r.ev.id)) byEv.set(r.ev.id, []); byEv.get(r.ev.id).push(r); }
+        const nhip = scanRes?.nhip || chuongRefreshPeriod(ctx);
+        for (const [eid, evRows] of byEv) {
+          const ev = evRows[0].ev;
+          const noi = (ev.tags?.noi || []).map((x) => NOI_TEN[x] || x).join(', ');
+          const lines = [];
+          let hasBlock = false;
+          for (const r of evRows) {
+            const c2 = { ...ctx, enc: { id: ev.id, slot: run.viTri, vars: {} } };
+            const yc = r.c.requires ? condText(r.c.requires, c2) : '';
+            if (yc) hasBlock = true;
+            lines.push('➤ Chọn «' + fill(ctx, r.c.text, {}) + '»' + dkTen(r.dk) + (r.br === 'success' ? ' (phải qua kiểm tra ' + (r.c.check?.chi_so || '') + ')' : '') + (r.c.requires ? (yc ? '\n✗ Cần: ' + yc : '\n✓ Bạn đủ điều kiện') : ''));
+          }
+          const c = card('📜 ' + ev.ten + ' · ở ' + (noi || 'nhiều nơi'), lines.join('\n'), hasBlock ? 'vang' : 'xanh');
+          if (chiTiet && scanRes) {
+            const h0 = (scanRes.tier0 || []).filter((x) => x.encId === eid);
+            const h1 = (scanRes.tier1 || []).filter((x) => x.encId === eid);
+            const loc = scanRes.perEvent && scanRes.perEvent.get(eid);
+            if (h0.length) {
+              c.append(el('div', S.txt + ';color:' + MUC.xanh + ';font-weight:700', '★ Đang có sẵn: ' + h0.slice(0, 4).map((x) => x.hitTen + (x.atHere ? ' (tại đây)' : ' (' + yrs(x.ty) + (x.keepOnArrive ? ', kịp' : ', ⚠ có thể đổi trước khi tới') + ')')).join(' · ')));
+            }
+            if (h1.length) {
+              c.append(el('div', S.txt + ';color:' + MUC.xanh + ';font-weight:700', '🎯 Đi 1 bước là nổ ngay: ' + h1.slice(0, 4).map((x) => x.slotTen + ' (' + (x.costYears <= 0 ? '0 năm' : yrs(x.costYears)) + ' · năm ' + num(x.arriveYear, 1) + ')').join(' · ') + (h1.length > 4 ? '… (+' + (h1.length - 4) + ' điểm)' : '')));
+            }
+            if (loc) {
+              const c0 = loc.cooling.find((x) => !x.blocked);
+              c.append(el('div', S.sub, 'Sẵn sàng trên bản đồ: ' + loc.readyNow.filter((x) => !x.blocked).length + '/' + loc.slots.length + ' nơi (làm mới mỗi ' + nhip + ' năm)' + (c0 ? ' · làm mới sớm nhất: ' + c0.ten + ' (năm ' + num(c0.readyAt, 1) + ')' : '')));
+            }
+            const bestPlan = h0.find((x) => x.keepOnArrive && !x.blocked) || h1[0] || h0.find((x) => !x.blocked);
+            if (bestPlan) {
+              c.append(row(
+                btn('🚀 Tới ' + bestPlan.hitTen, async () => { const r = await executeChuongPlan(bestPlan); if (!r.ok && r.err) toast('⚠ ' + r.err); if (r.ok && root.isConnected) again(); }, 'nut-nho'),
+                btn('📍 Ghim', () => ghim(ctx, bestPlan.hitSlot), 'nut-nho')
+              ));
+            }
+          }
+          b.append(c);
+        }
         const gom = new Map(); for (const r of chuoi) { const t = '«' + fill(ctx, r.c.text, {}) + '»' + dkTen(r.dk); const a2 = gom.get(r.ev.ten) || []; if (!a2.includes(t)) a2.push(t); gom.set(r.ev.ten, a2); }
         if (gom.size) b.append(el('div', S.sub, 'Hoặc ở cuối chuỗi kỳ ngộ (chỉ khi bạn đang theo chuỗi đó): ' + [...gom].map(([t, cs]) => t + ' → ' + cs.join(' hoặc ')).join(' · ') + '.'));
-        const ng = ngoList(ct, id, cg); if (ng.length) b.append(el('div', S.sub, 'Phá xong được chọn 1 ngộ (số ở ' + cgTen(cg) + '): ' + ng.map(ngoText).join(' · ') + '.')); };
+        const ng = ngoList(ct, id, cg); if (ng.length) b.append(el('div', S.sub, 'Phá xong được chọn 1 ngộ (số ở ' + cgTen(cg) + '): ' + ng.map(ngoText).join(' · ') + '.'));
+      };
       const muc = dangId || (mang && !cho ? String(nv.obstacle.id) : null);
-      if (muc) root.append(section('chuong', '🔨 Cách phá ' + (defOf(muc)?.ten || muc), 'Gặp cơ duyên nào, chọn gì, ở đâu', (b) => {
-        cachPha(b, muc, true);
-        b.append(el('div', S.sub, 'Ba cơ duyên trên chỉ mọc khi bạn đang kẹt bình cảnh và mang đúng chướng này. Chúng là sự kiện của địa danh: phải bước vào nơi đúng loại thì game mới bốc. Mỗi lần làm mới, một nơi bốc 1–2 sự kiện; cơ duyên phá chướng nặng ký gấp 4–5 lần sự kiện thường nên khá dễ ra. Cách nhanh: ghé lần lượt nhiều nơi khác nhau đúng loại, đừng ngồi một chỗ (nơi vừa thấy sự kiện thì bốc lại chậm).'));
+      if (muc) root.append(section('chuong', '🔨 Cách phá ' + (defOf(muc)?.ten || muc), 'Quét chính xác nơi & thời điểm xuất hiện trên bản đồ', (b) => {
+        const vipOn = safe(() => HB() && HB().vipTravel && HB().vipTravel.get(), false);
+        const scanKey = dhStateSig(run) + '|' + muc + '|' + (vipOn ? 1 : 0) + '|' + (CFG.xx ? DICE.muoi || 'xx' : '');
+        const runScan = (opts) => {
+          if (CHUONG_SCAN.busy) return;
+          CHUONG_SCAN.stop = false;
+          CHUONG_SCAN.busy = true;
+          CHUONG_SCAN.key = scanKey;
+          scanChuongExact(muc, opts || { depth: 1 }).then((res) => {
+            if (res && !res.aborted && CHUONG_SCAN.key === scanKey) CHUONG_SCAN.res = res;
+          }, () => {}).finally(() => {
+            CHUONG_SCAN.busy = false;
+            if (CHUONG_SCAN.key === scanKey && b.isConnected) again();
+          });
+        };
+        if (CHUONG_SCAN.key !== scanKey && !CHUONG_SCAN.busy) {
+          runScan({ depth: 1 });
+        }
+        const scanRes = CHUONG_SCAN.key === scanKey ? CHUONG_SCAN.res : null;
+        const rowsAll = (CD.by[muc] || []).filter((r) => r.ev && r.ev.weight);
+        const evRowsMap = new Map();
+        for (const r of rowsAll) { if (!evRowsMap.has(r.ev.id)) evRowsMap.set(r.ev.id, []); evRowsMap.get(r.ev.id).push(r); }
+
+        if (CHUONG_SCAN.busy && !scanRes) {
+          b.append(card('⏳ Đang quét cả bản đồ cho 3 sự kiện phá chướng…', 'Mô phỏng bằng đúng hàm của game (không đụng save thật). Xong ngay sau 1 nhịp…'));
+        } else if (scanRes) {
+          const execMsg = el('div', S.sub);
+          const actBtns = [
+            btn('🔄 Quét lại', () => { CHUONG_SCAN.res = null; CHUONG_SCAN.key = ''; runScan({ depth: 1 }); again(); }, 'nut-nho'),
+            btn('🔍 Quét sâu 2 bước', () => { CHUONG_SCAN.res = null; CHUONG_SCAN.key = ''; runScan({ depth: 2, forceDepth2: true }); again(); }, 'nut-nho'),
+          ];
+          b.append(row(...actBtns), execMsg);
+          if (CFG.xx) b.append(el('div', S.sub, '🎲 Đang bật Ngẫu nhiên thật: bấm nút 🚀 Đi thẳng bên dưới để mod tự khóa luồng số đúng y hệt vừa quét (tới nơi là nổ 100%).'));
+
+          const t0 = scanRes.tier0 || [];
+          const t1 = scanRes.tier1 || [];
+          if (t0.length) {
+            b.append(el('div', S.h, '★ Đang có sẵn trên bản đồ (' + t0.length + ' điểm)'));
+            for (const p of t0) {
+              const expTxt = p.expiresAt !== undefined ? ' · hạn trước năm ' + num(p.expiresAt, 1) : '';
+              const statusTxt = p.atHere ? 'TẠI ĐÂY — mở bảng địa điểm làm ngay!' : p.blocked ? '⚠ Chưa đi tới được (mây mù / chưa vượt biển)' : p.keepOnArrive ? 'Đi tới còn nguyên (' + (p.ty <= 0 ? '0 năm' : yrs(p.ty)) + expTxt + ')' : '⚠ Đi bộ ' + yrs(p.ty) + ' có thể trễ hạn làm mới' + expTxt + ' (bật ⚡ 0 năm hoặc dùng phù)';
+              const c0 = card('★ ' + p.hitTen + ' · ' + p.encTen, [statusTxt, hintOfEv(evRowsMap.get(p.encId) || [])].filter(Boolean).join('\n'), p.keepOnArrive && !p.blocked ? 'xanh' : 'vang');
+              if (!p.blocked) {
+                c0.append(row(
+                  btn(p.atHere ? '📍 Mở hướng dẫn' : '🚀 Tới ngay', async () => { const r = await executeChuongPlan(p, (m) => { execMsg.textContent = m; }); if (!r.ok && r.err) toast('⚠ ' + r.err); if (r.ok && root.isConnected) again(); }, p.keepOnArrive ? 'nut-chinh' : 'nut-phu'),
+                  btn('📍 Ghim', () => ghim(ctx, p.hitSlot), 'nut-nho')
+                ));
+              }
+              b.append(c0);
+            }
+          }
+          if (t1.length) {
+            b.append(el('div', S.h, '🎯 Đi thẳng 1 bước là nổ ngay (' + t1.length + ' điểm xác nhận 100%)'));
+            for (const p of t1.slice(0, 8)) {
+              const timeTxt = (p.costYears <= 0 ? 'Tới tức thì (0 năm)' : 'Đi mất ' + yrs(p.costYears)) + ' · đến năm ' + num(p.arriveYear, 1);
+              const whereTxt = p.hitSlot !== p.slot ? ' (hiện ngay ở ' + p.hitTen + ' cạnh đó)' : '';
+              const c1 = card('🎯 ' + p.slotTen + whereTxt + ' · ' + p.encTen, [timeTxt, hintOfEv(evRowsMap.get(p.encId) || [])].filter(Boolean).join('\n'), 'xanh');
+              c1.append(row(
+                btn('🚀 Đi thẳng 1 chạm', async () => { const r = await executeChuongPlan(p, (m) => { execMsg.textContent = m; }); if (!r.ok && r.err) toast('⚠ ' + r.err); if (r.ok && root.isConnected) again(); }, 'nut-chinh'),
+                btn('📍 Ghim', () => ghim(ctx, p.hitSlot), 'nut-nho')
+              ));
+              b.append(c1);
+            }
+            if (t1.length > 8) b.append(el('div', S.sub, 'Còn thêm ' + (t1.length - 8) + ' điểm xa hơn cũng nổ ngay khi bước vào.'));
+          } else if (scanRes.activeGate && !t0.length && !scanRes.tier2) {
+            b.append(card('Chưa thấy điểm nào nổ ngay sau 1 bước (' + scanRes.testedCount + ' điểm đã thử)',
+              (scanRes.earliestCool ? 'Điểm làm mới sớm nhất: ' + scanRes.earliestCool.ten + ' vào năm ' + num(scanRes.earliestCool.readyAt, 1) + ' (còn ' + yrs(scanRes.earliestCool.waitYears) + ', sự kiện ' + scanRes.earliestCool.encTen + ').\n' : '') +
+              'Bấm «🔍 Quét sâu 2 bước» ở trên để mod tìm cặp [Điểm A → Điểm B] kích nổ ngay, hoặc đi qua 1 ô khác rồi bấm Quét lại.', 'vang'));
+          }
+          if (scanRes.tier2) {
+            const p2 = scanRes.tier2;
+            const c2Card = card('🧭 Lộ trình 2 bước là nổ ngay: ' + p2.encTen, [
+              'Bước 1: ' + p2.steps[0].ten + ' (đến năm ' + num(p2.steps[0].arriveYear, 1) + ')',
+              'Bước 2: ' + p2.steps[1].ten + ' (đến năm ' + num(p2.steps[1].arriveYear, 1) + ') → Nổ tại ' + p2.hitTen,
+              hintOfEv(evRowsMap.get(p2.encId) || []),
+            ].filter(Boolean).join('\n'), 'xanh');
+            c2Card.append(row(
+              btn('🚀 Chạy lộ trình 2 bước', async () => { const r = await executeChuongPlan(p2, (m) => { execMsg.textContent = m; }); if (!r.ok && r.err) toast('⚠ ' + r.err); if (r.ok && root.isConnected) again(); }, 'nut-chinh'),
+              btn('📍 Ghim Bước 1', () => ghim(ctx, p2.steps[0].slot), 'nut-nho')
+            ));
+            b.append(c2Card);
+          }
+        }
+        b.append(el('div', S.h, '📋 Chi tiết 3 cơ duyên phá ' + (defOf(muc)?.ten || muc)));
+        cachPha(b, muc, true, scanRes);
+        b.append(el('div', S.sub, 'Ba cơ duyên trên chỉ mọc khi bạn đang kẹt bình cảnh và mang đúng chướng này. Bảng ở trên tự soi trực tiếp từng điểm trên bản đồ bằng đúng lõi của game nên khớp 100%, không cần tự bấm từng thôn thành trấn nữa.'));
       }));
       root.append(section('ch8', '📚 Cả 8 chướng: dấu hiệu và cách phá', 'Biết trước để chuẩn bị', (b) => {
         const W = safe(() => OB.obstacleWeights(ctx), []) || []; const tong = W.reduce((t, w) => t + w.weight, 0);
@@ -7198,7 +7735,7 @@ window.__TD_KE = (() => {
     },
   };
   // gói gộp (build.py): khung ngoài gọi ready và vẽ từng thẻ vào menu Hỗ Trợ Tân Thủ; chạy lẻ thì tự đăng ký như cũ
-  if (window.__TD_BUNDLE) window.__TD_API = { info: DANG_KY, render: (host, m) => { TT = TT || window.tuTien; return view(host, { muc: m }); }, setGop: (v) => { GOP = !!v; }, openRev: () => { CFG.open.rev = true; saveCfg(); moMuc('bd'); }, skMap, timSK, onSaveLoaded: () => { CTX_RUN = null; DAO = null; SHOP.idx = null; TY_KEY = ''; TY = new Map(); }, saveRescue: { rescue: phanTichVaCuuSave, importWithRescue: tryImportWithRescue }, diHoa: { catalog: buildDiHoaCatalog, inspect: inspectDiHoa, scan: scanDiHoaExact, execute: executeDiHoaPlan, stateSig: dhStateSig, findEncInRun }, buildDiHoa: { compat: calcDhCompat, state: readSaveDiHoaState, tiers: buildDhTierTable, feed: scanDhFeedItems, skills: buildDhRealmSkills, audit: auditKinhMachWithDh },
+  if (window.__TD_BUNDLE) window.__TD_API = { info: DANG_KY, render: (host, m) => { TT = TT || window.tuTien; return view(host, { muc: m }); }, setGop: (v) => { GOP = !!v; }, openRev: () => { CFG.open.rev = true; saveCfg(); moMuc('bd'); }, skMap, timSK, onSaveLoaded: () => { CTX_RUN = null; DAO = null; SHOP.idx = null; TY_KEY = ''; TY = new Map(); CHUONG_SCAN.key = ''; CHUONG_SCAN.res = null; CHUONG_SCAN.stop = true; CHUONG_SCAN.busy = false; }, saveRescue: { rescue: phanTichVaCuuSave, importWithRescue: tryImportWithRescue }, diHoa: { catalog: buildDiHoaCatalog, inspect: inspectDiHoa, scan: scanDiHoaExact, execute: executeDiHoaPlan, stateSig: dhStateSig, findEncInRun }, chuong: { encList: chuongEncList, eligible: chuongEligibleSlots, findHits: findChuongHitsInRun, scan: scanChuongExact, execute: executeChuongPlan, refreshPeriod: chuongRefreshPeriod }, buildDiHoa: { compat: calcDhCompat, state: readSaveDiHoaState, tiers: buildDhTierTable, feed: scanDhFeedItems, skills: buildDhRealmSkills, audit: auditKinhMachWithDh },
     npc: {
       track: npcTrack,
       list: npcTrackList,
@@ -15297,6 +15834,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🧱 2.6.9: Nâng cấp thẻ Tu luyện → Chướng: tự động quét chính xác 100% đúng địa điểm & đúng thời điểm xuất hiện cả 3 sự kiện phá chướng (đang có sẵn trên bản đồ / đi thẳng 1 bước là nổ ngay / lộ trình 2 bước / lịch năm làm mới gần nhất), kèm nút 🚀 Đi thẳng 1 chạm khóa luồng số (khỏi phải tự mò từng thôn thành trấn)',
 '⚡ 2.6.8: Làm lại Build → Dị linh căn (Lôi / Phong / Băng) đúng bản sắc từng hệ — bỏ hoàn toàn đồ Ám sát thủ (Dạ Tức / U Tức / Minh Phủ...) khỏi Lôi, Phong, Băng; thêm chế độ xếp lưới ✨ Chuẩn hệ và mục Xếp thứ tự chiêu chuẩn hệ (Lôi rải ấn → kích nổ, Băng đóng băng → kích Hàn khí, Phong Haste → xả công, Ám mở màn lượt 1) áp thẳng 1 chạm vào Tự chiến đấu',
 '🎲 2.6.7: Ngẫu nhiên thật cho MỌI thứ, không chỉ đột phá: thôn phệ Dị hỏa, ấp trứng, lai thú, rơi đồ, bắt thú, luyện chế, sự kiện, trận đánh. Nạp lại save là rút số mới, game ghi 70% là đúng 70%. Bật ở Thêm → Tìm Đạo; ai đang bật xúc xắc đột phá thì tự có.',
 '🎯 2.6.6: Săn đồ làm lại cho chính xác: soi đấu giá cả bản đồ 60 năm tới, kể cả ngày mở và danh mục Đại hội đấu giá; tính trước thắng trận nào, truy tìm con nào, trận thứ mấy thì rơi đúng món; thẻ mới Đồ hợp bạn, biết chắc chỗ lấy. Hết chỉ nhầm sự kiện trong bí cảnh ra ngoài thành.',
