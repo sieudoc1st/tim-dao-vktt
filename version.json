@@ -1,15 +1,17 @@
 {
   "id": "tim_dao",
-  "ver": "2.7.0",
-  "ghi": "☠ Nâng cấp Build → Tà đạo: bổ sung mục ⚙ Xếp lưới công pháp mạnh nhất (như bên Dị linh căn) cho 5 phái Tà (Huyết/Ma, Độc Cổ, Luyện Thi, Luyệ",
+  "ver": "2.7.1",
+  "ghi": "Them Build -> Nho dao (0.3.3), tu dong xep chieu chuan Nho & XEP xep luoi Nho",
   "moi": [
-    "☠ Nâng cấp Build → Tà đạo: bổ sung mục ⚙ Xếp lưới công pháp mạnh nhất (như bên Dị linh căn) cho 5 phái Tà (Huyết/Ma, Độc Cổ, Luyện Thi, Luyện Hồn, Hợp Hoan) — tự giữ ≥33% ô Tà cho Đạo cơ Tà, ghép cặp chiêu Nạp–Đốt giữ Ma hóa ≥80% trần, thêm chế độ riêng `🩸 Huyết sốc dame & hút máu` kèm ước tính % hút máu & bản đồ lưới chi tiết từng ô."
+    "📜 Thêm thẻ mới Build → 📜 Nho đạo (chuẩn bản 0.3.3): cẩm nang A–Z đủ 18 món (Phàm Nhân → Hóa Thần), bộ Văn Tâm Thảo Hịch, 2 tông môn (Lễ Tinh Cung, Bích Trúc Sơn Trang) & 5 mốc quái rơi.",
+    "⚔ Tự động xếp chiêu chuẩn Nho áp thẳng 1 chạm vào Tự chiến đấu: ưu tiên rải Giới ngôn (Thiên Hiến Ngọc Sách / Thanh Thiên Quan Ấn / Thảo Tặc Hịch / Văn Tâm Nghiên) & nuôi Chính khí trước rồi mới tung Chính Khí Trường Hồng / Thiên Địa Chính Khí Đồ.",
+    "🔍 Tự soi save thật (trần Giới ngôn 2 hay 3, đủ vòng lặp, nhắc giữ Thiện/Ác) + tích hợp Bộ xếp lưới chuẩn Nho (XEP) tự ghép bộ 3 món & các mảnh to 6–8 ô."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "bTb3Uqut6Dkj/bROY5fN02TEdc/XcF3MtWXj9dmzyHI=",
-    "mod.yaml": "XofEBcU5u0TSPFQV5yB+95671fjT7wSZDMIi3C2I2qU=",
+    "main.js": "+jeMNo75MesR0dU3xnN/9ZiFjZ9jK56szxI0cIQTaro=",
+    "mod.yaml": "OEYBWcM5Y/Hl+KgNyaByljUJOsSkhx0JzMcukKBkH2k=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +19,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-16T15:45:27.872Z"
+  "updatedAt": "2026-12-17T10:10:57.899Z"
 }
