@@ -1,4 +1,4 @@
-// Tìm Đạo 2.7.6 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.7.7 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.7.6';
+  const VER = '2.7.7';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -5519,6 +5519,7 @@ window.__TD_KE = (() => {
       const ct = ctx.content, nv = ctx.run.nhanVat, co = monCo(nv); const cgT = Math.max(o.cg, nv.canhGioi);
       const loc = (it) => {
         if (!o.ta && XEP.laTa(it)) return false;
+        if (o.tanTu && it.thuoc && !co.has(it.id)) return false; // v2.7.7: tán tu, bỏ đồ riêng môn phái / tông môn / gia tộc chưa có
         if (o.co) return co.has(it.id) && (it.canh_gioi || 0) <= nv.canhGioi;
         if ((it.canh_gioi || 0) > cgT) return false;
         return co.has(it.id) || ((o.db || !XEP.laDb(it)) && !XEP.rieng(it));
@@ -5639,7 +5640,7 @@ window.__TD_KE = (() => {
       return { w, ten };
     };
     const SCOPE = { spread: 'đánh lan', all: 'đánh cả trận địch' };
-    const khoaXep = (ctx, o) => [ctx.run.seed, ctx.run.kiep, o.nho ? 'nho' : o.taSc ? 'ta_' + o.taSc : (o.he === 'am' && o.amMode ? 'am_' + o.amMode : (o.he || 'tat')), o.co ? 'co' : o.cg, o.kieu, o.hero || '', o.ta ? 1 : 0, o.db ? 1 : 0].join('|');
+    const khoaXep = (ctx, o) => [ctx.run.seed, ctx.run.kiep, o.nho ? 'nho' : o.taSc ? 'ta_' + o.taSc : (o.he === 'am' && o.amMode ? 'am_' + o.amMode : (o.he || 'tat')), o.co ? 'co' : o.cg, o.kieu, o.hero || '', o.ta ? 1 : 0, o.db ? 1 : 0, o.tanTu ? 1 : 0].join('|');
 
     function xepSection(ctx, root, he, taSc, extraMode) {
       const isNhoMode = extraMode === 'nho';
@@ -5650,7 +5651,7 @@ window.__TD_KE = (() => {
       let tam = O[pre + 'Tam'] || 'cg' + cg; if (tam !== 'co' && !cgs.includes(Number(String(tam).slice(2)))) tam = 'cg' + cg;
       const kieuKey = isNhoMode ? 'xnhoKieu' : taSc ? 'xtKieu_' + taSc : he === 'am' ? 'xdAmKieu_' + amMode : he ? 'xdKieu' : 'xKieu';
       const defKieu = isNhoMode ? 'nho' : taSc === 'ma' ? 'huyet' : taSc ? 'ta' : he ? 'he' : 'dau';
-      const hk = (isNhoMode ? 'nho' : taSc ? 'ta_' + taSc : he === 'am' ? 'am_' + amMode : (he || 'tat')) + tam; const o = { he: he || null, taSc: taSc || null, nho: isNhoMode, amMode, co: tam === 'co', cg: tam === 'co' ? cg : Number(tam.slice(2)), kieu: O[kieuKey] || defKieu, hero: (O.xHero || {})[hk] || null, ta: taSc ? true : !!O.xTa, db: !!O.xDb };
+      const hk = (isNhoMode ? 'nho' : taSc ? 'ta_' + taSc : he === 'am' ? 'am_' + amMode : (he || 'tat')) + tam; const o = { he: he || null, taSc: taSc || null, nho: isNhoMode, amMode, co: tam === 'co', cg: tam === 'co' ? cg : Number(tam.slice(2)), kieu: O[kieuKey] || defKieu, hero: (O.xHero || {})[hk] || null, ta: taSc ? true : !!O.xTa, db: !!O.xDb, tanTu: !!O.xTanTu };
       const set = (k, v) => { O[k] = v; saveCfg(); again(); };
       root.append(chips('Xếp cho lúc nào', [['co', '🎒 Đồ đang có'], ...cgs.map((x) => ['cg' + x, x === cg ? 'Bây giờ, được sắm thêm' : 'Tính trước ' + cgTen(x)])], (v) => v === tam, (v) => set(pre + 'Tam', v)));
       const kieuOpts = isNhoMode
@@ -5665,7 +5666,7 @@ window.__TD_KE = (() => {
                 ? [['he', '✨ Chuẩn hệ ' + heTen(he)], ['dau', '⚡ Một đòn hạ gục'], ['ben', '🛡 Đánh dài, chắc máu']]
               : [['dau', '⚡ Một đòn hạ gục'], ['ben', '🛡 Đánh dài, chắc máu']];
       root.append(chips('Lối đánh', kieuOpts, (v) => v === o.kieu, (v) => set(kieuKey, v)));
-      root.append(chips('Cho phép thêm (bấm để bật / tắt)', taSc ? [['xDb', '🌟 Di bảo Nghịch Thiên chưa có']] : [['xTa', '☠ Công pháp tà'], ['xDb', '🌟 Di bảo Nghịch Thiên chưa có']], (v) => !!O[v], (v) => set(v, !O[v])));
+      root.append(chips('Cho phép thêm (bấm để bật / tắt)', [...(taSc ? [] : [['xTa', '☠ Công pháp tà']]), ['xDb', '🌟 Di bảo Nghịch Thiên chưa có'], ['xTanTu', '🚶 Tán tu: bỏ đồ riêng môn phái']], (v) => !!O[v], (v) => set(v, !O[v])));
       XL.root = root; const key = khoaXep(ctx, o), lkKey = XEP_LOCK.keyOf(ctx, o), locked = XEP_LOCK.get(lkKey), rawLuu = xepLuu()[key], kq = locked || (rawLuu && rawLuu.ver >= 276 ? rawLuu : null), dang = XL.run && XL.run.key === key; const tt = el('div', S.sub);
       const batDau = () => {
         if (XL.run) { toast('Đang xếp một lưới khác, chờ xong hoặc bấm Dừng ở lưới đó.'); return; }
@@ -17140,6 +17141,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🚶 2.7.7: Bộ xếp lưới (XEP) thêm công tắc "Tán tu: bỏ đồ riêng môn phái" (ở mục Cho phép thêm): không xếp đồ riêng của môn phái / tông môn / gia tộc mà mình chưa có, để run tán tu không phải vào phái làm nhiệm vụ mua đồ. Đồ môn phái đã có trong túi vẫn được dùng.',
 '⚙ 2.7.6: Làm lại Bộ xếp lưới (XEP) cho đúng lối chơi và mạnh nhất: chấm lưới bằng chính mô phỏng trận của game (đánh hình nộm như đấu gương), tính đủ linh lực hồi / cạn, hồi chiêu, độc, tuyệt hồi, ấn, bộ. Tâm pháp hồi linh lực giờ được xếp vào đúng lượng cần, không còn lưới toàn chiêu đánh mà thiếu linh lực, cũng không nhét đồ phẩm thấp.',
 '⚙ 2.7.5: Sửa dứt điểm lỗi Bộ xếp lưới (XEP) chọn nhầm đồ phẩm thấp/Hoàng/Phàm ở Trúc Cơ trở lên: ép ưu tiên đồ ngang cảnh giới (Địa phẩm ở Trúc Cơ, Thiên phẩm ở Kết Đan...), chặn rác Phàm/Hoàng khi tính sắm thêm, và chỉ thưởng kích hoạt bộ ngang phẩm hiện tại',
 '⚙ 2.7.4: Nâng cấp toàn diện Bộ xếp lưới (XEP) & Pháp bảo Bản mệnh: (1) Sửa lỗi dồn hết 1 chiêu + nhét mảnh phẩm thấp yếu: giờ tính đúng trần phẩm theo cảnh giới, cân bằng sát thương chiêu phụ cùng phẩm & ưu tiên kích hoạt đủ bộ 2–3 món trên lưới; (2) Gợi ý riêng Pháp bảo Bản mệnh KHÔNG thuộc bộ nào (tránh lắp đồ bộ vào Bản mệnh làm mất hiệu ứng bộ trên kinh mạch); (3) Thêm nút 🔒 Chốt & Khóa lưới này, đồng bộ tự động qua Lưu mây (điện thoại ↔ máy tính) và mã Chép/Dán TDX1',
