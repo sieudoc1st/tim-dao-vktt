@@ -1,11 +1,14 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.7.1
+version: 2.7.2
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
   Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro dịch chuyển thẳng 0 năm không giới hạn, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.7.2:
+  · 🌑 Làm lại Build → Dị linh căn → 🌑 Ám sang chuẩn Thực Hồn (Tuyệt hồi · Đoạt linh · Phệ hồn · trụ Vô Nhai Uyên): bộ U Hồn Đoạt Sinh & Mặc Uyên Đoạn Hồn, Cửu Minh Chân Kinh, Huyền Dạ Chân Kinh, Đoạt Phách Thủ, Ám Nguyệt Quyết, Dẫn Hồn Đăng, U Ảnh Mạc, Cửu U thể (Đoạt sinh 50%).
+  · ⚔ Tự động xếp chiêu chuẩn Ám Thực Hồn 1 chạm (Rải Tuyệt hồi & Hồn ấn → Đoạt linh cướp buff hồi máu → Phệ hồn & Tiêu thụ Tuyệt hồi) và tối ưu Bộ xếp lưới XEP (tách biệt hẳn với lối U Ảnh sốc lượt 1 thiên Kiếm, vẫn giữ chip chuyển nhanh nếu muốn chơi lại U Ảnh).
   🆕 2.7.1:
   · 📜 Thêm thẻ mới Build → 📜 Nho đạo (chuẩn bản 0.3.3): cẩm nang A–Z đủ 18 món (Phàm Nhân → Hóa Thần), bộ Văn Tâm Thảo Hịch, 2 tông môn (Lễ Tinh Cung, Bích Trúc Sơn Trang) & 5 mốc quái rơi.
   · ⚔ Tự động xếp chiêu chuẩn Nho áp thẳng 1 chạm vào Tự chiến đấu: ưu tiên rải Giới ngôn (Thiên Hiến Ngọc Sách / Thanh Thiên Quan Ấn / Thảo Tặc Hịch / Văn Tâm Nghiên) & nuôi Chính khí trước rồi mới tung Chính Khí Trường Hồng / Thiên Địa Chính Khí Đồ.

@@ -1,17 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.7.1",
-  "ghi": "Them Build -> Nho dao (0.3.3), tu dong xep chieu chuan Nho & XEP xep luoi Nho",
+  "ver": "2.7.2",
+  "ghi": "Nang cap Build -> Di linh can -> Am thanh Chuan Am Thuc Hon (Tuyet hoi, Doat linh, Phe hon, Vo Nhai Uyen)",
   "moi": [
-    "📜 Thêm thẻ mới Build → 📜 Nho đạo (chuẩn bản 0.3.3): cẩm nang A–Z đủ 18 món (Phàm Nhân → Hóa Thần), bộ Văn Tâm Thảo Hịch, 2 tông môn (Lễ Tinh Cung, Bích Trúc Sơn Trang) & 5 mốc quái rơi.",
-    "⚔ Tự động xếp chiêu chuẩn Nho áp thẳng 1 chạm vào Tự chiến đấu: ưu tiên rải Giới ngôn (Thiên Hiến Ngọc Sách / Thanh Thiên Quan Ấn / Thảo Tặc Hịch / Văn Tâm Nghiên) & nuôi Chính khí trước rồi mới tung Chính Khí Trường Hồng / Thiên Địa Chính Khí Đồ.",
-    "🔍 Tự soi save thật (trần Giới ngôn 2 hay 3, đủ vòng lặp, nhắc giữ Thiện/Ác) + tích hợp Bộ xếp lưới chuẩn Nho (XEP) tự ghép bộ 3 món & các mảnh to 6–8 ô."
+    "🌑 Làm lại Build → Dị linh căn → 🌑 Ám sang chuẩn Thực Hồn (Tuyệt hồi · Đoạt linh · Phệ hồn · trụ Vô Nhai Uyên): bộ U Hồn Đoạt Sinh & Mặc Uyên Đoạn Hồn, Cửu Minh Chân Kinh, Huyền Dạ Chân Kinh, Đoạt Phách Thủ, Ám Nguyệt Quyết, Dẫn Hồn Đăng, U Ảnh Mạc, Cửu U thể (Đoạt sinh 50%).",
+    "⚔ Tự động xếp chiêu chuẩn Ám Thực Hồn 1 chạm (Rải Tuyệt hồi & Hồn ấn → Đoạt linh cướp buff hồi máu → Phệ hồn & Tiêu thụ Tuyệt hồi) và tối ưu Bộ xếp lưới XEP (tách biệt hẳn với lối U Ảnh sốc lượt 1 thiên Kiếm, vẫn giữ chip chuyển nhanh nếu muốn chơi lại U Ảnh)."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "+jeMNo75MesR0dU3xnN/9ZiFjZ9jK56szxI0cIQTaro=",
-    "mod.yaml": "OEYBWcM5Y/Hl+KgNyaByljUJOsSkhx0JzMcukKBkH2k=",
+    "main.js": "5oK2v4sALaDpRIOmSum+KDX293SjmykVcANpaJamGaQ=",
+    "mod.yaml": "2TutIGSu/qc6f+OITyw/fQfeGppYfSUFXD2WfQuzy6s=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -19,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-17T10:10:57.899Z"
+  "updatedAt": "2026-12-18T02:19:51.978Z"
 }
