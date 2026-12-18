@@ -1,4 +1,4 @@
-// Tìm Đạo 2.7.7 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.7.8 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.7.7';
+  const VER = '2.7.8';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -412,8 +412,8 @@ window.__TD_KE = (() => {
       // 3. Hồi chiêu cá nhân & giới hạn mỗi kiếp (run.history[encId] = { lan, namCuoi })
       let cdEnd = null;
       const h = run.history && !Array.isArray(run.history) ? run.history[encId] : null;
-      const hcn = ev.limits && typeof ev.limits.hoi_chieu_nam === 'number' ? ev.limits.hoi_chieu_nam : null;
-      const moiRun = ev.limits && typeof ev.limits.moi_run === 'number' ? ev.limits.moi_run : null;
+      const hcn = ev.limits && typeof (ev.limits.cooldown_years ?? ev.limits.hoi_chieu_nam) === 'number' ? (ev.limits.cooldown_years ?? ev.limits.hoi_chieu_nam) : null;
+      const moiRun = ev.limits && typeof (ev.limits.per_life ?? ev.limits.moi_run) === 'number' ? (ev.limits.per_life ?? ev.limits.moi_run) : null;
       const exhausted = !!(moiRun !== null && ((h && h.lan) || 0) >= moiRun);
       if (h && typeof h.namCuoi === 'number' && hcn && h.namCuoi + hcn > nam) cdEnd = h.namCuoi + hcn;
       const noiTags = Array.isArray(ev.tags && ev.tags.noi) ? ev.tags.noi : [];
@@ -961,7 +961,7 @@ window.__TD_KE = (() => {
   // ───── chướng bình cảnh: cơ duyên nào có hiệu ứng pha_chuong, chọn gì ─────
   let CHUONG = null;
   const chuongData = (ct) => { if (CHUONG && CHUONG.ct === ct) return CHUONG; const by = {};
-    const scan = (e, choices) => { for (const c of choices || []) if (c) for (const br of ['effects', 'success', 'failure', 'partial']) for (const f of c[br] || []) if (f && f.pha_chuong) (by[f.pha_chuong] = by[f.pha_chuong] || []).push({ ev: e, c, br, dk: f.if }); };
+    const scan = (e, choices) => { for (const c of choices || []) if (c) for (const br of ['effects', 'success', 'failure', 'partial']) for (const f of c[br] || []) { const pc = f && (f.break_obstacle || f.pha_chuong); if (pc) (by[pc] = by[pc] || []).push({ ev: e, c, br, dk: f.if }); } };
     for (const e of ct.encounters.values()) { scan(e, e.choices); for (const s of Object.values(e.scenes || {})) scan(e, s && s.choices); }
     CHUONG = { ct, by }; return CHUONG; };
   const NOI_TEN = { thon: 'thôn', tran: 'trấn', thanh: 'thành', kinh_do: 'kinh đô', hoang_da: 'hoang dã', tong_mon: 'tông môn', thanh_tri: 'thành trì', dong_phu: 'động phủ', bi_canh: 'bí cảnh', chua: 'chùa', quan_ai: 'quan ải' };
@@ -1141,7 +1141,7 @@ window.__TD_KE = (() => {
       const evs = [...new Set(ss.filter((x) => /encounter|special|shelf/.test(x.kind)).flatMap((x) => String(x.from || '').match(/ev\.[a-z0-9_]+/g) || []).filter((id) => { const e = ct.encounters.get(id); return e && !e.tien_ich; }))];
       const ngoai = []; const bc = []; for (const id of evs) { const ev = ct.encounters.get(id); if (ev && !ev.dau_gia) (trongBC(ev) ? bc : ngoai).push(ev); }
       const hetLuot = []; const canh = []; let mayRui = 0;
-      for (const ev of ngoai) { const tenEv = String(ev.ten || ev.id).replace(/\{[^}]*\}/g, '…'); const nb = soBoc(ctx, ev, it); const mr = ev.limits && ev.limits.moi_run; const lan = (ctx.run.history && ctx.run.history[ev.id] && ctx.run.history[ev.id].lan) || 0;
+      for (const ev of ngoai) { const tenEv = String(ev.ten || ev.id).replace(/\{[^}]*\}/g, '…'); const nb = soBoc(ctx, ev, it); const mr = ev.limits && (ev.limits.per_life ?? ev.limits.moi_run); const lan = (ctx.run.history && ctx.run.history[ev.id] && ctx.run.history[ev.id].lan) || 0;
         if (nb > 12) { if (typeof mr === 'number' && lan >= mr) hetLuot.push(tenEv); else mayRui++; continue; }   // bốc trong cả kho: khỏi dò chi tiết (dò hết rất nặng)
         const tr = evExactTrack(ctx, ev.id, {}); if (!tr) continue; if (tr.exhausted && !tr.active.length) { hetLuot.push(tenEv); continue; }
         const ty = nb === null ? 'cho đúng món này' : 'bốc 1 trong khoảng ' + nb + ' món'; const uu = nb === null ? 0 : nb;
@@ -2621,11 +2621,11 @@ window.__TD_KE = (() => {
       if (hit0 && !activeHit) activeHit = { ...hit0, encId: enc.id, encTen: enc.ten };
       const hist = run.history && run.history[enc.id];
       const usedCount = hist ? (hist.lan || 0) : 0;
-      const maxRun = enc.limits && enc.limits.moi_run;
+      const maxRun = enc.limits && (enc.limits.per_life ?? enc.limits.moi_run);
       const exhausted = maxRun !== undefined && usedCount >= maxRun;
       const notFlag = enc.requires && enc.requires.not_flag;
       const flagDone = !!(notFlag && run.flags && run.flags[notFlag]);
-      const cdNam = enc.limits && enc.limits.hoi_chieu_nam;
+      const cdNam = enc.limits && (enc.limits.cooldown_years ?? enc.limits.hoi_chieu_nam);
       const cdUntil = hist && cdNam !== undefined ? (hist.namCuoi || 0) + cdNam : null;
       const onCooldown = cdUntil !== null && cdUntil > run.nam;
       const cgRange = enc.tags && enc.tags.canh_gioi ? enc.tags.canh_gioi : [0, 99];
@@ -3001,7 +3001,7 @@ window.__TD_KE = (() => {
     const dangId = dang ? String(dang.id).replace(/^chuong./, '') : null;
     const allEntries = chuongEncList(rootCtx, chuongId);
     const encEntries = allEntries.filter(({ ev }) => {
-      const maxRun = ev.limits && ev.limits.moi_run;
+      const maxRun = ev.limits && (ev.limits.per_life ?? ev.limits.moi_run);
       const used = rootCtx.run.history && rootCtx.run.history[ev.id] ? (rootCtx.run.history[ev.id].lan || 0) : 0;
       return !(maxRun !== undefined && used >= maxRun);
     });
@@ -3925,7 +3925,7 @@ window.__TD_KE = (() => {
       const mang = nv.obstacle ? defOf(nv.obstacle.id) : null; const cho = safe(() => OB.pendingEnlightenment(nv, ct), null);
       root.append(el('div', S.sub, 'Chạm bình cảnh (tu vi đầy ở đỉnh) thì game rút một chướng. Phá chướng = bình cảnh đầy ngay (khỏi ngồi tích) + chọn 1 phần ngộ cộng vĩnh viễn. Mỗi chướng chỉ gặp một lần mỗi kiếp.'));
       if (cho) root.append(card('✨ Đã phá ' + (cho.obstacle?.ten || '') + ': chọn ngộ ở màn game', cho.options.map((o) => '· ' + ngoText(o)).join('\n'), 'xanh'));
-      else if (mang) root.append(card('Đang mang ' + mang.ten + (dang ? '' : ' (chưa chạm bình cảnh nên cơ duyên phá chướng chưa mọc)'), '“' + (mang.goi_y || '') + '”', dang ? 'vang' : null));
+      else if (mang) root.append(card('Đang mang ' + mang.ten + (dang ? '' : ' (chưa chạm bình cảnh nên cơ duyên phá chướng chưa mọc)'), '“' + (mang.hint || mang.goi_y || '') + '”', dang ? 'vang' : null));
       else root.append(card('Chưa mang chướng nào', 'Khi tu vi đầy ở đỉnh cảnh giới, game rút một chướng. Xem bên dưới chướng nào dễ ra với bạn.'));
       const dkTen = (dk) => { const j = JSON.stringify(dk || ''); return j === '"lost"' || /"not":\{"node_flag":"won"\}/.test(j) ? ' (phải THUA trận)' : j === '"won"' || /node_flag":"won"/.test(j) ? ' (phải thắng trận)' : dk ? ' (tùy lựa chọn ở bước trước)' : ''; };
       const hintOfEv = (rows) => {
@@ -4008,6 +4008,22 @@ window.__TD_KE = (() => {
         const evRowsMap = new Map();
         for (const r of rowsAll) { if (!evRowsMap.has(r.ev.id)) evRowsMap.set(r.ev.id, []); evRowsMap.get(r.ev.id).push(r); }
 
+        // v2.7.8: luật 0.3.3 — kẹt bình cảnh đủ OBSTACLE_WAIT_YEARS năm, game tự đặt 1 sự kiện phá chướng trong tầm nhìn và ghi dấu ở Dò hỏi (5 năm). Sát/Ngã/Trần/Tử thì không tự đặt.
+        const tuGiai = !!safe(() => C('progress/obstacle_wait').SELF_SOLVED.has(muc), false);
+        const choNam = safe(() => C('balance/obstacle').OBSTACLE_WAIT_YEARS, 5) || 5;
+        const dauGame = (run.lookupMarks || []).filter((m) => m && m.obstacle && m.untilYear > run.nam);
+        for (const m of dauGame) {
+          const nd = run.nodes && run.nodes[m.slot]; const encId = nd && nd.encounter; const con = !!(encId && evRowsMap.has(encId));
+          const ty = travelY(ctx, m.slot); const p = { tier: 0, encId, encTen: (encId && ct.encounters.get(encId)?.ten) || m.label, hit: { where: 'ban_do', hitSlot: m.slot } };
+          const c0 = card('📌 Game đã đặt: ' + m.label, ['Ở ' + placeName(ctx, m.slot) + (m.slot === run.viTri ? ' (tại đây)' : ty !== null && ty !== undefined ? ' · đi ' + (ty <= 0 ? '0 năm' : yrs(ty)) : '') + ' · dấu còn tới năm ' + num(m.untilYear, 1), con ? '' : '⚠ Ô này không còn sự kiện (có thể đã làm hoặc hết hạn).', encId ? hintOfEv(evRowsMap.get(encId) || []) : ''].filter(Boolean).join('\n'), con ? 'xanh' : 'vang');
+          c0.append(row(btn(m.slot === run.viTri ? '📍 Mở hướng dẫn' : '🚀 Tới ngay', async () => { const r = await executeChuongPlan(p); if (!r.ok && r.err) toast('⚠ ' + r.err); if (r.ok && root.isConnected) again(); }, 'nut-chinh'), btn('📍 Ghim', () => ghim(ctx, m.slot), 'nut-nho')));
+          b.append(c0);
+        }
+        if (!dauGame.length && dangId === muc) {
+          if (tuGiai) b.append(card('Chướng này game không tự đặt sự kiện', 'Với ' + (defOf(muc)?.ten || muc) + ', phải tự gặp 1 trong các sự kiện bên dưới khi đi lại. Bảng quét bên dưới tìm nơi đi tới là gặp.', 'vang'));
+          else { const da = Number(nv.obstacle?.waitYears) || 0; b.append(card('⏳ Game sẽ tự đặt sự kiện gần bạn sau ' + yrs(Math.max(0, choNam - da)), 'Đã kẹt bình cảnh ' + num(da, 1) + '/' + choNam + ' năm (đi đường, bế quan đều tính, luyện chế thì không). Đủ ' + choNam + ' năm là game đặt 1 sự kiện phá chướng vào một nơi trong tầm nhìn và ghi dấu ở Dò hỏi. Lúc đó mở lại thẻ này, sẽ có nút đi thẳng tới. Muốn nhanh hơn thì dùng bảng quét bên dưới.', 'xanh')); }
+        }
+
         if (CHUONG_SCAN.busy && !scanRes) {
           b.append(card('⏳ Đang quét cả bản đồ cho 3 sự kiện phá chướng…', 'Mô phỏng bằng đúng hàm của game (không đụng save thật). Xong ngay sau 1 nhịp…'));
         } else if (scanRes) {
@@ -4076,11 +4092,11 @@ window.__TD_KE = (() => {
         const W = safe(() => OB.obstacleWeights(ctx), []) || []; const tong = W.reduce((t, w) => t + w.weight, 0);
         const seen = new Set(nv.obstaclesSeen || []);
         for (const d of [...ct.obstacles.values()]) { const id = d.id.replace(/^chuong\./, ''); const w = W.find((x) => x.def === d || x.def?.id === d.id);
-          const sign = !!safe(() => OB.hasObstacleSign(ctx, d.dau_hieu), false);
+          const sign = !!safe(() => OB.hasObstacleSign(ctx, d.sign || d.dau_hieu), false);
           const s = el('div'); s.className = 'td-card';
           s.append(el('div', S.h, (id === muc ? '➤ ' : '') + d.ten + (seen.has(id) ? ' · đã gặp kiếp này' : w && tong ? ' · lần tới ra ' + Math.round((w.weight / tong) * 100) + '%' : '')),
-            el('div', S.sub, '“' + (d.goi_y || '') + '”'),
-            el('div', S.txt + (sign ? ';color:' + MUC.vang + ';font-weight:700' : ''), (sign ? '⚠ Bạn đang có dấu hiệu: ' : 'Dấu hiệu: ') + (DAU_HIEU[d.dau_hieu] || d.dau_hieu) + (sign ? ' (dễ ra gấp ' + (W.length ? Math.max(...W.map((x) => x.weight)) : 4) + ' lần)' : '')));
+            el('div', S.sub, '“' + (d.hint || d.goi_y || '') + '”'),
+            el('div', S.txt + (sign ? ';color:' + MUC.vang + ';font-weight:700' : ''), (sign ? '⚠ Bạn đang có dấu hiệu: ' : 'Dấu hiệu: ') + (DAU_HIEU[d.sign || d.dau_hieu] || d.sign || d.dau_hieu) + (sign ? ' (dễ ra gấp ' + (W.length ? Math.max(...W.map((x) => x.weight)) : 4) + ' lần)' : '')));
           const body = el('div', 'display:none;gap:4px'); let on = false;
           const tg = btn('Cách phá', () => { on = !on; body.style.display = on ? 'grid' : 'none'; if (on && !body.childElementCount) cachPha(body, id, false); }, 'nut-nho');
           s.append(row(tg), body); b.append(s); }
@@ -12592,7 +12608,7 @@ function relicPlace(ctx, e, slot) {
 const run = ctx.run; const nam = run.nam; const nv = run.nhanVat; const B = C('balance/encounter');
 const GUAR = Number(B.RELIC_WAIT_GUARANTEE) || 300;
 const ns = run.noiChon?.[slot]; const since = ns?.relicWaitSince?.[e.id];
-const lim = e.limits?.hoi_chieu_nam || 0; const h = run.history?.[e.id]; const cdEnd = h && lim ? h.namCuoi + lim : null;
+const lim = e.limits?.cooldown_years || e.limits?.hoi_chieu_nam || 0; const h = run.history?.[e.id]; const cdEnd = h && lim ? h.namCuoi + lim : null;
 const base = since === undefined ? null : Math.max(since, cdEnd ?? -Infinity);
 const guar = base === null ? null : base + GUAR;
 const node = Object.values(run.nodes || {}).find((n) => n && n.encounter === e.id && n.slot === slot);
@@ -12637,7 +12653,7 @@ return rows.sort((a, b) => ord(a) - ord(b) || String(a.ten).localeCompare(String
 function randomRelicEvents(ctx) {
 const run = ctx.run; const nam = run.nam;
 return [...ctx.content.encounters.values()].filter((e) => /^ev\.di_bao_/.test(e.id) && e.vars?.bao && !safe(() => fn('encounter/director', 'isRelicSource')(e), false)).map((e) => {
-const lim = e.limits?.hoi_chieu_nam || 0; const h = run.history?.[e.id]; const cd = h && lim ? Math.max(0, h.namCuoi + lim - nam) : 0;
+const lim = e.limits?.cooldown_years || e.limits?.hoi_chieu_nam || 0; const h = run.history?.[e.id]; const cd = h && lim ? Math.max(0, h.namCuoi + lim - nam) : 0;
 const gate = e.tags?.canh_gioi; const node = Object.values(run.nodes || {}).find((n) => n && n.encounter === e.id);
 return { e, cd, gate, node, noi: (e.tags?.noi || []).join(', '), dh: (e.tags?.dia_hinh || []).join(', ') };
 });
@@ -16886,7 +16902,7 @@ const encMo = (ctx, d) => { const t = d.tags || {}; const cg = t.canh_gioi; cons
 if (Array.isArray(t.noi) && t.noi.length) a.push('gặp ở ' + t.noi.map((x) => NOI_TEN[x] || String(x).replace(/_/g, ' ')).join(', '));
 if (Array.isArray(cg) && cg.length === 2) a.push(cg[0] === cg[1] ? tenCG(cg[0]) : tenCG(cg[0]) + ' – ' + tenCG(cg[1]));
 const tc = d.requires && d.requires.gan_the_cuc; if (tc) a.push('chỉ khi có ' + (safe(() => ctx.content.theCuc.get(tc)?.ten, null) || tc));
-if (d.limits && d.limits.hoi_chieu_nam) a.push('gặp lại sau ' + d.limits.hoi_chieu_nam + ' năm'); return a.join(' · '); };
+const cdN = d.limits && (d.limits.cooldown_years || d.limits.hoi_chieu_nam); if (cdN) a.push('gặp lại sau ' + cdN + ' năm'); return a.join(' · '); };
 const fl = (y) => Math.floor(y);
 const namSk = (e, nam) => { if (e.cat) return ''; if (e.tu != null && e.tu > nam) return '⏳ bắt đầu năm ' + fl(e.tu) + ' (còn ' + yrs(e.tu - nam) + ')' + (e.den ? ' · hết ' + (e.uoc ? 'khoảng ' : '') + 'năm ' + fl(e.den) : '');
 if (e.tu != null) return '🟢 đang diễn từ năm ' + fl(e.tu) + ' · hết năm ' + fl(e.den) + ' (còn ' + yrs(e.den - nam) + ')';
@@ -17141,6 +17157,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🧱 2.7.8: Sửa thẻ Chướng cho game 0.3.3: game đổi tên dữ liệu (pha_chuong thành break_obstacle…) làm mod không thấy sự kiện phá chướng nào nên quét mãi không ra. Giờ quét ra đúng nơi đi tới là sự kiện hiện. Thẻ còn hiện sự kiện game tự đặt khi kẹt bình cảnh đủ 5 năm (Tham, Tình, Danh, Tri kiến) kèm nút tới thẳng, và báo còn bao lâu nữa game mới đặt. Sửa luôn số lần / hồi chiêu của sự kiện (Dị Hỏa, cơ duyên) đọc sai do cùng lỗi đổi tên.',
 '🚶 2.7.7: Bộ xếp lưới (XEP) thêm công tắc "Tán tu: bỏ đồ riêng môn phái" (ở mục Cho phép thêm): không xếp đồ riêng của môn phái / tông môn / gia tộc mà mình chưa có, để run tán tu không phải vào phái làm nhiệm vụ mua đồ. Đồ môn phái đã có trong túi vẫn được dùng.',
 '⚙ 2.7.6: Làm lại Bộ xếp lưới (XEP) cho đúng lối chơi và mạnh nhất: chấm lưới bằng chính mô phỏng trận của game (đánh hình nộm như đấu gương), tính đủ linh lực hồi / cạn, hồi chiêu, độc, tuyệt hồi, ấn, bộ. Tâm pháp hồi linh lực giờ được xếp vào đúng lượng cần, không còn lưới toàn chiêu đánh mà thiếu linh lực, cũng không nhét đồ phẩm thấp.',
 '⚙ 2.7.5: Sửa dứt điểm lỗi Bộ xếp lưới (XEP) chọn nhầm đồ phẩm thấp/Hoàng/Phàm ở Trúc Cơ trở lên: ép ưu tiên đồ ngang cảnh giới (Địa phẩm ở Trúc Cơ, Thiên phẩm ở Kết Đan...), chặn rác Phàm/Hoàng khi tính sắm thêm, và chỉ thưởng kích hoạt bộ ngang phẩm hiện tại',

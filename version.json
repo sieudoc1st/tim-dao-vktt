@@ -1,15 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.7.7",
-  "ghi": "🚶 Bộ xếp lưới (XEP) thêm công tắc \"Tán tu: bỏ đồ riêng môn phái\" (ở mục Cho phép thêm): không xếp đồ riêng của môn phái / tông môn / gia tộ",
+  "ver": "2.7.8",
+  "ghi": "🧱 Sửa thẻ Chướng cho game 0.3.3: game đổi tên dữ liệu (pha_chuong thành break_obstacle…) làm mod không thấy sự kiện phá chướng nào nên quét",
   "moi": [
-    "🚶 Bộ xếp lưới (XEP) thêm công tắc \"Tán tu: bỏ đồ riêng môn phái\" (ở mục Cho phép thêm): không xếp đồ riêng của môn phái / tông môn / gia tộc mà mình chưa có, để run tán tu không phải vào phái làm nhiệm vụ mua đồ. Đồ môn phái đã có trong túi vẫn được dùng."
+    "🧱 Sửa thẻ Chướng cho game 0.3.3: game đổi tên dữ liệu (pha_chuong thành break_obstacle…) làm mod không thấy sự kiện phá chướng nào nên quét mãi không ra. Giờ quét ra đúng nơi đi tới là sự kiện hiện. Thẻ còn hiện sự kiện game tự đặt khi kẹt bình cảnh đủ 5 năm (Tham, Tình, Danh, Tri kiến) kèm nút tới thẳng, và báo còn bao lâu nữa game mới đặt. Sửa luôn số lần / hồi chiêu của sự kiện (Dị Hỏa, cơ duyên) đọc sai do cùng lỗi đổi tên."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "w2h5e/QilIC4xLXLpIyZipHDo2VgU+2l8Tgv5Fn+amk=",
-    "mod.yaml": "3i15l3eiUphoadskcucw0nwGsXUzagYQhpvH73PNUPs=",
+    "main.js": "F2MHzOUyzNLEDWKJZm7NuMTL/XpLDtS2TeB2AxYHgec=",
+    "mod.yaml": "4fWn3WjROIkr+5gjZR+27Uzci+UrYhzQFoLSMsPWgVE=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-18T04:51:59.539Z"
+  "updatedAt": "2026-12-18T05:15:37.148Z"
 }
