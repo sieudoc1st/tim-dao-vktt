@@ -1,16 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.7.2",
-  "ghi": "Nang cap Build -> Di linh can -> Am thanh Chuan Am Thuc Hon (Tuyet hoi, Doat linh, Phe hon, Vo Nhai Uyen)",
+  "ver": "2.7.3",
+  "ghi": "Them cong tac bat/tat 99.999 Diem luan hoi tao kiep moi",
   "moi": [
-    "🌑 Làm lại Build → Dị linh căn → 🌑 Ám sang chuẩn Thực Hồn (Tuyệt hồi · Đoạt linh · Phệ hồn · trụ Vô Nhai Uyên): bộ U Hồn Đoạt Sinh & Mặc Uyên Đoạn Hồn, Cửu Minh Chân Kinh, Huyền Dạ Chân Kinh, Đoạt Phách Thủ, Ám Nguyệt Quyết, Dẫn Hồn Đăng, U Ảnh Mạc, Cửu U thể (Đoạt sinh 50%).",
-    "⚔ Tự động xếp chiêu chuẩn Ám Thực Hồn 1 chạm (Rải Tuyệt hồi & Hồn ấn → Đoạt linh cướp buff hồi máu → Phệ hồn & Tiêu thụ Tuyệt hồi) và tối ưu Bộ xếp lưới XEP (tách biệt hẳn với lối U Ảnh sốc lượt 1 thiên Kiếm, vẫn giữ chip chuyển nhanh nếu muốn chơi lại U Ảnh)."
+    "🪙 Thêm công tắc Bật/Tắt 🪙 VIP · 99.999 Điểm luân hồi (tại Tự động → Luân Hồi ngay màn tạo kiếp mới, Thêm → Cài đặt và Thêm → Tìm Đạo): bật lên tự nâng & giữ 99.999 điểm luân hồi để mở khóa / chọn Thiên Mệnh thoải mái; tự lưu điểm gốc và khôi phục nguyên trạng khi tắt."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "5oK2v4sALaDpRIOmSum+KDX293SjmykVcANpaJamGaQ=",
-    "mod.yaml": "2TutIGSu/qc6f+OITyw/fQfeGppYfSUFXD2WfQuzy6s=",
+    "main.js": "lRjhSHlfy4lvCj6z2hbwt/A+oghu2VCMykxtcQ4VadE=",
+    "mod.yaml": "4nPx+yhyELkTgm7esVLXFz/sU/v6uZd6eultwwhtIWc=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-18T02:19:51.978Z"
+  "updatedAt": "2026-12-18T02:36:21.839Z"
 }

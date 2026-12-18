@@ -1,4 +1,4 @@
-// Tìm Đạo 2.7.2 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.7.3 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.7.2';
+  const VER = '2.7.3';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -3676,6 +3676,10 @@ window.__TD_KE = (() => {
       root.append(tg('🔢 Số trên ' + NUT(), 'Số cơ duyên ra tu vi đang chờ quanh bạn.', () => CFG.badge !== false, (v) => { CFG.badge = v; CD_SEEN.paint(); }));
       root.append(tg('📌 Bảng nổi ngoài màn hình', 'Một khung nhỏ kéo đi được, hiện các mục bạn chọn dưới đây để thao tác luôn (📍 ghim đường, ✓ xong chặng) mà không phải mở mod.', () => !CFG.bangAn, (v) => { CFG.bangAn = !v; BANG.key = ''; BANG.tick(); }));
       for (const [k, ten] of NOI_W) root.append(tg('   · ' + ten, null, () => !!(CFG.noi && CFG.noi[k]), (v) => { CFG.noi = Object.assign({}, CFG.noi, { [k]: v }); if (v) CFG.bangAn = false; BANG.key = ''; BANG.tick(); }));
+      if (window.__TD_HTT && window.__TD_HTT.vipLuanHoi) {
+        const vL = window.__TD_HTT.vipLuanHoi;
+        root.append(tg('🪙 VIP · 99.999 Điểm luân hồi', 'Bật: nâng điểm luân hồi lên 99.999 để thoải mái mở khóa & chọn Thiên Mệnh khi tạo kiếp mới (vẫn tự giữ lại ' + num(vL.get() ? (vL.getGoc() || 0) : safe(() => TT.state().meta.diemLuanHoi, 0)) + ' điểm gốc). Tắt: khôi phục đúng số điểm gốc.', () => vL.get(), (v) => { vL.set(v); }));
+      }
       root.append(tg('⏱ Hiện thời gian dựng mỗi thẻ', 'Cho người muốn đo mod có làm chậm game không.', () => !!CFG.dev, (v) => { CFG.dev = v; }));
       if (GOP) root.append(card('Đã gộp Hỗ Trợ Tân Thủ 4.6', 'Hỗ Trợ Tân Thủ của Mèo Lão Tổ (gộp với sự cho phép) nằm chung một menu: nút mèo mở mod, các thẻ Tìm Đạo nằm trong các nhóm Tu luyện, Build, Tìm đồ, Hồng Trần, Thêm. Cài đặt riêng của Hỗ Trợ Tân Thủ ở Thêm → Cài đặt. Chỉ còn một nút nổi; số xanh dưới nút mèo là số cơ duyên đang chờ.'));
       else root.append(card('Cài chung với Hỗ Trợ Tân Thủ', 'Tìm Đạo và Hỗ Trợ Tân Thủ (Mèo Lão Tổ) chạy song song được: hai nút riêng, không giành nhau. Tìm Đạo chỉ đọc dữ liệu, trừ Chơi lại kiếp / Lưu mây / xúc xắc ngẫu nhiên thật khi bạn tự bấm.'));
@@ -13967,6 +13971,62 @@ const c = card(String(v.ten || '').replace(/[\u0002\u0003]/g, ''), th + (en ? '\
     toast(next ? '⚡ Đã bật VIP Pro: dịch chuyển thẳng 0 năm, xuyên biển & bỏ qua mây mù.' : 'Đã tắt VIP Pro: di chuyển trở về như game.');
     return true;
   };
+  const LH_VIP_VAL = 99999;
+  let lhSyncBusy = false;
+  const readMetaDiem = () => Number(safe(() => TT && TT.state && TT.state().meta && TT.state().meta.diemLuanHoi, null) ?? safe(() => TT && TT.game && TT.game.state && TT.game.state.meta && TT.game.state.meta.diemLuanHoi, 0)) || 0;
+  const writeMetaDiem = (val) => {
+    const target = Math.max(0, Math.floor(Number(val) || 0));
+    const g = safe(() => TT && TT.game, null);
+    if (g && typeof g.ben === 'function') {
+      const res = safe(() => g.ben((m) => { m.diemLuanHoi = target; }), { loi: 'lỗi ben' });
+      return !(res && res.loi);
+    }
+    if (g && g.store && typeof g.store.setState === 'function' && g.state && g.state.meta) {
+      const next = Object.assign({}, g.state.meta, { diemLuanHoi: target });
+      safe(() => C('io/storage') && C('io/storage').saveMeta && C('io/storage').saveMeta(g.storage, next));
+      g.store.setState({ meta: next });
+      return true;
+    }
+    return false;
+  };
+  const syncVipLuanHoi = () => {
+    if (!CFG.vipLuanHoi || lhSyncBusy) return;
+    if (readMetaDiem() < LH_VIP_VAL) {
+      lhSyncBusy = true;
+      try { writeMetaDiem(LH_VIP_VAL); } finally { lhSyncBusy = false; }
+    }
+  };
+  const datVipLuanHoi = (on) => {
+    const next = !!on;
+    const cur = readMetaDiem();
+    if (next) {
+      if (!CFG.vipLuanHoi || typeof CFG.vipLuanHoiGoc !== 'number' || !isFinite(CFG.vipLuanHoiGoc)) CFG.vipLuanHoiGoc = cur;
+      CFG.vipLuanHoi = true;
+      saveCfg();
+      lhSyncBusy = true;
+      let ok = false;
+      try { ok = writeMetaDiem(LH_VIP_VAL); } finally { lhSyncBusy = false; }
+      if (!ok) {
+        CFG.vipLuanHoi = false;
+        saveCfg();
+        toast('⚠ Chưa ghi được điểm luân hồi vào game (thử tải lại trang).');
+        return false;
+      }
+      act('VIP 99.999 Điểm luân hồi: true');
+      refreshLive();
+      toast('🪙 Đã bật 99.999 Điểm luân hồi (đã cất ' + num(CFG.vipLuanHoiGoc || 0) + ' điểm gốc). Tắt để về mức cũ.');
+      return true;
+    }
+    const goc = (typeof CFG.vipLuanHoiGoc === 'number' && isFinite(CFG.vipLuanHoiGoc)) ? Math.max(0, Math.floor(CFG.vipLuanHoiGoc)) : 0;
+    CFG.vipLuanHoi = false;
+    saveCfg();
+    lhSyncBusy = true;
+    try { writeMetaDiem(goc); } finally { lhSyncBusy = false; }
+    act('VIP 99.999 Điểm luân hồi: false');
+    refreshLive();
+    toast('Đã tắt 99.999 Điểm luân hồi — khôi phục về ' + num(goc) + ' điểm gốc.');
+    return true;
+  };
   const vipTeleportTo = (ctx, slot) => {
     if (!slot) return;
     const c0 = ctxNow() || ctx;
@@ -14240,7 +14300,8 @@ hang('Giới tính', null, chonNut([['nam', 'Nam'], ['nu', 'Nữ']], (v) => (CFG
 if (!r) safe(() => { const m = TT.state().meta || {}; const mk = ctx.content.moKhoa; const ten = (id) => safe(() => mk.get(id).ten, null) || id;
 const tm = m.thienMenh || {}; const tmK = { nuoc: 'nước', xuatThan: 'xuất thân', he: 'hệ', spiritRoot: 'linh căn', constitution: 'thể chất' }; const tmL = Object.keys(tm).filter((k) => tm[k] !== undefined).map((k) => tmK[k] || k);
 const lp = (m.repeatFare || []).map(ten); const lpNay = (m.nextLifeGoods || []).map(ten);
-b.append(nhom('Bến Vong Xuyên (đặt trong game)', el('div', S.txt, '🪙 Điểm luân hồi: ' + num(m.diemLuanHoi || 0) + ' · đã mở ' + Object.keys(m.moKhoa || {}).length + ' mục Mở Khóa'),
+b.append(nhom('Bến Vong Xuyên (đặt trong game)', el('div', S.txt, '🪙 Điểm luân hồi: ' + num(m.diemLuanHoi || 0) + (CFG.vipLuanHoi ? ' (VIP Bật · gốc ' + num(CFG.vipLuanHoiGoc || 0) + ')' : '') + ' · đã mở ' + Object.keys(m.moKhoa || {}).length + ' mục Mở Khóa'),
+row(btn(CFG.vipLuanHoi ? '🪙 Tắt 99.999 điểm luân hồi (về gốc ' + num(CFG.vipLuanHoiGoc || 0) + ')' : '🪙 Bật 99.999 Điểm luân hồi', () => { datVipLuanHoi(!CFG.vipLuanHoi); again(); }, CFG.vipLuanHoi ? 'nut-phu' : 'nut-chinh')),
 el('div', S.txt, '🌟 Thiên Mệnh: ' + (tmL.length ? 'đã chọn ' + tmL.join(', ') : 'chưa chọn')), el('div', S.txt, '🎒 Lộ phí kiếp tới: ' + (lpNay.length ? lpNay.join(', ') : 'chưa mua') + (lp.length ? ' · tự mua lại mỗi kiếp: ' + lp.join(', ') : '')),
 el('div', S.sub, 'Roll đã tính theo đúng các mục trên. Muốn đổi thì mua / chọn ở màn Bến Vong Xuyên của game trước rồi roll. Mod chỉ đọc, không tự tiêu điểm luân hồi.')));
 b.append(batTat('Chọn xuất thân kiếp sau', () => !!CFG.reroll.xtChon, (v) => { CFG.reroll.xtChon = v; }, 'Mặc định tắt. Mặc định game: xuất thân ngẫu nhiên theo nơi sinh. Chọn được cần mở quyền "Thiên mệnh: Chọn xuất thân" ở Bến Vong Xuyên (tốn điểm luân hồi), và từng xuất thân phải mở riêng (cũng tốn điểm).', () => again()));
@@ -15328,6 +15389,10 @@ a.append(hopCapNhat());
   a.append(theThe('#b36b00', '⚡ VIP Pro · Dịch chuyển thẳng 0 năm: ' + (on ? 'Bật' : 'Tắt'),
     on ? 'Đang BẬT: bấm Đi tới là bay thẳng tới nơi (0 năm), vượt biển / bỏ qua giới hạn cảnh giới & mây mù. Không ảnh hưởng bí cảnh.' : 'Bật để bấm Đi tới là bay thẳng tới nơi (0 năm, không chỉ ghim), vượt biển / bỏ qua cảnh giới & mây mù. Không ảnh hưởng bí cảnh.',
     btn(on ? 'Tắt' : 'Bật', () => { datVipTravel(!CFG.vipZeroTravel); }, on ? 'nut-phu' : 'nut-chinh'))); }
+{ const onLh = !!CFG.vipLuanHoi;
+  a.append(theThe('#b36b00', '🪙 VIP · 99.999 Điểm luân hồi: ' + (onLh ? 'Bật' : 'Tắt'),
+    onLh ? 'Đang BẬT (giữ ' + num(CFG.vipLuanHoiGoc || 0) + ' điểm gốc): tự giữ 99.999 điểm luân hồi khi mua Mở Khóa / chọn Thiên Mệnh tạo kiếp mới. Bấm Tắt để trả đúng số điểm gốc.' : 'Bật để đặt 99.999 Điểm luân hồi tạo kiếp mới & mở khóa thoải mái (mod lưu riêng điểm gốc hiện tại để khôi phục khi tắt).',
+    btn(onLh ? 'Tắt' : 'Bật', () => { datVipLuanHoi(!CFG.vipLuanHoi); }, onLh ? 'nut-phu' : 'nut-chinh'))); }
 a.append(nhom('Thông báo',
 pick('Mức báo', 'bao', [['quan', 'Quan trọng'], ['tat_ca', 'Tất cả'], ['tat', 'Tắt']], tip4('Dấu ! trên nút mèo.', 'Quan trọng: chỉ tin đỏ lên dấu !; Tất cả: tin vàng cũng lên.', 'không dấu, chỉ ghi Nhật ký.', 'Quan trọng')),
 fold('gt_bao', 'Từng loại tin', 'Đỏ · Vàng · Nhật ký · Tắt', (body) => {
@@ -15784,6 +15849,7 @@ const DP_PILL = {
   window.__TD_HTT = {
     isOpen: () => !!WIN.el, close: () => safe(() => WIN.close()), fab: () => FAB,
     vipTravel: { get: () => !!CFG.vipZeroTravel, set: datVipTravel, install: installVipTravelPatch, go: (slot) => vipTeleportTo(ctxNow(), slot) },
+    vipLuanHoi: { value: LH_VIP_VAL, get: () => !!CFG.vipLuanHoi, getGoc: () => CFG.vipLuanHoiGoc, set: datVipLuanHoi, sync: syncVipLuanHoi },
     auctionTest: { scanAuctions, auctionHits, canAuctionHoldAny, aucStateSig, AUC },
     open: (g, i) => { CFG.nhom = g; CFG.sub = CFG.sub || {}; CFG.sub['g_' + g] = i; saveCfg(); if (WIN.el) { for (const l of [...LIVE]) safe(() => l.open && l.open(g, i)); } else WIN.open(null); },
     applyReroll: (p) => {
@@ -16603,6 +16669,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🪙 2.7.3: Thêm công tắc Bật/Tắt 🪙 99.999 Điểm luân hồi (ở Tự động → Luân Hồi ngay màn tạo kiếp mới, Thêm → Cài đặt & Thêm → Tìm Đạo) — tự lưu điểm luân hồi gốc và khôi phục nguyên trạng khi tắt',
 '🌑 2.7.2: Làm lại Build → Dị linh căn → 🌑 Ám theo chuẩn Thực Hồn (Tuyệt hồi · Đoạt linh · Phệ hồn · trụ Vô Nhai Uyên): bộ U Hồn Đoạt Sinh / Mặc Uyên Đoạn Hồn, Cửu Minh Chân Kinh, Huyền Dạ Chân Kinh, Đoạt Phách Thủ, Ám Nguyệt Quyết, Dẫn Hồn Đăng, U Ảnh Mạc; tự xếp chiêu Tuyệt hồi/Hồn ấn → Đoạt linh → Phệ hồn & tối ưu lưới XEP (vẫn giữ nút chuyển nhanh sang U Ảnh sốc đòn đầu thiên Kiếm)',
 '📜 2.7.1: Thêm thẻ Build → 📜 Nho đạo (chuẩn 0.3.3): Cẩm nang đủ 18 món Phàm Nhân → Hóa Thần, bộ Văn Tâm Thảo Hịch, 2 tông môn (Lễ Tinh Cung, Bích Trúc Sơn Trang) & 5 mốc quái rơi; soi save thật (trần 2/3 Giới ngôn, đủ vòng rải luật–Chính khí–Hạo nhiên, Thiện/Ác); Tự động xếp thứ tự chiêu 1 chạm vào Tự chiến đấu (không xả nhầm chiêu kết liễu lượt 1); và Bộ xếp lưới XEP tối ưu bộ 3 món + mảnh 6–8 ô',
 '☠ 2.7.0: Nâng cấp Build → Tà đạo: bổ sung mục ⚙ Xếp lưới công pháp mạnh nhất (giống bên Dị linh căn) cho đủ 5 phái Tà (Huyết/Ma, Độc Cổ, Luyện Thi, Luyện Hồn, Hợp Hoan) — tự giữ ≥33% ô Tà, ghép cặp Nạp–Đốt, ưu tiên chế độ Huyết sốc dame & hút máu (Ma hóa ×2) và hiển thị lưới trực quan + nguồn tìm món',
@@ -16776,7 +16843,7 @@ TT = tt; MOD = mod;
 safe(() => { window.__httDiag = (x) => (x === "san" ? { on: AUTO.on, why: AUTO.why, key: AUTO.whyKey, log: AUTO.log.slice(0, 25).map((y) => y.t) } : x === "lk" ? safe(() => lkList(ctxNow()).list.slice(0, 15).map((y) => [y.slot, y.q, y.ti, y.d]), null) : { act: ACT.slice(-40), err: ERR.slice(-10), tat: { ...DISABLED } }); });
 const ui = (mod && mod.ui) || tt.ui;
 safe(() => ui.addPanel({ id: PANEL, title: 'Hộ Đạo', icon: FAB_CAT, mount(host) { render(host); } }));
-safe(mountFab); safe(applyEye); safe(installVipTravelPatch);
+safe(mountFab); safe(applyEye); safe(installVipTravelPatch); safe(syncVipLuanHoi); safe(() => tt.subscribe && tt.subscribe(() => safe(syncVipLuanHoi)));
 setTimeout(() => safe(() => { const laBan2 = (m) => m && m.id === 'ho_tro_tan_thu' && /^2\./.test(String(m.version || ''));
 for (const m of (window.tuTienMods || []).filter(laBan2)) notify('mod', 'ban2|' + m.version, '😼 Ồ, đạo hữu đang giữ bản ' + m.version + ', vũ khí siêu cấp của Mèo Lão Tổ!', 'Khá lắm, hai bản chung sống hòa thuận, cứ thế mà tu nha~ 🐾', { lv: 'vang' });
 const ms = (window.tuTienMods || []).filter((m) => m && m.id && m.id !== 'ho_tro_tan_thu_hd' && !laBan2(m) && /t(â|a)n th(ủ|u)/i.test(String(m.name || '')));
