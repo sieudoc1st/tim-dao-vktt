@@ -1,17 +1,15 @@
 {
   "id": "tim_dao",
-  "ver": "2.7.4",
-  "ghi": "Nang cap XEP (can bang chieu phu cung pham + uu tien kich bo 3 mon), goi y Ban menh khong thuoc bo & Khoa luoi dong bo Luu may",
+  "ver": "2.7.5",
+  "ghi": "Sua loi XEP xep do pham thap o Truc Co: uu tien do cung pham (Dia o Truc Co), cam do Pham/Hoang khi sam do & chi thuong bo cung cap",
   "moi": [
-    "⚙ Nâng cấp toàn diện Bộ xếp lưới (XEP): chấm đúng trần cảnh giới (Bet / oA) để không nhét mảnh phẩm thấp yếu ở Hóa Thần, cân bằng sát thương chiêu phụ cùng phẩm & ưu tiên kích hoạt đủ bộ 2–3 món trên kinh mạch.",
-    "🗡 Gợi ý riêng Pháp bảo Bản mệnh KHÔNG thuộc bộ nào trong Dị linh căn, Nho đạo & XEP (cảnh báo ngay nếu Bản mệnh đang mặc đồ thuộc bộ gây mất kích hoạt bộ).",
-    "🔒 Thêm nút Chốt & Khóa lưới này: giữ nguyên cách xếp bạn đã ưng, tự đồng bộ qua Lưu mây (điện thoại ↔ máy tính) và hỗ trợ 📋 Chép / 📥 Dán mã khóa TDX1."
+    "⚙ Sửa dứt điểm lỗi Bộ xếp lưới (XEP) chọn đồ phẩm thấp/Hoàng/Phàm ở Trúc Cơ trở lên: ép ưu tiên đồ ngang cảnh giới (Địa phẩm ở Trúc Cơ, Thiên phẩm ở Kết Đan...), chặn rác Phàm/Hoàng khi chọn \"được sắm thêm\", và chỉ tính thưởng bộ ngang phẩm hiện tại."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "MDEgPDE8AQjGZcdhOlGecTrwx3c5jnBY6VgGijxKwJY=",
-    "mod.yaml": "fiq6idJ07ICbVy8Q/6TfDVkyGYiUI4tWos84/D5fhU8=",
+    "main.js": "dWCJRuyCyw0bvQhD3lK3mjgTLHMbl1oxasFogApHFTU=",
+    "mod.yaml": "fP7cVZs1rQauW2HeIvFTSeegIGe3ME6yeLe5qTGaN44=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -19,5 +17,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-18T03:23:00.618Z"
+  "updatedAt": "2026-12-18T03:45:58.458Z"
 }

@@ -1,4 +1,4 @@
-// Tìm Đạo 2.7.4 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.7.5 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.7.4';
+  const VER = '2.7.5';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -2131,8 +2131,22 @@ window.__TD_KE = (() => {
   // Module-scope grade-cap helpers (mô phỏng trần oA & Bet: [1, 1, 0.5, 0] của game) + XEP_LOCK (Cloud Sync)
   const xepLaDb = (it) => !!(it?.tag || []).some((t) => t === 'di_bao' || t === 'chi_khai_bao');
   const xepItemCg = (it) => (xepLaDb(it) ? 5 : Math.max(0, it?.canh_gioi ?? ((it?.pham_cap || 1) - 2)));
-  const xepGradePow = (it, cgT) => { if (xepLaDb(it)) return 1; const g = Math.max(0, (cgT ?? 5) - xepItemCg(it)); return g <= 1 ? 1 : g === 2 ? 0.38 : g === 3 ? 0.14 : 0.05; };
-  const xepEffPow = (it, cgT) => { if (xepLaDb(it)) return 1; const g = Math.max(0, (cgT ?? 5) - xepItemCg(it)); return g <= 1 ? 1 : g === 2 ? 0.45 : 0; };
+  const xepGradePow = (it, cgT) => {
+    if (xepLaDb(it)) return 1;
+    const p = it?.pham_cap || 1, g = Math.max(0, (cgT ?? 5) - xepItemCg(it));
+    if (g === 0) return p <= 1 && (cgT ?? 0) >= 1 ? 0.5 : 1;
+    if (g === 1) return 0.55;
+    if (g === 2) return p <= 1 ? 0.05 : 0.15;
+    return 0.04;
+  };
+  const xepEffPow = (it, cgT) => {
+    if (xepLaDb(it)) return 1;
+    const p = it?.pham_cap || 1, g = Math.max(0, (cgT ?? 5) - xepItemCg(it));
+    if (g === 0) return p <= 1 && (cgT ?? 0) >= 1 ? 0.6 : 1;
+    if (g === 1) return 0.75;
+    if (g === 2) return p <= 1 ? 0.1 : 0.25;
+    return 0;
+  };
   const XEP_LOCK = (() => {
     const b64E = (str) => {
       const u8 = new TextEncoder().encode(str);
@@ -5028,7 +5042,7 @@ window.__TD_KE = (() => {
       const gradePow = xepGradePow;
       const effPow = xepEffPow;
       const buildGoodSets = (ct, hero, o, cgT) => {
-        const minCg = Math.max(0, cgT - 2);
+        const minReq = Math.max(0, cgT - 1);
         const bySet = new Map();
         if (ct && ct.setOfItem) {
           for (const [id, sid] of ct.setOfItem.entries()) {
@@ -5038,14 +5052,21 @@ window.__TD_KE = (() => {
             bySet.get(sid).push(it);
           }
         }
+        const setOk = (members) => {
+          if (!members || members.length < 2) return false;
+          const minMemberCg = Math.min(...members.map((m) => itemCg(m)));
+          const maxMemberCg = Math.max(...members.map((m) => itemCg(m)));
+          const hasPham1 = members.some((m) => (m.pham_cap || 1) <= 1);
+          if (minMemberCg < minReq) return false;
+          if (cgT >= 2 && hasPham1) return false;
+          return maxMemberCg >= cgT || (cgT >= 5 && minMemberCg >= 4);
+        };
         const good = new Set();
         const hSet = ct?.setOfItem?.get(hero?.id);
-        if (hSet) good.add(hSet);
+        if (hSet && setOk(bySet.get(hSet))) good.add(hSet);
         const wantHe = o.he ? [o.he] : hes(hero);
         for (const [sid, members] of bySet.entries()) {
-          if (members.length < 2) continue;
-          const maxCg = Math.max(...members.map((m) => itemCg(m)));
-          if (maxCg < minCg) continue;
+          if (!setOk(members)) continue;
           if (o.nho) { if (members.some((m) => isNho(m, ct))) good.add(sid); }
           else if (o.taSc) { if (members.some((m) => evilSc(m) === o.taSc)) good.add(sid); }
           else if (members.some((m) => (!o.loc || o.loc(m)) && hes(m).some((h) => wantHe.includes(h)))) good.add(sid);
@@ -5059,22 +5080,29 @@ window.__TD_KE = (() => {
         const out = []; const heroDot = dotOf(hero);
         for (const it of ct.items.values()) { if (!laMon(it) || it.id === hero.id || it.id === o.natal || !o.loc(it)) continue;
           const n = oMon(it), Hi = hes(it), bd = it.bi_dong || {}; let s = 0;
-          const gp = gradePow(it, cgT), ep = effPow(it, cgT), gap = Math.max(0, cgT - itemCg(it));
+          const gp = gradePow(it, cgT), ep = effPow(it, cgT), gap = laDb(it) ? 0 : Math.max(0, cgT - itemCg(it)), ph = it.pham_cap || 1;
           const itSet = ct.setOfItem?.get(it.id) || null, inGoodSet = !!(itSet && goodSets.has(itSet)), cungBo = set && itSet === set;
           if (pureHe) {
             if (Hi.includes('am') && !Hi.includes(o.he)) continue;
             if (moMan(it, hero.vu_khi) > 0 && (!Hi.includes(o.he) || o.he === 'am')) continue;
             if (o.he === 'am' && (it.id === 'item.da_tuc_quyet' || it.id === 'item.u_tuc_hoan')) continue;
           }
+          if (!o.co && cgT >= 2) {
+            if (ph <= 1) continue;
+            if (gap >= 2 && !laDb(it) && !inGoodSet && !(!pureHe && moMan(it, hero.vu_khi) > 0)) continue;
+          }
           const gen = Hi.some((a) => H.some((b) => sinh(a, b)));
           if (gen || cungBo) s += 0.15 * (cungBo && !gen ? 1 : sinhDu(it, hero)) * 1.6;
-          if (inGoodSet) s += (cungBo ? 0.65 : 0.52);
+          if (inGoodSet) s += (cungBo ? 0.62 : 0.48);
           s += (bd.phap_luc || 0) * 1.8; s += (bd.vu_khi_uy?.[hero.vu_khi] || 0) * 1.7;
           if (!pureHe) s += moMan(it, hero.vu_khi) * 0.35;
           s += tiepDon(it, H, hero.vu_khi) * 0.3;
-          // Ưu tiên chiêu phụ & tâm pháp ngang cảnh giới (tránh dồn 1 chiêu + que 1–2 ô phẩm phàm)
-          if (gap === 0) s += 0.32;
-          else if (gap === 1) s += 0.16;
+          // Ưu tiên chiêu phụ & tâm pháp ngang cảnh giới (Địa ở Trúc Cơ, Thiên ở Kết Đan...)
+          if (gap === 0) {
+            s += 0.58;
+            if (it.loai === 'cong_phap' && (Hi.some((h) => H.includes(h)) || gen)) s += 0.18;
+            if (['khong_che', 'thu', 'hoi_phuc'].includes(it.chieu?.dang) && Hi.some((h) => H.includes(h))) s += 0.24;
+          } else if (gap === 1) s += 0.08;
           if (pureHe) {
             if (o.he === 'loi') {
               if (isLoiDet(hero) && isLoiSet(it)) s += (isAoe(it) ? 0.52 : 0.42) * ep;
@@ -5151,8 +5179,10 @@ window.__TD_KE = (() => {
           s += ((bd.khi_huyet || 0) * 0.5 + (bd.ho_the || 0) * 0.8) * (o.ben ? 1 : pureHe && (o.he === 'bang' || o.he === 'am') ? 0.48 : taSc === 'ma' ? 0.5 : nho ? 0.32 : 0.2);
           if (it.chieu?.dang === 'cong') s += (it.chieu.uy || 0) * gp * (Hi.some((h) => H.includes(h)) ? (o.ben ? 0.32 : pureHe ? 0.42 : nho ? 0.38 : 0.22) : 0.14);
           if (Hi.some((a) => H.some((b) => khac(a, b)))) s -= (nho && isNho(it, ct)) || inGoodSet ? 0.04 : 0.12;
-          if (gap >= 2 && !inGoodSet && (bd.phap_luc || 0) < 0.05 && (bd.ho_the || 0) < 0.05 && moMan(it, hero.vu_khi) <= 0) s *= 0.35;
-          const divPow = inGoodSet ? 0.22 : gap <= 1 ? 0.26 : 0.42;
+          const isCoreEnd = ['item.cuu_minh_chan_kinh', 'item.huyen_da_chan_kinh', 'item.bi_ngan_tram', 'item.am_ti_an'].includes(it.id);
+          if (gap === 1 && !inGoodSet && !isCoreEnd) s *= 0.62;
+          if (gap >= 2 && !inGoodSet && (pureHe || moMan(it, hero.vu_khi) <= 0)) s *= (ph <= 1 ? 0.12 : 0.22);
+          const divPow = gap === 0 ? (inGoodSet ? 0.16 : 0.20) : inGoodSet ? 0.24 : gap === 1 ? 0.38 : 0.48;
           if (s > 0.03) out.push([s / Math.pow(n, divPow), it]); }
         return out.sort((a, b) => b[0] - a[0]).slice(0, o.soMon || 40).map((x) => x[1]); };
 
@@ -5174,13 +5204,15 @@ window.__TD_KE = (() => {
           const nh = c.filter((z) => huyet.has(z)).length; L.push({ x, y, xoay, c, heO, st: (0.85 + 0.45 * c.reduce((a, z, i) => a + K.doHop(heO[i], nv.kinhMach.mau[z], nv.linhCan), 0) / c.length) * (nh ? 2 + 0.25 * (nh - 1) : 1) }); } } return L; });
         if (!P[0].length) return null;
         const bo = its.map((it) => ct.setOfItem?.get(it.id) || null), cp = its.map((it) => it.loai === 'cong_phap'), hop = its.map((it) => hopLo(hes(it), H)), nt = its.map((it) => (hes(it).some((a) => hes(it).some((b) => sinh(a, b))) ? 1.1 : 1));
-        const isFiller = its.map((it, i) => i > 0 && !bo[i] && (cgT - itemCg(it)) >= 2 && (it.bi_dong?.phap_luc || 0) < 0.05 && (it.bi_dong?.ho_the || 0) < 0.05 && moMan(it, vk) <= 0);
+        const gaps = its.map((it) => (laDb(it) ? 0 : Math.max(0, cgT - itemCg(it))));
+        const phams = its.map((it) => it?.pham_cap || 1);
+        const coreEnd = its.map((it) => ['item.cuu_minh_chan_kinh', 'item.huyen_da_chan_kinh', 'item.bi_ngan_tram', 'item.am_ti_an'].includes(it.id));
         const W = its.map((m) => Float32Array.from(its.map((g) => sinhDu(g, m))));
         const pl = its.map((it, i) => (it.bi_dong?.phap_luc || 0) * thuan[i]), vu = its.map((it, i) => (vk ? it.bi_dong?.vu_khi_uy?.[vk] || 0 : 0) * thuan[i]), om = its.map((it) => (pureHe ? 0 : moMan(it, vk)) + tiepDon(it, H, vk) * 0.5);
         const syn = its.map((it, i) => {
           if (!i) return 0;
           let v = 0;
-          if (bo[i] && (bo[i] === heroBo || goodSets.has(bo[i]))) v += bo[i] === heroBo ? 0.34 : 0.24;
+          if (bo[i] && goodSets.has(bo[i])) v += bo[i] === heroBo ? 0.34 : 0.24;
           if (pureHe) {
             if (o.he === 'loi') {
               if (isLoiDet(hero) && isLoiSet(it)) v += 0.36 * ePow[i];
@@ -5221,7 +5253,7 @@ window.__TD_KE = (() => {
             if (isNhoFinisher(it)) v += 0.24 * gPow[i];
             v += Math.min(0.22, (it.bi_dong?.chi_so?.dao_tam || 0) * 0.03);
           }
-          return v * thuan[i];
+          return v * thuan[i] * Math.max(0.45, gPow[i]);
         });
         const ben = its.map((it, i) => ((it.bi_dong?.khi_huyet || 0) + (it.bi_dong?.ho_the || 0) * 1.5 + (['thu', 'hoi_phuc', 'khong_che'].includes(it.chieu?.dang) ? it.chieu.uy * 0.03 * ePow[i] : 0)) * thuan[i]);
         const cong = its.map((it, i) => (i && it.chieu?.dang === 'cong' ? (it.chieu.uy / Math.sqrt(1 + (it.chieu.hoi || 0))) * gPow[i] * thuan[i] * (hes(it).some((h) => H.includes(h)) ? 1.15 : 0.85) : 0));
@@ -5236,19 +5268,31 @@ window.__TD_KE = (() => {
           const Q = D.filter((i) => g0[i] && cp[i]); for (const i of Q) th[i] = 1; for (let h = 0; h < Q.length; h++) for (const j of D) if (!th[j] && cp[j] && ke[Q[h] * M + j]) { th[j] = 1; Q.push(j); }
           for (const i of D) if (!cp[i]) { th[i] = g0[i]; if (!th[i]) for (const j of Q) if (ke[i * M + j]) { th[i] = 1; break; } }
           if (!th[0]) return -6;
-          let spell = 1, weap = 1, open = 1 + (pureHe ? 0 : (o.moY || 0)), B = 0, C = 0, SYN = 0, dem = 0, taCells = 0, totCells = 0, fillerPen = 0;
+          let spell = 1, weap = 1, open = 1 + (pureHe ? 0 : (o.moY || 0)), B = 0, C = 0, SYN = 0, dem = 0, taCells = 0, totCells = 0, placedCells = 0, tierWeightedCells = 0, stalePen = 0;
           const setCounts = new Map();
           for (const i of D) { if (!th[i]) { dem++; continue; } let s = 1; for (const j of D) if (th[j] && j !== i) { const k = i * M + j; if (gen[k]) s += 0.15 * (bo[i] && bo[i] === bo[j] ? Math.max(W[i][j], 0) : W[i][j]); else if (kh2[k]) s -= 0.15; }
             const v = at[i].st * Math.max(0.4, s) * nt[i]; hs[i] = v; if (i) { spell += pl[i] * v; weap += vu[i] * v; B += ben[i] * v; C += cong[i] * v; SYN += syn[i]; } open += om[i];
-            if (isFiller[i]) fillerPen += 0.08;
-            if (bo[i]) { const sc = setCounts.get(bo[i]) || { n: 0, gp: 0 }; sc.n++; sc.gp = Math.max(sc.gp, gPow[i]); setCounts.set(bo[i], sc); }
+            placedCells += cellCnt[i];
+            tierWeightedCells += cellCnt[i] * (gaps[i] === 0 ? 1 : gaps[i] === 1 ? 0.45 : 0);
+            if (i > 0 && !laDb(its[i]) && (pureHe || moMan(its[i], vk) <= 0)) {
+              if (cgT >= 2 && phams[i] <= 1) stalePen += 0.45;
+              else if (gaps[i] >= 2) stalePen += 0.28;
+              else if (gaps[i] === 1 && !(bo[i] && goodSets.has(bo[i])) && !coreEnd[i]) stalePen += 0.06;
+            }
+            if (bo[i]) { const sc = setCounts.get(bo[i]) || { n: 0, gpSum: 0, maxGap: 0 }; sc.n++; sc.gpSum += gPow[i]; sc.maxGap = Math.max(sc.maxGap, gaps[i]); setCounts.set(bo[i], sc); }
             if (taSc) { totCells += cellCnt[i]; if (taM[i]) taCells += cellCnt[i]; } }
           let setBonus = 0;
-          for (const [sid, sc] of setCounts) { const gW = goodSets.has(sid) ? sc.gp : sc.gp * 0.5; if (sc.n >= 3) setBonus += 0.42 * gW; else if (sc.n === 2) setBonus += 0.14 * gW; }
+          for (const [sid, sc] of setCounts) {
+            if (sc.maxGap >= 2) continue;
+            const avgGp = sc.gpSum / sc.n;
+            if (goodSets.has(sid)) { if (sc.n >= 3) setBonus += 0.32 * avgGp; else if (sc.n === 2) setBonus += 0.10 * avgGp; }
+            else if (sc.n >= 3) setBonus += 0.08 * avgGp;
+          }
           let kl = 0; if (!cp[0]) { let bud = 220; const vis = new Uint8Array(M); const di = (i, c) => { if (kl >= lo || bud-- <= 0) return; vis[i] = 1; const n = c + (hop[i] ? 1 : 0); if (ke[i * M] && n > kl) kl = Math.min(lo, n); for (const j of Q) if (!vis[j] && ke[i * M + j]) di(j, n); vis[i] = 0; }; for (const i of Q) if (g0[i]) di(i, 0); }
           const uy = hs[0] * (1 + 0.1 * kl) * thuan[0];
+          const tierBonus = placedCells ? 0.54 * (tierWeightedCells / placedCells) : 0;
           const taBonus = taSc && totCells ? ((taCells / totCells >= (1 / 3 - 1e-6)) ? 0.35 : -0.75 * ((1 / 3 - taCells / totCells) * 3)) : 0;
-          return Math.log(uy * spell * weap * open) + wB * Math.log(1 + B) + wC * Math.log(1 + C / Math.max(0.6, uy * 0.55)) + (SYN ? 0.55 * Math.log(1 + SYN) : 0) + setBonus + taBonus - fillerPen - 0.03 * dem; };
+          return Math.log(uy * spell * weap * open) + wB * Math.log(1 + B) + wC * Math.log(1 + C / Math.max(0.6, uy * 0.55)) + (SYN ? 0.55 * Math.log(1 + SYN) : 0) + setBonus + tierBonus + taBonus - stalePen - 0.03 * dem; };
         let sd = (o.seed || 1) * 7919 + 11; const rnd = () => { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; };
         const bo1 = (i) => { if (at[i]) { for (const z of at[i].c) own[z] = -1; at[i] = null; } }, dat = (i, p) => { at[i] = p; for (const z of p.c) own[z] = i; };
         let best = null, bs = -1e9, it = 0, nghiTong = 0; const t00 = performance.now(), vong = Math.max(1, Math.round(o.ms / 3500));
@@ -5312,9 +5356,10 @@ window.__TD_KE = (() => {
         const it = ct?.items?.get(p.item);
         const sid = it ? ct?.setOfItem?.get(it.id) : null;
         if (!sid) continue;
-        const cur = m.get(sid) || { setId: sid, count: 0, maxGp: 0 };
+        const cur = m.get(sid) || { setId: sid, count: 0, gpSum: 0, maxGap: 0 };
         cur.count++;
-        cur.maxGp = Math.max(cur.maxGp, XEP.gradePow(it, cgT));
+        cur.gpSum += XEP.gradePow(it, cgT);
+        cur.maxGap = Math.max(cur.maxGap, XEP.laDb(it) ? 0 : Math.max(0, cgT - XEP.itemCg(it)));
         m.set(sid, cur);
       }
       const list = [];
@@ -5322,9 +5367,12 @@ window.__TD_KE = (() => {
       for (const v of m.values()) {
         if (v.count >= 2) {
           const def = ct?.itemSets?.get(v.setId);
-          list.push({ setId: v.setId, ten: def?.ten || String(v.setId).replace(/^bo\./, ''), count: v.count, maxCount: def?.mon?.length || 3, maxGp: v.maxGp });
-          if (v.count >= 3) setMul *= (1 + 0.20 * v.maxGp);
-          else setMul *= (1 + 0.08 * v.maxGp);
+          const avgGp = v.gpSum / v.count;
+          list.push({ setId: v.setId, ten: def?.ten || String(v.setId).replace(/^bo\./, ''), count: v.count, maxCount: def?.mon?.length || 3, avgGp });
+          if (v.maxGap <= 1) {
+            if (v.count >= 3) setMul *= (1 + 0.18 * avgGp);
+            else setMul *= (1 + 0.06 * avgGp);
+          }
         }
       }
       return { list, setMul };
@@ -5334,6 +5382,22 @@ window.__TD_KE = (() => {
       const setInf = setsOfPlaced(manh, ct, cgT);
       const khacSum = s.khac.reduce((a, x) => a + x[1], 0);
       const khacBal = Math.pow(1 + khacSum / Math.max(1, s.uy), 0.70);
+      let placedCells = 0, tierWeightedCells = 0, staleCnt = 0;
+      const pureHeEval = o?.kieu === 'he' && (he === 'loi' || he === 'phong' || he === 'bang' || (he === 'am' && o?.amMode !== 'u_anh'));
+      const heroIt0 = ct?.items?.get(manh?.[0]?.item);
+      const vk0 = heroIt0?.vu_khi;
+      for (let i = 0; i < (manh || []).length; i++) {
+        const it = ct?.items?.get(manh[i].item);
+        if (!it) continue;
+        const c = XEP.oMon(it);
+        const gap = XEP.laDb(it) ? 0 : Math.max(0, cgT - XEP.itemCg(it));
+        placedCells += c;
+        tierWeightedCells += c * (gap === 0 ? 1 : gap === 1 ? 0.45 : 0);
+        if (i > 0 && !XEP.laDb(it) && (pureHeEval || XEP.moMan(it, vk0) <= 0)) {
+          if ((cgT >= 2 && (it.pham_cap || 1) <= 1) || gap >= 2) staleCnt++;
+        }
+      }
+      const gradeMul = (0.78 + 0.34 * (placedCells ? tierWeightedCells / placedCells : 0)) * Math.pow(0.82, staleCnt);
       if (o && o.taSc) {
         const its = (manh || []).map((m) => ct?.items?.get(m.item)).filter(Boolean);
         let taC = 0, totC = 0, napSum = 0, dotSum = 0, mhCnt = 0, dtSum = 0;
@@ -5349,15 +5413,15 @@ window.__TD_KE = (() => {
         const loopMul = (napSum > 0 && dotSum > 0) ? 1.18 : (napSum > 0 || dotSum > 0) ? 1.05 : 0.9;
         const mhMul = 1 + 0.08 * Math.min(2, mhCnt);
         if (o.taSc === 'ma' && kieu === 'huyet') {
-          return (s.dau / Math.pow(1 + s.hoi, 0.35)) * heroDotMul * taOkMul * loopMul * mhMul * (1 + Math.min(0.25, dtSum * 0.008)) * Math.pow(Math.max(1, s.hp), 0.22);
+          return (s.dau / Math.pow(1 + s.hoi, 0.35)) * heroDotMul * taOkMul * loopMul * mhMul * (1 + Math.min(0.25, dtSum * 0.008)) * Math.pow(Math.max(1, s.hp), 0.22) * gradeMul;
         }
         if (kieu === 'ta') {
-          return (s.uy / Math.pow(1 + s.hoi, 0.45)) * heroDotMul * taOkMul * loopMul * mhMul * setInf.setMul * khacBal;
+          return (s.uy / Math.pow(1 + s.hoi, 0.45)) * heroDotMul * taOkMul * loopMul * mhMul * setInf.setMul * khacBal * gradeMul;
         }
-        if (kieu === 'ben') return (s.uy / Math.sqrt(1 + s.hoi)) * khacBal * setInf.setMul * Math.pow(s.hp, 0.45) * taOkMul * loopMul;
-        return s.dau * heroDotMul * taOkMul * loopMul * setInf.setMul;
+        if (kieu === 'ben') return (s.uy / Math.sqrt(1 + s.hoi)) * khacBal * setInf.setMul * Math.pow(s.hp, 0.45) * taOkMul * loopMul * gradeMul;
+        return s.dau * heroDotMul * taOkMul * loopMul * setInf.setMul * gradeMul;
       }
-      if (kieu === 'ben') return (s.uy / Math.sqrt(1 + s.hoi)) * khacBal * setInf.setMul * Math.pow(s.hp, 0.45);
+      if (kieu === 'ben') return (s.uy / Math.sqrt(1 + s.hoi)) * khacBal * setInf.setMul * Math.pow(s.hp, 0.45) * gradeMul;
       if (o && o.nho) {
         const its = (manh || []).map((m) => ct?.items?.get(m.item)).filter(Boolean);
         const gnCnt = its.filter((it) => XEP.isNhoGioiNgon(it) && XEP.effPow(it, cgT) > 0).length;
@@ -5365,9 +5429,9 @@ window.__TD_KE = (() => {
         const cap3Cnt = its.filter((it) => XEP.isNhoCap3(it)).length;
         const finCnt = its.filter((it) => XEP.isNhoFinisher(it)).length;
         const nhoMul = (1 + 0.14 * Math.min(3, gnCnt)) * (1 + 0.12 * Math.min(2, ckCnt)) * (cap3Cnt ? 1.18 : 1) * (finCnt ? 1.12 : 1) * setInf.setMul;
-        if (kieu === 'ben') return (s.uy / Math.sqrt(1 + s.hoi)) * khacBal * Math.pow(s.hp, 0.45) * nhoMul;
-        if (kieu === 'dau') return s.dau * nhoMul * Math.pow(1 + khacSum / Math.max(1, s.uy), 0.38);
-        return (s.uy / Math.pow(1 + s.hoi, 0.45)) * nhoMul * khacBal;
+        if (kieu === 'ben') return (s.uy / Math.sqrt(1 + s.hoi)) * khacBal * Math.pow(s.hp, 0.45) * nhoMul * gradeMul;
+        if (kieu === 'dau') return s.dau * nhoMul * Math.pow(1 + khacSum / Math.max(1, s.uy), 0.38) * gradeMul;
+        return (s.uy / Math.pow(1 + s.hoi, 0.45)) * nhoMul * khacBal * gradeMul;
       }
       if (kieu === 'he' && (he === 'loi' || he === 'phong' || he === 'bang' || (he === 'am' && o?.amMode !== 'u_anh'))) {
         const its = (manh || []).map((m) => ct?.items?.get(m.item)).filter(Boolean);
@@ -5381,27 +5445,27 @@ window.__TD_KE = (() => {
           const sc = heroIt?.chieu?.scope;
           const aoeMul = sc === 'all' ? 1.24 : sc === 'spread' ? 1.14 : 1;
           const comboMul = (hasSetter && hasDet ? 1.26 : 1) * (hasSb ? 1.07 : 1);
-          return (s.uy / Math.pow(1 + s.hoi, 0.45)) * aoeMul * comboMul * setMul * khacMul;
+          return (s.uy / Math.pow(1 + s.hoi, 0.45)) * aoeMul * comboMul * setMul * khacMul * gradeMul;
         }
         if (he === 'phong') {
           const hasteCnt = its.filter((it) => XEP.isHaste(it) && XEP.effPow(it, cgT) > 0).length;
           const tpSum = its.reduce((a, it) => a + (it.bi_dong?.chi_so?.than_phap || 0), 0);
-          return (s.uy / Math.pow(1 + s.hoi, 0.65)) * (1 + 0.14 * Math.min(2, hasteCnt)) * (1 + Math.min(0.24, tpSum * 0.015)) * setMul * khacMul;
+          return (s.uy / Math.pow(1 + s.hoi, 0.65)) * (1 + 0.14 * Math.min(2, hasteCnt)) * (1 + Math.min(0.24, tpSum * 0.015)) * setMul * khacMul * gradeMul;
         }
         if (he === 'bang') {
           const ctrlCnt = its.filter((it) => XEP.isCtrl(it) && XEP.effPow(it, cgT) > 0 && (XEP.hes(it).includes('bang') || XEP.isChill(it))).length;
           const chillCnt = its.filter((it) => XEP.isChill(it) && XEP.effPow(it, cgT) > 0).length;
-          return (s.uy / Math.pow(1 + s.hoi, 0.5)) * (1 + 0.22 * Math.min(2, ctrlCnt) + 0.07 * Math.min(3, chillCnt)) * setMul * Math.pow(Math.max(1, s.hp), 0.25) * khacMul;
+          return (s.uy / Math.pow(1 + s.hoi, 0.5)) * (1 + 0.22 * Math.min(2, ctrlCnt) + 0.07 * Math.min(3, chillCnt)) * setMul * Math.pow(Math.max(1, s.hp), 0.25) * khacMul * gradeMul;
         }
         if (he === 'am') {
           const decayCnt = its.filter((it) => XEP.isDecay(it) && XEP.effPow(it, cgT) > 0).length;
           const stealCnt = its.filter((it) => XEP.isSteal(it) && XEP.effPow(it, cgT) > 0).length;
           const devConCnt = its.filter((it) => (XEP.isDevour(it) || XEP.isConsume(it)) && XEP.gradePow(it, cgT) >= 0.35).length;
           const honCnt = its.filter((it) => (XEP.isHonAnSet(it) || XEP.isHonAnDet(it)) && XEP.gradePow(it, cgT) >= 0.35).length;
-          return (s.uy / Math.pow(1 + s.hoi, 0.45)) * (1 + 0.16 * Math.min(2, decayCnt) + 0.18 * Math.min(2, stealCnt) + 0.15 * Math.min(2, devConCnt) + 0.10 * Math.min(1, honCnt)) * setMul * Math.pow(Math.max(1, s.hp), 0.30) * khacMul;
+          return (s.uy / Math.pow(1 + s.hoi, 0.45)) * (1 + 0.16 * Math.min(2, decayCnt) + 0.18 * Math.min(2, stealCnt) + 0.15 * Math.min(2, devConCnt) + 0.10 * Math.min(1, honCnt)) * setMul * Math.pow(Math.max(1, s.hp), 0.30) * khacMul * gradeMul;
         }
       }
-      return s.dau * setInf.setMul * Math.pow(1 + khacSum / Math.max(1, s.uy), 0.38);
+      return s.dau * setInf.setMul * Math.pow(1 + khacSum / Math.max(1, s.uy), 0.38) * gradeMul;
     };
 
     // o: { he, cg, co (chỉ đồ đang có), kieu, hero (id), ta, db }
@@ -5445,17 +5509,23 @@ window.__TD_KE = (() => {
         if (!nhoUng.length) return { loi: 'Kho dữ liệu đang chạy chưa có đủ chiêu công Nho đạo (cần bản game 0.3.3 trở lên) hoặc chưa có món Nho đạt cảnh giới đang chọn.' };
         ung = nhoUng;
       }
+      if (!o.co && !o.hero && cgT >= 2) {
+        const ungNoLow = ung.filter((it) => (it.pham_cap || 1) > 1 && Math.max(0, cgT - XEP.itemCg(it)) <= 1);
+        if (ungNoLow.length) ung = ungNoLow;
+        const ungSameTier = ung.filter((it) => XEP.itemCg(it) >= cgT);
+        if (ungSameTier.length >= 2) ung = ungSameTier;
+      }
       if (o.hero) ung = ung.filter((it) => it.id === o.hero);
       ung.sort((a, b) => est(b) - est(a)); ung = ung.slice(0, o.he || o.taSc || o.nho ? 7 : 14);
       if (!ung.length) return { loi: o.hero ? 'Chiêu này không hợp điều kiện đang chọn (cảnh giới, tà công, đồ đang có).' : 'Không có chiêu công nào hợp điều kiện này.' };
       const vm = cgT >= 5 && cgT > nv.canhGioi;
-      const oEval = Object.assign({}, o, { cgT });
+      const oEval = Object.assign({}, o, { cgT, co: !!o.co });
       const thu = async (hero, ms, seed, p0, p1) => {
         let b = null;
         for (const yk of yCua(hero, o.he)) {
           const g = nvGia(ctx, cgT, hero, yk, o.taSc, o.amMode);
           if (b) { const s = soTran(lapLuoi(g.v, b.manh, vm), ct, hero); const d = s ? diemThuc(s, o.kieu, o.he, b.manh, ct, oEval) : -1; if (s && d > b.d) b = { ...b, s, yk, d }; continue; }
-          const r = await XEP.xepQuanh(g.v, ct, hero, { loc, ms, seed, cgT, natal: nv.natal?.item, he: o.he, kieu: o.kieu, taSc: o.taSc, nho: !!o.nho, amMode: o.amMode, ben: o.kieu === 'ben', moY: yk === 'am' && cgT >= 4 && (o.kieu !== 'he' || o.amMode === 'u_anh') ? 0.5 : 0, dung: () => R.dung, tick: (x) => { R.pct = p0 + (p1 - p0) * Math.min(1, x); R.txt = hero.ten; } });
+          const r = await XEP.xepQuanh(g.v, ct, hero, { loc, ms, seed, cgT, co: !!o.co, natal: nv.natal?.item, he: o.he, kieu: o.kieu, taSc: o.taSc, nho: !!o.nho, amMode: o.amMode, ben: o.kieu === 'ben', moY: yk === 'am' && cgT >= 4 && (o.kieu !== 'he' || o.amMode === 'u_anh') ? 0.5 : 0, dung: () => R.dung, tick: (x) => { R.pct = p0 + (p1 - p0) * Math.min(1, x); R.txt = hero.ten; } });
           if (!r) return null;
           const s = soTran(lapLuoi(g.v, r.manh, vm), ct, hero); if (s) b = { hero: hero.id, manh: r.manh, s, yk, d: diemThuc(s, o.kieu, o.he, r.manh, ct, oEval), hoa: g.hoa?.id };
         }
@@ -5503,7 +5573,7 @@ window.__TD_KE = (() => {
         nhoInfo = { cap: capRes.cap, openers: capRes.openers, gnCnt, ckCnt, setCnt };
       }
       const activeSets = setsOfPlaced(b.manh, ct, cgT).list;
-      return { b, nay, L: L.map((x) => [x.hero, x.s.uy, x.s.dau, x.s.hoi]), cg: cgT, sau: cgT > nv.canhGioi, taSc: o.taSc || null, taInfo, nho: !!o.nho, nhoInfo, amMode: o.amMode || null, activeSets, nam: Math.floor(ctx.run.nam), mo: nv.kinhMach.trangThai.filter((t) => t === 'thong').length };
+      return { ver: 275, b, nay, L: L.map((x) => [x.hero, x.s.uy, x.s.dau, x.s.hoi]), cg: cgT, sau: cgT > nv.canhGioi, taSc: o.taSc || null, taInfo, nho: !!o.nho, nhoInfo, amMode: o.amMode || null, activeSets, nam: Math.floor(ctx.run.nam), mo: nv.kinhMach.trangThai.filter((t) => t === 'thong').length };
     };
 
     const veLuoi = (ctx, kq) => {
@@ -5549,7 +5619,7 @@ window.__TD_KE = (() => {
               : [['dau', '⚡ Một đòn hạ gục'], ['ben', '🛡 Đánh dài, chắc máu']];
       root.append(chips('Lối đánh', kieuOpts, (v) => v === o.kieu, (v) => set(kieuKey, v)));
       root.append(chips('Cho phép thêm (bấm để bật / tắt)', taSc ? [['xDb', '🌟 Di bảo Nghịch Thiên chưa có']] : [['xTa', '☠ Công pháp tà'], ['xDb', '🌟 Di bảo Nghịch Thiên chưa có']], (v) => !!O[v], (v) => set(v, !O[v])));
-      XL.root = root; const key = khoaXep(ctx, o), lkKey = XEP_LOCK.keyOf(ctx, o), locked = XEP_LOCK.get(lkKey), kq = locked || xepLuu()[key], dang = XL.run && XL.run.key === key; const tt = el('div', S.sub);
+      XL.root = root; const key = khoaXep(ctx, o), lkKey = XEP_LOCK.keyOf(ctx, o), locked = XEP_LOCK.get(lkKey), rawLuu = xepLuu()[key], kq = locked || (rawLuu && rawLuu.ver >= 275 ? rawLuu : null), dang = XL.run && XL.run.key === key; const tt = el('div', S.sub);
       const batDau = () => {
         if (XL.run) { toast('Đang xếp một lưới khác, chờ xong hoặc bấm Dừng ở lưới đó.'); return; }
         const R = XL.run = { key, pct: 0, txt: '', dung: false };
@@ -17023,6 +17093,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'⚙ 2.7.5: Sửa dứt điểm lỗi Bộ xếp lưới (XEP) chọn nhầm đồ phẩm thấp/Hoàng/Phàm ở Trúc Cơ trở lên: ép ưu tiên đồ ngang cảnh giới (Địa phẩm ở Trúc Cơ, Thiên phẩm ở Kết Đan...), chặn rác Phàm/Hoàng khi tính sắm thêm, và chỉ thưởng kích hoạt bộ ngang phẩm hiện tại',
 '⚙ 2.7.4: Nâng cấp toàn diện Bộ xếp lưới (XEP) & Pháp bảo Bản mệnh: (1) Sửa lỗi dồn hết 1 chiêu + nhét mảnh phẩm thấp yếu: giờ tính đúng trần phẩm theo cảnh giới, cân bằng sát thương chiêu phụ cùng phẩm & ưu tiên kích hoạt đủ bộ 2–3 món trên lưới; (2) Gợi ý riêng Pháp bảo Bản mệnh KHÔNG thuộc bộ nào (tránh lắp đồ bộ vào Bản mệnh làm mất hiệu ứng bộ trên kinh mạch); (3) Thêm nút 🔒 Chốt & Khóa lưới này, đồng bộ tự động qua Lưu mây (điện thoại ↔ máy tính) và mã Chép/Dán TDX1',
 '🪙 2.7.3: Thêm công tắc Bật/Tắt 🪙 99.999 Điểm luân hồi (ở Tự động → Luân Hồi ngay màn tạo kiếp mới, Thêm → Cài đặt & Thêm → Tìm Đạo) — tự lưu điểm luân hồi gốc và khôi phục nguyên trạng khi tắt',
 '🌑 2.7.2: Làm lại Build → Dị linh căn → 🌑 Ám theo chuẩn Thực Hồn (Tuyệt hồi · Đoạt linh · Phệ hồn · trụ Vô Nhai Uyên): bộ U Hồn Đoạt Sinh / Mặc Uyên Đoạn Hồn, Cửu Minh Chân Kinh, Huyền Dạ Chân Kinh, Đoạt Phách Thủ, Ám Nguyệt Quyết, Dẫn Hồn Đăng, U Ảnh Mạc; tự xếp chiêu Tuyệt hồi/Hồn ấn → Đoạt linh → Phệ hồn & tối ưu lưới XEP (vẫn giữ nút chuyển nhanh sang U Ảnh sốc đòn đầu thiên Kiếm)',
