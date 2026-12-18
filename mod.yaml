@@ -1,11 +1,15 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.7.3
+version: 2.7.4
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
   Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro dịch chuyển thẳng 0 năm không giới hạn, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.7.4:
+  · ⚙ Nâng cấp toàn diện Bộ xếp lưới (XEP): chấm đúng trần cảnh giới (Bet / oA) để không nhét mảnh phẩm thấp yếu ở Hóa Thần, cân bằng sát thương chiêu phụ cùng phẩm & ưu tiên kích hoạt đủ bộ 2–3 món trên kinh mạch.
+  · 🗡 Gợi ý riêng Pháp bảo Bản mệnh KHÔNG thuộc bộ nào trong Dị linh căn, Nho đạo & XEP (cảnh báo ngay nếu Bản mệnh đang mặc đồ thuộc bộ gây mất kích hoạt bộ).
+  · 🔒 Thêm nút Chốt & Khóa lưới này: giữ nguyên cách xếp bạn đã ưng, tự đồng bộ qua Lưu mây (điện thoại ↔ máy tính) và hỗ trợ 📋 Chép / 📥 Dán mã khóa TDX1.
   🆕 2.7.3:
   · 🪙 Thêm công tắc Bật/Tắt 🪙 VIP · 99.999 Điểm luân hồi (tại Tự động → Luân Hồi ngay màn tạo kiếp mới, Thêm → Cài đặt và Thêm → Tìm Đạo): bật lên tự nâng & giữ 99.999 điểm luân hồi để mở khóa / chọn Thiên Mệnh thoải mái; tự lưu điểm gốc và khôi phục nguyên trạng khi tắt.
   🆕 2.7.2:

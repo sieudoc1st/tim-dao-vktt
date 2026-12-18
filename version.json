@@ -1,15 +1,17 @@
 {
   "id": "tim_dao",
-  "ver": "2.7.3",
-  "ghi": "Them cong tac bat/tat 99.999 Diem luan hoi tao kiep moi",
+  "ver": "2.7.4",
+  "ghi": "Nang cap XEP (can bang chieu phu cung pham + uu tien kich bo 3 mon), goi y Ban menh khong thuoc bo & Khoa luoi dong bo Luu may",
   "moi": [
-    "🪙 Thêm công tắc Bật/Tắt 🪙 VIP · 99.999 Điểm luân hồi (tại Tự động → Luân Hồi ngay màn tạo kiếp mới, Thêm → Cài đặt và Thêm → Tìm Đạo): bật lên tự nâng & giữ 99.999 điểm luân hồi để mở khóa / chọn Thiên Mệnh thoải mái; tự lưu điểm gốc và khôi phục nguyên trạng khi tắt."
+    "⚙ Nâng cấp toàn diện Bộ xếp lưới (XEP): chấm đúng trần cảnh giới (Bet / oA) để không nhét mảnh phẩm thấp yếu ở Hóa Thần, cân bằng sát thương chiêu phụ cùng phẩm & ưu tiên kích hoạt đủ bộ 2–3 món trên kinh mạch.",
+    "🗡 Gợi ý riêng Pháp bảo Bản mệnh KHÔNG thuộc bộ nào trong Dị linh căn, Nho đạo & XEP (cảnh báo ngay nếu Bản mệnh đang mặc đồ thuộc bộ gây mất kích hoạt bộ).",
+    "🔒 Thêm nút Chốt & Khóa lưới này: giữ nguyên cách xếp bạn đã ưng, tự đồng bộ qua Lưu mây (điện thoại ↔ máy tính) và hỗ trợ 📋 Chép / 📥 Dán mã khóa TDX1."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "lRjhSHlfy4lvCj6z2hbwt/A+oghu2VCMykxtcQ4VadE=",
-    "mod.yaml": "4nPx+yhyELkTgm7esVLXFz/sU/v6uZd6eultwwhtIWc=",
+    "main.js": "MDEgPDE8AQjGZcdhOlGecTrwx3c5jnBY6VgGijxKwJY=",
+    "mod.yaml": "fiq6idJ07ICbVy8Q/6TfDVkyGYiUI4tWos84/D5fhU8=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +19,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-18T02:36:21.839Z"
+  "updatedAt": "2026-12-18T03:23:00.618Z"
 }
