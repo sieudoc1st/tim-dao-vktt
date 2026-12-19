@@ -1,4 +1,4 @@
-// Tìm Đạo 2.7.8 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.7.9 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.7.8';
+  const VER = '2.7.9';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -2533,6 +2533,9 @@ window.__TD_KE = (() => {
     for (const nc of Object.values(run.noiChon || {})) {
       if (nc && nc.chuNhan === 'nguoi_choi' && nc.dongPhu?.kho) total += nc.dongPhu.kho[itemId] || 0;
     }
+    for (const st of Object.values(run.admin || {})) {
+      if (st && st.role === 'head' && st.seatCave?.kho) total += st.seatCave.kho[itemId] || 0;
+    }
     return total;
   };
   const findEncInRun = (run, encId, destSlot) => {
@@ -3430,6 +3433,11 @@ window.__TD_KE = (() => {
     for (const nc of Object.values(run.noiChon || {})) {
       if (nc && nc.chuNhan === 'nguoi_choi' && nc.dongPhu?.kho) {
         for (const [id, n] of Object.entries(nc.dongPhu.kho)) if (n > 0) counts.set(id, (counts.get(id) || 0) + n);
+      }
+    }
+    for (const st of Object.values(run.admin || {})) {
+      if (st && st.role === 'head' && st.seatCave?.kho) {
+        for (const [id, n] of Object.entries(st.seatCave.kho)) if (n > 0) counts.set(id, (counts.get(id) || 0) + n);
       }
     }
     const xpOfItem = (it) => {
@@ -12813,8 +12821,8 @@ if (!batDau && e.slot && (safe(() => goiYTruyenTong(ctx, e.slot, e.hen), null) |
 notify(e.loai === 'the_cuc' ? 'thecuc' : 'hen', 'hen|' + (e.key || e.ten + e.slot) + '|' + Math.floor(e.hen), ({ hen: 'Hẹn', the_cuc: 'Thế cục', co_duyen: 'Cơ duyên', bi_canh: 'Bí cảnh' }[e.loai] ? { hen: 'Hẹn', the_cuc: 'Thế cục', co_duyen: 'Cơ duyên', bi_canh: 'Bí cảnh' }[e.loai] + ': ' : 'Sắp tới: ') + e.ten, (e.slot ? placeName(ctx, e.slot) + ' · ' : '') + conNua(e.hen, nam), { slot: e.slot, open: ['tl', 'mt'], het: e.hen, lv: e.slot && (e.loai === 'co_duyen' || /bảo vật|xuất thế|dị bảo/i.test(String(e.ten))) ? 'do' : undefined, vuot: 1, ct: henCt(ctx, e, nam) }); }
 HOP_KK = KK.size; if (KK.size) for (const x of notiList()) if (KK.has(x.k)) x.gone = true;
 if (run.tongMon?.slot) for (const x of notiList()) if (/tuyen_do|tuyển đồ|chiêu thu đệ tử/i.test(String(x.k) + ' ' + String(x.t))) x.gone = true;
-for (const [slot, v] of Object.entries(run.noiChon || {})) if (v && v.chuNhan === 'nguoi_choi' && v.dongPhu) { const ripe = (v.dongPhu.linhDien || []).filter((cr) => cr.chinNam <= nam);
-if (ripe.length) notify('chin', 'chin|' + slot, 'Linh dược đã chín', (/^Động phủ/i.test(v.tenMoi || placeName(ctx, slot)) ? '' : 'Động phủ ') + (v.tenMoi || placeName(ctx, slot)) + ': ' + [...new Set(ripe.map((cr) => itemName(ctx, cr.item)))].join(', ') + ' · về thu kẻo lỡ', { slot, open: ['tl', 'dp'], ct: ripe.map((cr, i) => 'Ô ' + (i + 1) + ': ' + itemName(ctx, cr.item) + ' · chín từ năm ' + Math.floor(cr.chinNam)).concat(diMat(travelY(ctx, slot)) ? ['Đường về: ' + diMat(travelY(ctx, slot)) + '.'] : []) }); }
+for (const cv of allOwnCaves(ctx)) { if (!cv.dp) continue; const slot = cv.slot; const ripe = (cv.dp.linhDien || []).filter((cr) => cr.chinNam <= nam);
+if (ripe.length) notify('chin', 'chin|' + slot, 'Linh dược đã chín', cv.icon + ' ' + cv.ten + ': ' + [...new Set(ripe.map((cr) => itemName(ctx, cr.item)))].join(', ') + ' · về thu hoặc dùng VIP', { slot, open: ['tl', 'dp'], ct: ripe.map((cr, i) => 'Ô ' + (i + 1) + ': ' + itemName(ctx, cr.item) + ' · chín từ năm ' + Math.floor(cr.chinNam)).concat(diMat(travelY(ctx, slot)) ? ['Đường về: ' + diMat(travelY(ctx, slot)) + '.'] : []) }); }
 for (const c of thuCuuDs(ctx)) notify('dl', 'cuu|' + c.k, '💞 ' + c.viec + (c.ten ? ': ' + c.ten : '') + ' ở ' + c.noi, [conNua(c.het, nam, 'hết hạn'), diMat(c.ty)].filter(Boolean).join(' · '), { slot: c.slot, het: c.het, noi: [{ slot: c.slot, enc: c.enc }], ct: ['Thư có hạn: lỡ hạn thì có hậu quả (người gửi bị thương, mất đồ, oán đạo hữu…).', 'Hạn: năm ' + Math.floor(c.het) + '.', c.ty !== null && c.ty !== undefined ? 'Đường đi: ' + diMat(c.ty) + (nam + c.ty <= c.het ? ' · kịp tới' : ' · đi thường không kịp') + '.' : ''].filter(Boolean) });
 if (!missing('dibao').length) for (const r of buildRelics(ctx)) { if (r.have) continue;
 for (const p of r.places) { if (!p.known && (!CFG.heLo || p.st === 'khoa')) continue; const where = placeName(ctx, p.slot); const k = 'rel|' + p.enc; const o = { slot: p.slot, open: ['tim', 'db'] };
@@ -13147,7 +13155,193 @@ safe(() => v.redraw(true));
 }
 };
 const rebuildAll = () => { for (const v of [...LIVE]) { if (!v.root.isConnected) { LIVE.delete(v); continue; } const h = v.root.parentElement; LIVE.delete(v); if (WIN.el && WIN.el.contains(v.root)) continue; v.root.remove(); if (h) render(h); } if (WIN.el) WIN.open(); };
-const ownDongPhu = (ctx) => !!ctx && Object.values(ctx.run.noiChon || {}).some((v) => v && v.chuNhan === 'nguoi_choi' && v.dongPhu);
+
+  // ════════ v2.7.9 (0.3.4): Động phủ trụ sở (Tông môn / Gia tộc), Sơn trang & Săn Đệ Tử Thiên Tài ════════
+  const estMod = () => C('progress/estate') || {};
+  const seatCaveMod = () => C('progress/seat_cave') || {};
+  const adminSeatMod = () => C('admin/seat_cave') || {};
+  const selfSectMod = () => C('admin/self_sect') || {};
+  const poachMod = () => C('admin/poach') || {};
+  const EST_CHORE_LABEL = { water: 'Tưới linh tuyền', pests: 'Đuổi sâu', ginseng: 'Bắt sâm oa', grain: 'Rắc linh cốc', leaves: 'Vớt lá ao' };
+  const EST_CHORE_ICON = { water: '💧', pests: '🐛', ginseng: '🐇', grain: '🌾', leaves: '🍃' };
+  const PHAM_CHAT_RANK = { thien_kieu: 5, thien_tai: 4, kha: 3, pham: 2, kem: 1, vo: 0 };
+  const PHAM_CHAT_LABEL = {
+    thien_kieu: '🌟 Thiên kiêu (×8)',
+    thien_tai: '✨ Thiên tài (×6)',
+    kha: '💎 Khá (×3)',
+    pham: 'Thường (×1)',
+    kem: 'Kém',
+    vo: 'Phàm nhân',
+  };
+  const allOwnCaves = (ctx) => {
+    const run = ctx?.run;
+    if (!run) return [];
+    const out = [];
+    const seen = new Set();
+    for (const [slot, v] of Object.entries(run.noiChon || {})) {
+      if (!v || v.chuNhan !== 'nguoi_choi' || !v.dongPhu) continue;
+      seen.add(slot);
+      out.push({
+        slot,
+        dp: v.dongPhu,
+        ten: v.tenMoi || placeName(ctx, slot),
+        kind: 'cave',
+        icon: '🏠',
+        adminKey: null,
+        needsInit: false,
+      });
+    }
+    const SC = seatCaveMod();
+    const ASC = adminSeatMod();
+    for (const [key, st] of Object.entries(run.admin || {})) {
+      if (!st || st.role !== 'head' || st.kind === 'tribe') continue;
+      const slot = st.seatSlot
+        || safe(() => ASC.seatSlotOf && ASC.seatSlotOf(run, key, st), null)
+        || run.factionOverlay?.[key]?.slot
+        || key;
+      if (!slot) continue;
+      if (seen.has(slot)) {
+        const ex = out.find((x) => x.slot === slot);
+        if (ex && !ex.adminKey) ex.adminKey = key;
+        continue;
+      }
+      seen.add(slot);
+      const dp = st.seatCave || safe(() => SC.seatCaveAt && SC.seatCaveAt(run, slot), null) || null;
+      const facName = run.factionOverlay?.[key]?.name
+        || safe(() => ctx.world?.diaDanh?.(key)?.ten, null)
+        || placeName(ctx, slot);
+      const isClan = st.kind === 'clan';
+      out.push({
+        slot,
+        dp,
+        ten: facName + (isClan ? ' (Gia tộc)' : ' (Tông môn)'),
+        kind: isClan ? 'clan' : 'sect',
+        icon: isClan ? '🏛' : '🏯',
+        adminKey: key,
+        needsInit: !dp,
+      });
+    }
+    const extraSlots = safe(() => SC.seatCaveSlots && SC.seatCaveSlots(run), []) || [];
+    for (const slot of extraSlots) {
+      if (!slot || seen.has(slot)) continue;
+      const dp = safe(() => SC.seatCaveAt && SC.seatCaveAt(run, slot), null) || null;
+      if (!dp) continue;
+      seen.add(slot);
+      out.push({
+        slot,
+        dp,
+        ten: placeName(ctx, slot) + ' (Trụ sở)',
+        kind: 'sect',
+        icon: '🏯',
+        adminKey: null,
+        needsInit: false,
+      });
+    }
+    return out;
+  };
+  const scanTalentDisciples = (ctx, opts) => {
+    const o = opts || {};
+    const run = ctx?.run;
+    const nv = run?.nhanVat;
+    if (!run || !nv || !run.npc) {
+      return { head: null, clanHead: null, list: [], readyCount: 0, needHcCount: 0, totalGenius: 0, elder: null };
+    }
+    const SS = selfSectMod();
+    const PM = poachMod();
+    const head = safe(() => SS.selfHead && SS.selfHead(ctx), null) || null;
+    const headPlaceId = head ? (safe(() => run.factionOverlay?.[head.key]?.id, null) || head.key) : null;
+    const clanEntry = Object.entries(run.admin || {}).find(([, st]) => st && st.role === 'head' && st.kind === 'clan') || null;
+    const clanHead = clanEntry ? { key: clanEntry[0], st: clanEntry[1] } : null;
+    const tier = o.tier || 'genius'; // 'genius' | 'kieu' | 'kha'
+    const source = o.source || 'all'; // 'all' | 'tantu' | 'poach'
+    const seenOnly = !!o.seenOnly;
+    const lowerRealmOnly = !!o.lowerRealmOnly;
+    const npcApi = safe(() => window.__TD_API && window.__TD_API.npc, null);
+    const nam = Number(run.nam) || 0;
+    const myCg = Number(nv.canhGioi) || 0;
+    const list = [];
+    let readyCount = 0;
+    let needHcCount = 0;
+    let totalGenius = 0;
+    for (const [id, n] of Object.entries(run.npc)) {
+      if (!n || n.song === false) continue;
+      if (head && headPlaceId && (n.theLuc === headPlaceId || n.theLuc === head.key)) continue;
+      const pc = n.phamChat || 'vo';
+      const rk = PHAM_CHAT_RANK[pc] ?? 0;
+      if (rk >= 4) totalGenius++;
+      if (tier === 'kieu' && pc !== 'thien_kieu') continue;
+      if (tier === 'genius' && rk < 4) continue;
+      if (tier === 'kha' && rk < 3) continue;
+      if (seenOnly && n.chuaGap) continue;
+      const isOwn = safe(() => SS.isOwnPerson && SS.isOwnPerson(n), n.master === 'player' || (Array.isArray(n.parents) && n.parents.includes('player')));
+      const foreignKey = safe(() => (PM.foreignHome ? PM.foreignHome(ctx, n) : undefined), undefined);
+      const isForeign = foreignKey !== undefined ? !!foreignKey : (!!n.theLuc && !n.seat);
+      if (source === 'tantu' && isForeign) continue;
+      if (source === 'poach' && !isForeign) continue;
+      const cgTooHigh = (Number(n.canhGioi) || 0) >= myCg && !isOwn;
+      if (lowerRealmOnly && cgTooHigh) continue;
+      const block = head
+        ? (typeof SS.inviteBlock === 'function' ? safe(() => SS.inviteBlock(ctx, id), null) : null)
+        : 'Chưa đứng đầu tông môn tự lập';
+      const rawChance = typeof SS.inviteChance === 'function' ? safe(() => SS.inviteChance(n), null) : (isOwn ? 1 : Math.max(0, Math.min(1, 0.3 + ((Number(n.haoCam) || 0) - 50) / 100)));
+      const poachPen = (head && isForeign && !isOwn && typeof PM.poachPenalty === 'function')
+        ? (safe(() => PM.poachPenalty(ctx, head.key, foreignKey), 0) || 0)
+        : 0;
+      const effChance = typeof rawChance === 'number' ? Math.max(0, Math.min(1, rawChance - poachPen)) : null;
+      const isFriend = ['bang_huu', 'tri_ky', 'ket_nghia'].includes(n.danhPhan || '');
+      const needHc = isOwn ? 0 : (isForeign ? (isFriend ? 0 : 70) : 50);
+      const curHc = Number(n.haoCam) || 0;
+      const hcGap = Math.max(0, needHc - curHc);
+      const canInviteNow = !!head && !block;
+      if (canInviteNow) readyCount++;
+      else if (head && !cgTooHigh && hcGap > 0) needHcCount++;
+      const tr = npcApi && npcApi.track ? safe(() => npcApi.track(ctx, id, n), null) : null;
+      const facName = isForeign
+        ? (safe(() => ctx.world?.diaDanh?.(foreignKey || n.theLuc)?.ten, null) || run.factionOverlay?.[foreignKey || n.theLuc]?.name || n.theLuc || 'Tông khác')
+        : (n.theLuc ? (safe(() => ctx.world?.diaDanh?.(n.theLuc)?.ten, null) || n.theLuc) : 'Tán tu');
+      list.push({
+        id,
+        n,
+        ten: n.ten || id,
+        pc,
+        pcRank: rk,
+        pcLabel: PHAM_CHAT_LABEL[pc] || pc,
+        cg: Number(n.canhGioi) || 0,
+        tuoi: typeof n.namSinh === 'number' ? Math.max(0, Math.floor(nam - n.namSinh)) : null,
+        isOwn,
+        isForeign,
+        foreignKey: foreignKey || null,
+        facName,
+        curHc,
+        needHc,
+        hcGap,
+        canInviteNow,
+        cgTooHigh,
+        block: block || null,
+        effChance,
+        chuaGap: !!n.chuaGap,
+        track: tr,
+      });
+    }
+    list.sort((a, b) => {
+      const pa = a.canInviteNow ? 0 : a.cgTooHigh ? 2 : 1;
+      const pb = b.canInviteNow ? 0 : b.cgTooHigh ? 2 : 1;
+      if (pa !== pb) return pa - pb;
+      if (b.pcRank !== a.pcRank) return b.pcRank - a.pcRank;
+      if ((a.isForeign ? 1 : 0) !== (b.isForeign ? 1 : 0)) return (a.isForeign ? 1 : 0) - (b.isForeign ? 1 : 0);
+      if (a.hcGap !== b.hcGap) return a.hcGap - b.hcGap;
+      return (a.track?.ty ?? 999) - (b.track?.ty ?? 999);
+    });
+    const elder = head ? {
+      vacant: safe(() => SS.vacantElderCount && SS.vacantElderCount(ctx, head.key), 0) || 0,
+      block: safe(() => SS.recruitBlock && SS.recruitBlock(ctx, head.key, head.st), null) || null,
+      cost: safe(() => SS.recruitCost && SS.recruitCost(ctx, head.key), 0) || 0,
+      candidates: safe(() => SS.recruitCandidates && SS.recruitCandidates(ctx, head.key), []) || [],
+      policyRecruit: safe(() => head.st?.policies?.recruit ?? null, null),
+    } : null;
+    return { head, clanHead, list, readyCount, needHcCount, totalGenius, elder };
+  };
+  const ownDongPhu = (ctx) => !!ctx && allOwnCaves(ctx).length > 0;
 const ownPhapBao = (ctx) => !!ctx && (!!ctx.run.nhanVat.natal || Object.keys(ctx.run.nhanVat.tuiDo || {}).some((id) => safe(() => ctx.content.items.get(id)?.loai === 'phap_khi', false)));
 const ownPet = (ctx) => !!ctx && ((ctx.run.nhanVat.familiars || []).length > 0 || Object.keys(ctx.run.nhanVat.tuiDo || {}).some((id) => safe(() => ctx.content.items.get(id)?.loai === 'trung_thu', false)));
 const ownSect = (ctx) => !!ctx && !!safe(() => G().tongMonView && G().tongMonView(), null);
@@ -14380,11 +14574,11 @@ return { id: x.id, n, stone, ten: x.it.ten }; }
 function choAn(f, k) { const PT = C('familiar/pet'); const GR = C('familiar/growth'); const FM = C('familiar/familiar');
 return G().familiarAct((T) => { const w = safe(() => FM.findFamiliar(T.run.nhanVat, f.id), null) || (T.run.nhanVat.familiars || []).find((y) => y.id === f.id); if (!w) return 'Không thấy con này';
 return w.kind === 'linh_thu' && PT.feedPet ? PT.feedPet(T, w, k.id, k.n)?.error : GR.feedFamiliar(T, w, k.id, k.n); }); }
-function thuDien(ctx) { const v = ctx.run.noiChon?.[ctx.run.viTri]; if (!v || v.chuNhan !== 'nguoi_choi' || !v.dongPhu) return 'Phải đứng ở động phủ mới thu được';
-if (!(v.dongPhu.linhDien || []).some((c) => c.chinNam <= ctx.run.nam)) return 'Chưa có cây chín'; try { G().harvestHerbs(); return null; } catch (e) { return String((e && e.message) || e); } }
+function thuDien(ctx) { const cv = allOwnCaves(ctx).find((x) => x.slot === ctx.run.viTri); if (!cv || !cv.dp) return 'Phải đứng ở động phủ mới thu được';
+if (!(cv.dp.linhDien || []).some((c) => c.chinNam <= ctx.run.nam)) return 'Chưa có cây chín'; try { G().harvestHerbs(); return null; } catch (e) { return String((e && e.message) || e); } }
 let TU_LAM_T = 0;
 function tuLamKhiRanh(ctx) { if (!(CFG.tuThu || CFG.tuAn) || !ranhViec(ctx) || AUTO.on || Date.now() - TU_LAM_T < 4000) return; TU_LAM_T = Date.now();
-if (CFG.tuThu) { const v = ctx.run.noiChon?.[ctx.run.viTri]; if (v && v.chuNhan === 'nguoi_choi' && v.dongPhu && (v.dongPhu.linhDien || []).some((c) => c.chinNam <= ctx.run.nam)) { const e = thuDien(ctx); act('tự thu linh điền' + (e ? ': ' + e : '')); if (!e) toast('🌾 Đã tự thu linh điền'); return; } }
+if (CFG.tuThu) { const cv = allOwnCaves(ctx).find((x) => x.slot === ctx.run.viTri); if (cv && cv.dp && (cv.dp.linhDien || []).some((c) => c.chinNam <= ctx.run.nam)) { const e = thuDien(ctx); act('tự thu linh điền' + (e ? ': ' + e : '')); if (!e) toast('🌾 Đã tự thu linh điền'); return; } }
 if (CFG.tuAn) { const cam = lieuCam(ctx); for (const f of ctx.run.nhanVat.familiars || []) { const k = keHoachAn(ctx, f, cam); if (!k.id) continue; const e = safe(() => choAn(f, k), 'lỗi'); act('tự cho ' + (f.ten || 'linh thú') + ' ăn ' + k.ten + ' ×' + k.n + (e ? ': ' + e : '')); if (!e) toast('🍖 ' + (f.ten || 'Linh thú') + ' ăn ' + k.ten + ' ×' + k.n); return; } } }
 let NL_CAM = null;
 const EV_API = {};
@@ -14543,18 +14737,25 @@ const c = card(String(v.ten || '').replace(/[\u0002\u0003]/g, ''), th + (en ? '\
     if (safe(() => TT.state().saveLock, null)) return 'Game đang khóa lưu, tạm không thao tác Động phủ VIP';
     const g = G();
     if (!g || typeof g.actKinhMach !== 'function') return 'Bản game thiếu hàm thao tác động phủ';
+    const DP = dpMod();
+    const SC = seatCaveMod();
+    const ASC = adminSeatMod();
     let actErr = null;
     let ran = false;
     g.actKinhMach((tx) => {
       const nc = tx.run.noiChon?.[dpSlot];
-      if (!nc || nc.chuNhan !== 'nguoi_choi' || !nc.dongPhu) {
+      let dp = (nc && nc.chuNhan === 'nguoi_choi' && nc.dongPhu) ? nc.dongPhu : null;
+      if (!dp && DP.dongPhuTai) dp = safe(() => DP.dongPhuTai(tx, dpSlot), null) || null;
+      if (!dp && SC.seatCaveAt) dp = safe(() => SC.seatCaveAt(tx.run, dpSlot), null) || null;
+      if (!dp && ASC.ensureSeatCave) dp = safe(() => ASC.ensureSeatCave(tx, dpSlot), null) || null;
+      if (!dp) {
         actErr = 'Không tìm thấy động phủ của bạn';
         return actErr;
       }
       const saved = tx.run.viTri;
       if (saved !== dpSlot) tx.run.viTri = dpSlot;
       try {
-        const res = actFn(tx);
+        const res = actFn(tx, dp);
         if (typeof res === 'string' && res) {
           actErr = res;
           return actErr;
@@ -14583,8 +14784,7 @@ const c = card(String(v.ten || '').replace(/[\u0002\u0003]/g, ''), th + (en ? '\
     const DP = dpMod();
     if (!DP.thuHoach || (reSow && !DP.gieoLinhDien)) return { ok: false, msg: '⚠ Bản game thiếu hàm linh điền.' };
     let info = null;
-    const err = vipDongPhuAct(dpSlot, (tx) => {
-      const dp = tx.run.noiChon?.[dpSlot]?.dongPhu;
+    const err = vipDongPhuAct(dpSlot, (tx, dp) => {
       const beforeBeds = (dp?.linhDien || []).length;
       const ripeIds = (dp?.linhDien || []).filter((c) => c.chinNam <= tx.run.nam).map((c) => c.item);
       if (!ripeIds.length) return 'Chưa có cây chín';
@@ -14609,24 +14809,128 @@ const c = card(String(v.ten || '').replace(/[\u0002\u0003]/g, ''), th + (en ? '\
     return { ok: true, msg: '🌾 Đã thu ' + info.beds + ' luống (' + info.harvested + ' cây; chưa gieo lại: ' + (info.sowErr || 'hết luống/thiếu liệu') + ')' };
   };
   const ripeCaves = (ctx) => {
-    if (!ctx?.run?.noiChon) return [];
+    if (!ctx?.run) return [];
     const nam = ctx.run.nam;
     const out = [];
-    for (const [slot, v] of Object.entries(ctx.run.noiChon)) {
-      const crops = v && v.chuNhan === 'nguoi_choi' && v.dongPhu ? (v.dongPhu.linhDien || []) : null;
-      if (!crops || !crops.length) continue;
+    for (const cv of allOwnCaves(ctx)) {
+      if (!cv.dp) continue;
+      const crops = cv.dp.linhDien || [];
+      if (!crops.length) continue;
       const ripe = crops.filter((c) => c.chinNam <= nam);
       if (!ripe.length) continue;
       const counts = new Map();
       for (const cr of ripe) counts.set(cr.item, (counts.get(cr.item) || 0) + 1);
       out.push({
-        slot,
-        ten: v.tenMoi || placeName(ctx, slot),
+        slot: cv.slot,
+        ten: cv.ten,
         count: ripe.length,
         items: [...counts.entries()].map(([id, n]) => itemName(ctx, id) + (n > 1 ? ' ×' + n : '')),
       });
     }
     return out;
+  };
+  const estateReadySummary = (ctx) => {
+    const empty = { herbs: 0, pond: 0, coop: 0, brew: 0, chores: 0, total: 0, caves: [], parts: [] };
+    if (!ctx?.run) return empty;
+    const EST = estMod();
+    const nam = Number(ctx.run.nam) || 0;
+    let herbs = 0; let pond = 0; let coop = 0; let brew = 0; let chores = 0;
+    const caves = [];
+    for (const cv of allOwnCaves(ctx)) {
+      if (!cv.dp) continue;
+      const dp = cv.dp;
+      const cH = (dp.linhDien || []).filter((c) => c && c.chinNam <= nam).length;
+      const cP = (dp.pond || []).reduce((t, p) => t + (p && p.nest > 0 ? p.nest : 0), 0);
+      const cC = (dp.coop || []).reduce((t, p) => t + (p && p.nest > 0 ? p.nest : 0), 0);
+      const cB = (dp.brew || []).filter((b) => b && (EST.brewReady ? EST.brewReady(b, nam) : (nam >= (b.readyAt ?? Infinity) - 1e-9))).length;
+      const cCh = EST.choresOf ? (safe(() => EST.choresOf(ctx.run, dp), []) || []).length : 0;
+      const cTot = cH + cP + cC + cB + cCh;
+      if (cTot > 0) {
+        caves.push({ slot: cv.slot, ten: cv.ten, icon: cv.icon, herbs: cH, pond: cP, coop: cC, brew: cB, chores: cCh, total: cTot });
+        herbs += cH; pond += cP; coop += cC; brew += cB; chores += cCh;
+      }
+    }
+    const parts = [
+      herbs ? herbs + ' linh điền' : '',
+      pond ? pond + ' cá' : '',
+      coop ? coop + ' cầm' : '',
+      brew ? brew + ' ủ chế' : '',
+      chores ? chores + ' việc mùa' : '',
+    ].filter(Boolean);
+    return { herbs, pond, coop, brew, chores, total: herbs + pond + coop + brew + chores, caves, parts };
+  };
+  const thuVaLoSonTrangVip = (reSow = true) => {
+    const ctx = ctxNow();
+    if (!ctx?.run) return { ok: false, msg: 'Chưa vào kiếp chơi', counts: { chores: 0, herbs: 0, sowed: 0, pond: 0, coop: 0, brew: 0 } };
+    const DP = dpMod();
+    const EST = estMod();
+    const counts = { chores: 0, herbs: 0, sowed: 0, pond: 0, coop: 0, brew: 0 };
+    const errs = [];
+    for (const cv of allOwnCaves(ctx)) {
+      if (!cv.dp) continue;
+      const err = vipDongPhuAct(cv.slot, (tx, dp) => {
+        let did = 0;
+        if (EST.doChore && EST.choresOf) {
+          let guard = 12;
+          while (guard-- > 0) {
+            const list = safe(() => EST.choresOf(tx.run, dp), []) || [];
+            if (!list.length) break;
+            const e = EST.doChore(tx, 0);
+            if (e) break;
+            counts.chores++; did++;
+          }
+        }
+        const ripeIds = (dp.linhDien || []).filter((c) => c && c.chinNam <= tx.run.nam).map((c) => c.item);
+        if (ripeIds.length && DP.thuHoach) {
+          const h = DP.thuHoach(tx);
+          if (h > 0) {
+            counts.herbs += h; did++;
+            if (reSow && DP.gieoLinhDien) {
+              for (const id of ripeIds) {
+                const e = DP.gieoLinhDien(tx, id);
+                if (e) break;
+                counts.sowed++;
+              }
+            }
+          }
+        }
+        if (EST.collectPen) {
+          for (const zone of ['pond', 'coop']) {
+            const pens = dp[zone] || [];
+            for (let i = 0; i < pens.length; i++) {
+              const p = pens[i];
+              if (!p || !(p.nest > 0)) continue;
+              const n = p.nest;
+              const e = EST.collectPen(tx, zone, i);
+              if (!e) { counts[zone] += n; did++; }
+            }
+          }
+        }
+        if (EST.collectBrew) {
+          const brews = dp.brew || [];
+          for (let i = 0; i < brews.length; i++) {
+            const b = brews[i];
+            if (!b) continue;
+            const rdy = EST.brewReady ? EST.brewReady(b, tx.run.nam) : (tx.run.nam >= (b.readyAt ?? Infinity) - 1e-9);
+            if (!rdy) continue;
+            const e = EST.collectBrew(tx, i);
+            if (!e) { counts.brew++; did++; }
+          }
+        }
+        return did > 0 ? null : 'Không có gì sẵn sàng';
+      });
+      if (err && err !== 'Không có gì sẵn sàng') errs.push(cv.ten + ': ' + err);
+    }
+    const parts = [
+      counts.chores ? counts.chores + ' việc mùa' : '',
+      counts.herbs ? counts.herbs + ' linh dược' + (counts.sowed ? ' (gieo lại ' + counts.sowed + ')' : '') : '',
+      counts.pond ? counts.pond + ' cá' : '',
+      counts.coop ? counts.coop + ' sản phẩm cầm' : '',
+      counts.brew ? counts.brew + ' mẻ ủ chế' : '',
+    ].filter(Boolean);
+    refreshLive();
+    if (parts.length) return { ok: true, msg: '✨ Đã lo xong Sơn trang: ' + parts.join(' · '), counts };
+    return { ok: false, msg: errs.length ? '⚠ ' + errs.join(' · ') : 'Chưa có gì cần thu/làm ở Sơn trang.', counts };
   };
   const thuTatCaVip = (reSow = true) => {
     const ctx = ctxNow();
@@ -14992,7 +15296,7 @@ l.setAttribute('data-tip', (MUC_TEN[x.lv] || 'Chưa rõ mức hiểm') + ': màu
 if (ev.length > evN) { const b = btn(evMo ? 'Thu gọn ▴' : 'Xem thêm ' + (Math.min(ev.length, 20) - evN) + ' ▾', () => { OPEN.qd_ev = !evMo; lsSet('open', OPEN); again(); }, 'nut-nho'); a.append(row(b)); } else if (evMo && ev.length > 3) a.append(row(btn('Thu gọn ▴', () => { OPEN.qd_ev = false; lsSet('open', OPEN); again(); }, 'nut-nho')));
 if (evMo && ev.length > 20) a.append(el('div', S.sub, '… còn ' + (ev.length - 20) + ' sự kiện xa hơn.'));
 a.append(nhomT('Tiệm và chỗ bế quan gần'));
-const near = []; for (const [sl] of Object.entries(run.noiChon || {}).filter(([, v]) => v && v.chuNhan === 'nguoi_choi' && v.dongPhu)) near.push(['🏠 Động phủ của bạn', sl]);
+const near = []; for (const cv of allOwnCaves(ctx)) near.push([cv.icon + ' ' + cv.ten, cv.slot]);
 const tmS = run.tongMon?.slot; if (tmS) near.push(['🏯 Tông môn của bạn', tmS]);
 if (!SHOP.idx) { safe(() => buildShopIndex(ctx, () => again())); a.append(el('div', S.sub, '⏳ Đang dò các tiệm đã khám phá…')); }
 else { const seen = new Set(); const sh = []; for (const l of SHOP.idx.values()) for (const x of l) { const k = x.ten + '|' + x.slot; if (seen.has(k)) continue; seen.add(k); sh.push(x); }
@@ -15129,6 +15433,17 @@ a.append(top);
 const du = tv.law?.duty; if (du) a.append(line('📋 Việc tông giao: ' + (du.name || du.kind) + ' ' + (du.done ?? 0) + '/' + (du.need ?? '?') + (du.yearsLeft !== undefined ? ' · còn ' + yrs(du.yearsLeft) : ''), null, du.yearsLeft !== undefined && du.yearsLeft < 1 ? MUC.do : null));
 if (tv.law && tv.law.guilt > 0) a.append(line('⚖ Tội trạng: ' + tv.law.guilt + (tv.law.summonAt ? ' / ' + tv.law.summonAt + ' (đủ thì bị gọi về xử)' : ''), null, MUC.do));
 if (tv.dacAn) a.append(el('div', S.sub, '✨ Đặc ân: ' + tv.dacAn));
+const scout = safe(() => scanTalentDisciples(ctx, { tier: 'genius' }), null);
+if (scout && (scout.head || scout.totalGenius > 0)) {
+  const scLine = scout.head
+    ? 'Đang thấy ' + scout.totalGenius + ' Thiên tài / Thiên kiêu · mời ngay được ' + scout.readyCount + ' người' + (scout.needHcCount ? ' · ' + scout.needHcCount + ' người sắp đủ hảo cảm' : '') + '.'
+    : 'Thế giới có ' + scout.totalGenius + ' Thiên tài / Thiên kiêu để kết giao trước khi lập tông.';
+  a.append(card('🌟 Tuyển đệ tử cho Tông môn', scLine, scout.readyCount > 0 ? 'xanh' : null, btn('🌟 Săn Đệ Tử Thiên Tài', () => {
+    OPEN.nm_tuyen = true; lsSet('open', OPEN);
+    CFG.nhom = 'th'; CFG.sub = CFG.sub || {}; CFG.sub.g_th = 'nm'; saveCfg();
+    if (WIN.el) { for (const l of [...LIVE]) safe(() => l.open && l.open('th', 'nm')); } else WIN.open(null);
+  }, scout.readyCount > 0 ? 'nut-chinh' : 'nut-phu')));
+}
 a.append(el('div', S.sub, 'Số liệu lấy thẳng từ màn Tông môn của game. Lập công tích bằng việc tông giao, nhiệm vụ ở Điện nhiệm vụ, cống nạp.'));
 },
 do(a, ctx, again) {
@@ -15209,25 +15524,69 @@ b.append(kv([
 ['Số chiêu trận', (sh.skills || []).length || null, 'Số chiêu mang vào trận, gồm chiêu gốc và chiêu từ món trên kinh mạch.'],
 ]));
 }, false, 'Tu luyện, đột phá, kháng tâm ma, hộ thể, linh lực, pháp lực…'));
-const dps = Object.entries(run.noiChon || {}).filter(([, v]) => v && v.chuNhan === 'nguoi_choi' && v.dongPhu);
-  if (dps.length) a.append(section('tq_dp', 'Động phủ và linh điền (' + dps.length + ')', (b) => {
-        const DP = dpMod(); const FM = C('progress/formation') || {};
+const dps = allOwnCaves(ctx);
+  if (dps.length) a.append(section('tq_dp', '🏡 Động phủ & Sơn trang (' + dps.length + ')', (b) => {
+        const DP = dpMod(); const FM = C('progress/formation') || {}; const EST = estMod(); const ASC = adminSeatMod();
         const vipCanUse = !!(DP && typeof DP.catKho === 'function' && typeof DP.layKho === 'function' && TT && TT.game && typeof TT.game.actKinhMach === 'function');
-        b.append(batTat('👑 Chế độ VIP: thao tác Động phủ từ xa', () => !!CFG.dpVip, (v2) => { CFG.dpVip = v2; saveCfg(); refreshLive(); }, 'Bật để chuyển đồ Kho ↔ Hành trang, gieo/thu Linh điền, cài/gỡ Trận nhãn & nạp quỹ trận ngay tại đây không cần về động phủ. Tắt sẽ về chế độ chỉ xem như gốc.'));
-        b.append(batTat('🌾 Báo nổi cạnh nút mèo khi linh điền chín (VIP)', () => CFG.dpVipBao !== false, (v2) => { CFG.dpVipBao = v2; saveCfg(); safe(() => DP_PILL.tick(true)); }, 'Bật sẵn khi dùng VIP. Có linh điền chín (lúc đã đóng khung mod) sẽ hiện thẻ nhỏ cạnh nút mèo để bấm Thu & gieo lại nhanh không cần mở lại mod.'));
-        b.append(batTat('Tự thu khi đứng ở động phủ (lúc rảnh)', () => !!CFG.tuThu, (v2) => { CFG.tuThu = v2; }, 'Mặc định tắt. Bật thì mod tự bấm "Thu hết" của game khi bạn đứng ở động phủ, không có trận/sự kiện dở. Túi đầy thì game không thu.'));   // 4.3: 1 nút chung
+        b.append(batTat('👑 Chế độ VIP: thao tác Động phủ & Sơn trang từ xa', () => !!CFG.dpVip, (v2) => { CFG.dpVip = v2; saveCfg(); refreshLive(); }, 'Bật để thao tác cả Động phủ riêng, Tông môn tự mở & Gia tộc tự mở: Kho, Linh điền, Ao cá, Chuồng cầm, Ủ chế rượu/trà, Việc vụ mùa & Trận nhãn ngay từ xa.'));
+        b.append(batTat('🌾 Báo nổi cạnh nút mèo khi Sơn trang sẵn sàng (VIP)', () => CFG.dpVipBao !== false, (v2) => { CFG.dpVipBao = v2; saveCfg(); safe(() => DP_PILL.tick(true)); }, 'Bật sẵn khi dùng VIP. Có linh điền chín, cá/cầm đẻ, mẻ ủ ngấm hoặc việc vụ mùa sẽ hiện thẻ nhỏ cạnh nút mèo để bấm Thu & lo hết 1 chạm.'));
+        b.append(batTat('Tự thu khi đứng ở động phủ (lúc rảnh)', () => !!CFG.tuThu, (v2) => { CFG.tuThu = v2; }, 'Mặc định tắt. Bật thì mod tự bấm "Thu hết" của game khi bạn đứng ở động phủ, không có trận/sự kiện dở. Túi đầy thì game không thu.'));
         const vipOn = !!CFG.dpVip && vipCanUse;
         if (CFG.dpVip && !vipCanUse) b.append(el('div', S.sub, '⚠ Bản game này thiếu hàm động phủ nên tạm chưa thao tác từ xa được.'));
-        for (const [slot, v] of dps) {
-          const dp = v.dongPhu; const crops = dp.linhDien || []; const ty = travelY(ctx, slot);
+        const estSum = estateReadySummary(ctx);
+        if (vipOn && estSum.total > 0) {
+          b.append(row(btn('✨ Thu & lo hết Sơn trang (' + estSum.parts.join(' · ') + ')', () => {
+            const r = thuVaLoSonTrangVip(true);
+            toast(r.msg);
+            if (r.ok) refreshLive();
+          }, 'nut-chinh')));
+        }
+        for (const cv of dps) {
+          const slot = cv.slot;
+          const kDp = 'dp_' + slot; const thu = !!OPEN[kDp + '_thu'];
+          const ty = travelY(ctx, slot);
+          if (cv.needsInit || !cv.dp) {
+            const icCard = card((thu ? '+ ' : '– ') + cv.icon + ' ' + cv.ten + (vipOn ? ' · 👑 VIP' : ''), 'Động phủ trụ sở chưa khởi tạo lần đầu' + (ty !== null ? ' · ' + diMat(ty) : ''), 'vang', goBtn(ctx, slot));
+            if (vipOn) {
+              icCard.append(row(btn('✨ Khởi tạo Động phủ trụ sở ngay', () => {
+                const err = vipDongPhuAct(slot, () => null);
+                toast(err ? '⚠ ' + err : '✨ Đã khởi tạo ' + cv.ten + '!');
+                if (!err) refreshLive();
+              }, 'nut-chinh')));
+            } else {
+              icCard.append(el('div', S.sub, 'Bật 👑 Chế độ VIP ở trên để mở khóa & thao tác từ xa (hoặc ghé trụ sở trong game).'));
+            }
+            b.append(icCard);
+            continue;
+          }
+          const dp = cv.dp; const crops = dp.linhDien || [];
           const ripe = crops.filter((c) => c.chinNam <= run.nam).length;
           const maxBeds = safe(() => DP.fieldBeds(dp), crops.length) || crops.length;
           const maxKho = safe(() => DP.khoSucChua(dp), null);
-          const kDp = 'dp_' + slot; const thu = !!OPEN[kDp + '_thu'];
-          const c = card((thu ? '+ ' : '– ') + (v.tenMoi || placeName(ctx, slot)) + (vipOn ? ' · 👑 VIP' : ''), (ty !== null ? diMat(ty) : '') + (dp.lastVisit ? ' · ghé lần cuối năm ' + Math.floor(dp.lastVisit) : '') + (ripe ? ' · ' + ripe + ' cây chín' : ''), ripe ? 'xanh' : null, goBtn(ctx, slot));
+          const cSub = estSum.caves.find((x) => x.slot === slot);
+          const readyTag = cSub ? ' · ' + cSub.total + ' việc sẵn' : (ripe ? ' · ' + ripe + ' cây chín' : '');
+          const c = card((thu ? '+ ' : '– ') + cv.icon + ' ' + cv.ten + (vipOn ? ' · 👑 VIP' : ''), (ty !== null ? diMat(ty) : '') + (dp.lastVisit ? ' · ghé lần cuối năm ' + Math.floor(dp.lastVisit) : '') + readyTag, (cSub || ripe) ? 'xanh' : null, goBtn(ctx, slot));
           c.style.contentVisibility = 'visible';
           const tt0 = c.firstChild && c.firstChild.querySelector(':scope > div > div'); if (tt0) { tt0.style.cursor = 'pointer'; tt0.onclick = () => { OPEN[kDp + '_thu'] = !thu; lsSet('open', OPEN); act('thu gọn động phủ'); refreshLive(); }; }
           const lines = [];
+          if (cv.adminKey && vipOn && ASC.setCavePaySource) {
+            const stAdm = run.admin?.[cv.adminKey];
+            const curSrc = stAdm?.cavePaySource || 'pocket';
+            const trea = Math.floor(Number(stAdm?.treasury) || 0);
+            lines.push(row(
+              el('span', S.sub + ';font-weight:700', '💰 Chi nâng cấp / khai khu:'),
+              btn('Túi cá nhân', () => {
+                const err = vipDongPhuAct(slot, (tx) => ASC.setCavePaySource(tx, 'pocket'));
+                toast(err ? '⚠ ' + err : 'Đã chuyển sang chi bằng Túi cá nhân');
+                if (!err) refreshLive();
+              }, curSrc === 'pocket' ? 'nut-chinh' : 'nut-nho'),
+              btn('Kho thế lực (' + num(trea) + ')', () => {
+                const err = vipDongPhuAct(slot, (tx) => ASC.setCavePaySource(tx, 'treasury'));
+                toast(err ? '⚠ ' + err : 'Đã chuyển sang chi bằng Kho thế lực');
+                if (!err) refreshLive();
+              }, curSrc === 'treasury' ? 'nut-chinh' : 'nut-nho')
+            ));
+          }
           lines.push(el('div', S.sub, '🌱 Linh điền: ' + crops.length + '/' + maxBeds + ' luống' + (ripe ? ' · ' + ripe + ' đã chín' : '')));
           for (let ci = 0; ci < crops.length; ci++) {
             const cr = crops[ci]; const done = cr.chinNam <= run.nam;
@@ -15269,7 +15628,7 @@ const dps = Object.entries(run.noiChon || {}).filter(([, v]) => v && v.chuNhan =
           if (vipOn && crops.length < maxBeds) {
             const freeBeds = maxBeds - crops.length;
             const herbs = Object.entries(nv.tuiDo || {})
-              .filter(([id, n]) => Number(n) > 0 && ctx.content.items.get(id)?.loai === 'linh_duoc')
+              .filter(([id, n]) => { const it = ctx.content.items.get(id); return Number(n) > 0 && (DP.canSow ? safe(() => DP.canSow(it), false) : (it?.loai === 'linh_duoc' && !(it?.tag || []).some((t) => String(t).startsWith('ca_')))); })
               .map(([id, n]) => ({ id, n: Number(n), it: ctx.content.items.get(id) }))
               .sort((p, q) => (q.it?.pham_cap || 0) - (p.it?.pham_cap || 0) || (q.it?.gia || 0) - (p.it?.gia || 0));
             lines.push(fold('dp_gieo_' + slot, '🌱 Gieo linh dược từ hành trang (' + freeBeds + ' luống trống)', herbs.length ? herbs.length + ' loại linh dược trong túi' : 'Không có linh dược trong túi', (gb) => {
@@ -15517,8 +15876,192 @@ const dps = Object.entries(run.noiChon || {}).filter(([, v]) => v && v.chuNhan =
             }));
           }
 
-          const nc = safe(() => fn('progress/dong_phu', 'upgradeCost')(ctx.content, dp), null); if (nc && nc.cost) lines.push(el('div', S.sub, '⬆ Nâng động phủ: ' + num(nc.cost) + ' linh thạch' + (nc.realm ? ', cần ' + realmName(nc.realm, 0).replace(/ Sơ kỳ$/, '') : '') + (nc.add ? ', thêm ' + nc.add + ' chỗ' : '') + '. Làm ở động phủ.'));
-          if (!thu) c.append(...lines); c.setAttribute('data-tip', 'Linh điền, kho, trận bàn động phủ. Bật 👑 Chế độ VIP ở trên để thao tác ngay từ xa.');
+          // ── Sơn trang 0.3.4: Việc vụ mùa, Ao linh ngư, Chuồng linh cầm, Ủ chế ──
+          if (EST && (EST.choresOf || EST.estateZoneCost)) {
+            const chores = EST.choresOf ? (safe(() => EST.choresOf(run, dp), []) || []) : [];
+            if (chores.length) {
+              const chRow = el('div', 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 6px;border-radius:6px;background:rgba(61,138,74,.09);border:1px solid rgba(61,138,74,.28)');
+              chRow.append(el('span', 'flex:1;min-width:140px;' + F(12.5), '🌿 Việc vụ mùa (' + chores.length + '): ' + chores.map((x) => (EST_CHORE_ICON[x.kind] || '•') + ' ' + (EST_CHORE_LABEL[x.kind] || x.kind)).join(' · ')));
+              if (vipOn && EST.doChore) {
+                chRow.append(btn('✨ Làm hết (' + chores.length + ')', () => {
+                  let done = 0;
+                  const err = vipDongPhuAct(slot, (tx, dpx) => {
+                    let g0 = 12;
+                    while (g0-- > 0 && (safe(() => EST.choresOf(tx.run, dpx), []) || []).length) {
+                      const e = EST.doChore(tx, 0);
+                      if (e) return done ? null : e;
+                      done++;
+                    }
+                    return done ? null : 'Không còn việc vụ mùa';
+                  });
+                  toast(err ? '⚠ ' + err : '🌿 Đã làm xong ' + done + ' việc vụ mùa!');
+                  if (!err) refreshLive();
+                }, 'nut-chinh'));
+              }
+              lines.push(chRow);
+            }
+            for (const [zone, zIcon, zName, emptyLbl, stockLbl] of [
+              ['pond', '🐟', 'Ao linh ngư', 'mặt ao trống', 'Thả cá giống từ túi'],
+              ['coop', '🐓', 'Chuồng linh cầm', 'ô chuồng trống', 'Thả linh cầm từ túi'],
+            ]) {
+              const pens = dp[zone];
+              if (!pens) {
+                const zc = EST.estateZoneCost ? safe(() => EST.estateZoneCost(zone), null) : null;
+                const zTxt = zc ? num(zc.cost) + ' LT · cần ' + realmName(zc.realm || 1, 0).replace(/ Sơ kỳ$/, '') : 'chưa khai';
+                const zBlk = EST.estateZoneBlocked ? safe(() => { const tx = { ...ctx, run: { ...ctx.run, viTri: slot } }; return EST.estateZoneBlocked(tx, zone); }, null) : null;
+                lines.push(line(zIcon + ' ' + zName + ': chưa khai (' + zTxt + ')', vipOn && EST.openEstateZone && !zBlk ? btn('🔓 Khai khu', () => {
+                  const err = vipDongPhuAct(slot, (tx) => EST.openEstateZone(tx, zone));
+                  toast(err ? '⚠ ' + err : zIcon + ' Đã khai ' + zName + '!');
+                  if (!err) refreshLive();
+                }, 'nut-nho') : null, 'var(--muc-nhat)'));
+                continue;
+              }
+              const readySum = pens.reduce((t, p) => t + (p && p.nest > 0 ? p.nest : 0), 0);
+              const usedN = pens.filter(Boolean).length;
+              lines.push(fold('dp_' + zone + '_' + slot, zIcon + ' ' + zName + ' (' + usedN + '/' + pens.length + (readySum ? ' · ' + readySum + ' sẵn thu' : '') + ')', readySum ? 'Có sản vật chờ thu!' : 'Thả giống sinh sản mỗi năm', (zb) => {
+                if (readySum > 0 && vipOn && EST.collectPen) {
+                  zb.append(row(btn(zIcon + ' Thu hết (' + readySum + ')', () => {
+                    let tot = 0;
+                    const err = vipDongPhuAct(slot, (tx, dpx) => {
+                      const ps = dpx[zone] || [];
+                      for (let i = 0; i < ps.length; i++) {
+                        if (ps[i] && ps[i].nest > 0) { const n = ps[i].nest; if (!EST.collectPen(tx, zone, i)) tot += n; }
+                      }
+                      return tot ? null : 'Túi đầy hoặc chưa có gì thu';
+                    });
+                    toast(err ? '⚠ ' + err : zIcon + ' Đã thu ' + tot + ' sản vật từ ' + zName + '!');
+                    if (!err) refreshLive();
+                  }, 'nut-chinh')));
+                }
+                let firstEmpty = -1;
+                pens.forEach((p, idx) => {
+                  if (!p) { if (firstEmpty < 0) firstEmpty = idx; zb.append(el('div', S.sub, '· Ô ' + (idx + 1) + ': ' + emptyLbl)); return; }
+                  const prodId = EST.penProduct ? safe(() => EST.penProduct(ctx, zone, p.item), p.item) : p.item;
+                  const grown = EST.penGrown ? safe(() => EST.penGrown(p, run.nam), true) : true;
+                  const pr = el('div', 'display:flex;gap:5px;align-items:center;' + F(12.5));
+                  const ic = icon(p.item, 20); if (ic) pr.append(ic);
+                  pr.append(el('span', 'flex:1;min-width:0', itemName(ctx, p.item) + (grown ? '' : ' (chưa lớn)') + ' · ổ ' + (p.nest || 0) + '/3' + (prodId && prodId !== p.item ? ' → ' + itemName(ctx, prodId) : '') + (p.nextAt && p.nest < 3 ? ' · tiếp năm ' + Math.floor(p.nextAt) : '')));
+                  if (vipOn && p.nest > 0 && EST.collectPen) {
+                    pr.append(btn('Thu ' + p.nest, () => {
+                      const err = vipDongPhuAct(slot, (tx) => EST.collectPen(tx, zone, idx));
+                      toast(err ? '⚠ ' + err : zIcon + ' Đã thu ổ ' + (idx + 1));
+                      if (!err) refreshLive();
+                    }, 'nut-nho'));
+                  }
+                  if (vipOn && EST.removePen) {
+                    pr.append(btn('✕ Bắt về', () => {
+                      const err = vipDongPhuAct(slot, (tx) => EST.removePen(tx, zone, idx));
+                      toast(err ? '⚠ ' + err : 'Đã bắt ' + itemName(ctx, p.item) + ' về hành trang');
+                      if (!err) refreshLive();
+                    }, 'nut-nho'));
+                  }
+                  zb.append(pr);
+                });
+                if (vipOn && firstEmpty >= 0 && EST.stockChoices && EST.stockPen) {
+                  const choices = safe(() => EST.stockChoices(ctx, zone), []) || [];
+                  if (choices.length) {
+                    zb.append(el('div', 'font-weight:700;margin-top:4px;' + F(12), stockLbl + ' (vào ô ' + (firstEmpty + 1) + '):'));
+                    for (const [cid, qty] of choices.slice(0, 12)) {
+                      const sr = el('div', 'display:flex;gap:5px;align-items:center;' + F(12.5));
+                      const ic = icon(cid, 20); if (ic) sr.append(ic);
+                      sr.append(el('span', 'flex:1;min-width:0', itemName(ctx, cid) + ' ×' + qty));
+                      sr.append(btn('Thả 1', () => {
+                        const err = vipDongPhuAct(slot, (tx) => EST.stockPen(tx, zone, firstEmpty, cid));
+                        toast(err ? '⚠ ' + err : zIcon + ' Đã thả ' + itemName(ctx, cid) + ' vào ' + zName);
+                        if (!err) refreshLive();
+                      }, 'nut-nho'));
+                      zb.append(sr);
+                    }
+                  } else {
+                    zb.append(el('div', S.sub, 'Trong hành trang chưa có giống phù hợp.'));
+                  }
+                }
+              }));
+            }
+            const brews = dp.brew;
+            if (!brews) {
+              const zc = EST.estateZoneCost ? safe(() => EST.estateZoneCost('brew'), null) : null;
+              const zTxt = zc ? num(zc.cost) + ' LT · cần ' + realmName(zc.realm || 1, 0).replace(/ Sơ kỳ$/, '') : 'chưa khai';
+              const zBlk = EST.estateZoneBlocked ? safe(() => { const tx = { ...ctx, run: { ...ctx.run, viTri: slot } }; return EST.estateZoneBlocked(tx, 'brew'); }, null) : null;
+              lines.push(line('🍶 Ủ chế (rượu & trà): chưa khai (' + zTxt + ')', vipOn && EST.openEstateZone && !zBlk ? btn('🔓 Khai khu', () => {
+                const err = vipDongPhuAct(slot, (tx) => EST.openEstateZone(tx, 'brew'));
+                toast(err ? '⚠ ' + err : '🍶 Đã khai khu Ủ chế!');
+                if (!err) refreshLive();
+              }, 'nut-nho') : null, 'var(--muc-nhat)'));
+            } else {
+              const brReady = brews.filter((x) => x && (EST.brewReady ? EST.brewReady(x, run.nam) : (run.nam >= (x.readyAt ?? Infinity) - 1e-9))).length;
+              const brUsed = brews.filter(Boolean).length;
+              lines.push(fold('dp_brew_' + slot, '🍶 Ủ chế rượu & trà (' + brUsed + '/' + brews.length + (brReady ? ' · ' + brReady + ' đã ngấm' : '') + ')', brReady ? 'Có mẻ đã ngấm chờ thu!' : 'Vò rượu & chảo sao trà', (bb) => {
+                brews.forEach((b0, idx) => {
+                  const ves = EST.brewVesselAt ? EST.brewVesselAt(idx) : (idx < 2 ? 'jar' : 'pan');
+                  const vesName = ves === 'jar' ? '🏺 Vò rượu ' + (idx + 1) : '🍳 Chảo trà';
+                  if (!b0) {
+                    const brRow = el('div', 'display:grid;gap:3px;padding:3px 0;border-top:1px dashed var(--vien-hud,#cbbd9f)');
+                    brRow.append(el('div', S.sub, vesName + ': đang trống'));
+                    if (vipOn && EST.brewRecipesFor && EST.brewPlan && EST.startBrew) {
+                      const recs = (safe(() => EST.brewRecipesFor(ctx, ves), []) || []).map((r) => ({ r, pl: safe(() => EST.brewPlan(ctx, r), { ok: false }) }));
+                      const okRecs = recs.filter((x) => x.pl && x.pl.ok);
+                      if (okRecs.length) {
+                        const rBtns = row(...okRecs.slice(0, 6).map(({ r }) => btn('Ủ ' + (r.ten || r.id), () => {
+                          const err = vipDongPhuAct(slot, (tx) => EST.startBrew(tx, idx, r.id));
+                          toast(err ? '⚠ ' + err : '🍶 Bắt đầu ủ ' + (r.ten || r.id));
+                          if (!err) refreshLive();
+                        }, 'nut-nho')));
+                        brRow.append(rBtns);
+                      } else {
+                        brRow.append(el('div', S.sub, 'Chưa đủ linh dược trong túi để ủ công thức ' + (ves === 'jar' ? 'rượu' : 'trà') + '.'));
+                      }
+                    }
+                    bb.append(brRow);
+                    return;
+                  }
+                  const rec = ctx.content.brewRecipes?.get?.(b0.recipe);
+                  const rdy = EST.brewReady ? EST.brewReady(b0, run.nam) : (run.nam >= (b0.readyAt ?? Infinity) - 1e-9);
+                  const pr = el('div', 'display:flex;gap:5px;align-items:center;' + F(12.5));
+                  pr.append(el('span', 'flex:1;min-width:0;' + (rdy ? 'font-weight:700;color:' + MUC.xanh : ''), vesName + ': ' + (rec?.ten || b0.recipe) + (rdy ? ' · ✅ ĐÃ NGẤM' : ' · ngấm năm ' + Math.floor(b0.readyAt || 0) + ' (còn ' + yrs(Math.max(0, (b0.readyAt || 0) - run.nam)) + ')')));
+                  if (rdy && vipOn && EST.collectBrew) {
+                    pr.append(btn('🍶 Thu', () => {
+                      const err = vipDongPhuAct(slot, (tx) => EST.collectBrew(tx, idx));
+                      toast(err ? '⚠ ' + err : '🍶 Đã thu ' + (rec?.ten || b0.recipe));
+                      if (!err) refreshLive();
+                    }, 'nut-nho'));
+                    if (EST.startBrew) {
+                      pr.append(btn('🔄 Thu & ủ lại', () => {
+                        let reOk = false;
+                        const err = vipDongPhuAct(slot, (tx) => {
+                          const e1 = EST.collectBrew(tx, idx);
+                          if (e1) return e1;
+                          reOk = !EST.startBrew(tx, idx, b0.recipe);
+                          return null;
+                        });
+                        toast(err ? '⚠ ' + err : (reOk ? '🔄 Đã thu & ủ lại ' : '🍶 Đã thu (chưa đủ liệu ủ lại) ') + (rec?.ten || b0.recipe));
+                        if (!err) refreshLive();
+                      }, 'nut-chinh'));
+                    }
+                  }
+                  bb.append(pr);
+                });
+              }));
+            }
+          }
+          // Nâng cấp Kho / Khai thêm luống Linh điền (tương thích chữ ký 0.3.4 upgradeCost(kind, dp))
+          const upBtns = [];
+          for (const [uKind, uLbl] of [['storage', 'Kho'], ['field', 'Linh điền']]) {
+            const nc = DP.upgradeCost ? (safe(() => DP.upgradeCost(uKind, dp), null) || (uKind === 'storage' ? safe(() => DP.upgradeCost(ctx.content, dp), null) : null)) : null;
+            if (!nc || !nc.cost) continue;
+            const blk = DP.upgradeBlocked ? safe(() => { const tx = { ...ctx, run: { ...ctx.run, viTri: slot } }; return DP.upgradeBlocked(tx, uKind); }, null) : null;
+            if (vipOn && DP.upgradeDongPhu && !blk) {
+              upBtns.push(btn('⬆ Mở ' + uLbl + ' (+' + (nc.add || 1) + ' · ' + num(nc.cost) + ' LT)', () => {
+                const err = vipDongPhuAct(slot, (tx) => DP.upgradeDongPhu(tx, uKind));
+                toast(err ? '⚠ ' + err : '⬆ Đã nâng cấp ' + uLbl + '!');
+                if (!err) refreshLive();
+              }, 'nut-nho'));
+            } else {
+              lines.push(el('div', S.sub, '⬆ Nâng ' + uLbl + ': ' + num(nc.cost) + ' LT' + (nc.realm ? ', cần ' + realmName(nc.realm, 0).replace(/ Sơ kỳ$/, '') : '') + (nc.add ? ', +' + nc.add + ' chỗ' : '') + (blk ? ' (' + blk + ')' : '')));
+            }
+          }
+          if (upBtns.length) lines.push(row(...upBtns));
+          if (!thu) c.append(...lines); c.setAttribute('data-tip', 'Động phủ riêng, Tông môn, Gia tộc & Sơn trang 0.3.4. Bật 👑 Chế độ VIP ở trên để thao tác ngay từ xa.');
           b.append(c);
         }
       }, true, 'Linh dược chín lúc nào, trận bàn, kho · bật 👑 VIP để thao tác từ xa'));
@@ -15781,6 +16324,89 @@ draw();
         if (!info.length) list.append(el('div', S.sub, gk === '_ghim' && !nq ? 'Chưa ghim ai. Hãy bấm 📌 Ghim trong Nhân mạch của game (hoặc ở các nhóm bên cạnh) để theo dõi vị trí thực & dự báo giờ rời đi.' : (nq ? 'Không thấy ai tên như vậy.' : 'Chưa có ai trong nhóm này.')));
         if (info.length > GH) list.append(btn('Xem thêm ' + Math.min(LIMIT, info.length - GH) + ' người (còn ' + (info.length - GH) + ')', () => { list._n = GH + LIMIT; drawGroup(gk, list, q); }, 'nut-phu'));
       };
+      // 🌟 Săn Đệ Tử Thiên Tài (0.3.4): quét Thiên kiêu / Thiên tài, % mời thật, vị trí thực & Mời 1 chạm
+      {
+        const tTier = CFG.nmTuyenTier || 'genius';
+        const tSrc = CFG.nmTuyenSrc || 'all';
+        const tSeen = !!CFG.nmTuyenSeen;
+        const tLow = CFG.nmTuyenLow !== false;
+        const scout = safe(() => scanTalentDisciples(ctx, { tier: tTier, source: tSrc, seenOnly: tSeen, lowerRealmOnly: tLow }), null);
+        if (scout) {
+          const hdBadge = scout.head ? (scout.readyCount ? ' · ' + scout.readyCount + ' mời ngay' : ' · ' + scout.needHcCount + ' sắp đủ') : ' · ' + scout.totalGenius + ' thiên tài';
+          a.append(section('nm_tuyen', '🌟 Săn Đệ Tử Thiên Tài (' + scout.list.length + ')' + hdBadge, (b) => {
+            if (scout.head) {
+              const pLvl = scout.elder?.policyRecruit;
+              const pTxt = pLvl === 2 ? 'Mức 2 (Chỉ Thiên tài/Thiên kiêu — tự tuyển rất chậm)' : pLvl === 1 ? 'Mức 1 (Từ Khá trở lên)' : pLvl === 0 ? 'Mức 0 (Nhận mọi tư chất)' : 'Chưa rõ';
+              b.append(card('🏯 Tông môn tự lập của bạn',
+                'Chính sách tuyển: ' + pTxt
+                + (scout.elder ? '\nGhế trưởng lão trống: ' + scout.elder.vacant + (scout.elder.cost ? ' · phí Chiêu hiền: ' + num(scout.elder.cost) + ' LT kho' : '') : '')
+                + '\nLuật mời nhanh: Tán tu hảo cảm ≥ 50 · Câu người tông khác hảo cảm ≥ 70 (thân hữu 100% / không bị trừ) · Đồ đệ & con cháu 100%.',
+                scout.readyCount > 0 ? 'xanh' : null));
+              if (scout.elder && scout.elder.vacant > 0 && !scout.elder.block && scout.elder.candidates?.length && typeof G().adminRecruit === 'function') {
+                b.append(fold('nm_chh', '👑 Chiêu hiền Trưởng lão (' + scout.elder.candidates.length + ' ứng viên)', 'Tốn ' + num(scout.elder.cost) + ' LT kho tông · 1 kỳ chiêu 1 lần', (cb) => {
+                  for (const cand of scout.elder.candidates) {
+                    cb.append(line(cand.name + ' · ' + realmName(cand.realm || 0, cand.stage || 0) + (cand.tinhCach ? ' · ' + cand.tinhCach : ''), btn('Chiêu nạp', () => {
+                      safe(() => G().adminRecruit(cand.index));
+                      toast('👑 Đã chiêu hiền ' + cand.name + ' làm Trưởng lão!');
+                      refreshLive();
+                    }, 'nut-chinh')));
+                  }
+                }));
+              }
+            } else {
+              b.append(card('Chưa đứng đầu tông môn tự lập', 'Bạn vẫn có thể quét trước ' + scout.totalGenius + ' Thiên tài / Thiên kiêu toàn bản đồ để kết giao tăng hảo cảm dần (≥ 50 với tán tu, ≥ 70 với người tông khác). Khi lập tông có thể bấm Mời ngay!', 'vang'));
+            }
+            b.append(row(
+              ...[['genius', '🌟 Thiên tài+'], ['kieu', '👑 Chỉ Thiên kiêu'], ['kha', '💎 Khá+']].map(([k, lb]) => btn(lb, () => { CFG.nmTuyenTier = k; saveCfg(); again(); }, tTier === k ? 'nut-chinh' : 'nut-nho')),
+              ...[['all', 'Tất cả'], ['tantu', '🏃 Tán tu'], ['poach', '🏴 Tông khác']].map(([k, lb]) => btn(lb, () => { CFG.nmTuyenSrc = k; saveCfg(); again(); }, tSrc === k ? 'nut-chinh' : 'nut-nho'))
+            ));
+            b.append(row(
+              btn((tSeen ? '✓ ' : '') + 'Chỉ đã gặp', () => { CFG.nmTuyenSeen = !tSeen; saveCfg(); again(); }, tSeen ? 'nut-chinh' : 'nut-nho'),
+              btn((tLow ? '✓ ' : '') + 'Dưới cảnh giới ta', () => { CFG.nmTuyenLow = !tLow; saveCfg(); again(); }, tLow ? 'nut-chinh' : 'nut-nho')
+            ));
+            if (!scout.list.length) { b.append(el('div', S.sub, 'Không có ứng viên nào khớp bộ lọc hiện tại. Thử tắt "Chỉ đã gặp" hoặc "Dưới cảnh giới ta".')); return; }
+            for (const x of scout.list.slice(0, 30)) {
+              const sexIc = x.n.gioiTinh === 'nu' ? ' ♀' : x.n.gioiTinh === 'nam' ? ' ♂' : '';
+              const tr = x.track;
+              const locTxt = tr?.curSlot ? (tr.atHere ? '📍 Ngay chỗ bạn' : '📍 ' + tr.curName + (tr.ty !== null ? ' (~' + yrs(tr.ty) + ')' : '')) : '📍 Chưa rõ vị trí';
+              const leaveTxt = tr?.leaveAt ? ' · rời năm ' + Math.floor(tr.leaveAt) : '';
+              const hcTxt = x.isOwn ? 'Đệ tử / con cháu · chắc chắn nhận lời (100%)' : ('Hảo cảm ' + x.curHc + '/' + x.needHc + (x.hcGap > 0 ? ' (thiếu +' + x.hcGap + ')' : ' (đủ!)'));
+              const stTxt = x.canInviteNow
+                ? '✅ MỜI ĐƯỢC NGAY' + (typeof x.effChance === 'number' ? ' · tỉ lệ ~' + Math.round(x.effChance * 100) + '%' : '')
+                : ('⏳ ' + (x.block || 'Chưa mời được'));
+              const bodyTxt = [
+                x.pcLabel + ' · ' + realmName(x.cg, x.n.tieuCanhGioi || 0) + (x.tuoi !== null ? ' · ' + x.tuoi + ' tuổi' : '') + (x.chuaGap ? ' · (chưa gặp)' : ''),
+                'Phe: ' + x.facName + ' · ' + hcTxt,
+                locTxt + leaveTxt,
+                stTxt,
+              ].join('\n');
+              const btns = el('div', 'display:flex;flex-direction:column;gap:4px;flex:0 0 auto');
+              if (x.canInviteNow && typeof G().invitePerson === 'function') {
+                btns.append(btn('📨 Mời vào tông', () => {
+                  const res = safe(() => G().invitePerson(x.id, false), 'Lỗi gọi invitePerson');
+                  toast(res ? '⚠ ' + res : '🎉 ' + x.ten + ' đã nhận lời gia nhập tông môn!');
+                  refreshLive();
+                }, 'nut-chinh'));
+              } else if (scout.clanHead && typeof G().inviteOffers === 'function' && typeof G().invitePerson === 'function') {
+                const offers = safe(() => G().inviteOffers(x.id), []) || [];
+                const clOff = offers.find((of) => of && of.clan && !of.block);
+                if (clOff) {
+                  btns.append(btn('🏛 Mời vào nhà', () => {
+                    const res = safe(() => G().invitePerson(x.id, true), 'Lỗi gọi invitePerson');
+                    toast(res ? '⚠ ' + res : '🏛 ' + x.ten + ' đã nhận lời vào gia tộc!');
+                    refreshLive();
+                  }, 'nut-phu'));
+                }
+              }
+              if (tr?.curSlot && !tr.atHere) { const gb = goBtn(ctx, tr.curSlot); if (gb) btns.append(gb); }
+              if (npcApi && npcApi.togglePin) btns.append(btn(x.n.pinned ? '📌 Bỏ ghim' : '📌 Ghim', () => { npcApi.togglePin(x.id); again(); }, x.n.pinned ? 'nut-chinh' : 'nut-nho'));
+              const tone = x.canInviteNow ? 'xanh' : x.cgTooHigh ? null : 'vang';
+              b.append(card((x.n.pinned ? '📌 ' : '') + x.ten + sexIc, bodyTxt, tone, btns, pic(x.id, x.n, false)));
+            }
+            if (scout.list.length > 30) b.append(el('div', S.sub, '… còn ' + (scout.list.length - 30) + ' ứng viên nữa (dùng bộ lọc để thu hẹp).'));
+          }, false));
+        }
+      }
       // 👪 Gia đình, cầu tự: đúng conceiveChance / conceiveBlock của game
       { const FA = C('character/family'); const dl = all.filter((p) => p.n.danhPhan === 'dao_lu' && p.n.song !== false); const con = all.filter((p) => (p.n.danhPhan === 'con' || p.n.danhPhan === 'chau'));
         if (dl.length && FA.conceiveChance) a.append(section('nm_gd', '👪 Gia đình ' + con.filter((p) => p.n.song !== false).length, (g) => {
@@ -16308,22 +16934,22 @@ const DP_PILL = {
     tick(force) {
       const ctx = ctxNow();
       const DP = dpMod();
-      const on = CFG.dpVip === true && CFG.dpVipBao !== false && !WIN.el && FAB && FAB.isConnected && !AUTO.on && ctx && ranhViec(ctx) && DP.thuHoach && DP.gieoLinhDien;
+      const EST = estMod();
+      const hasEst = !!(EST.choresOf || EST.collectPen || EST.collectBrew);
+      const on = CFG.dpVip === true && CFG.dpVipBao !== false && !WIN.el && FAB && FAB.isConnected && !AUTO.on && ctx && ranhViec(ctx) && ((DP.thuHoach && DP.gieoLinhDien) || hasEst);
       if (!on) { this.sig = ''; this.hide(); return; }
-      const caves = ripeCaves(ctx);
-      if (!caves.length) { this.sig = ''; this.dismiss = ''; this.hide(); return; }
-      const sig = seedKey() + '|' + caves.map((c) => c.slot + ':' + c.count + ':' + c.items.join(',')).join(';');
+      const sumEst = estateReadySummary(ctx);
+      if (!sumEst.total) { this.sig = ''; this.dismiss = ''; this.hide(); return; }
+      const sig = seedKey() + '|' + sumEst.caves.map((c) => [c.slot, c.herbs, c.pond, c.coop, c.brew, c.chores].join(':')).join(';');
       if (this.dismiss === sig) { this.hide(); return; }
       if (!force && this.el && this.sig === sig) { this.place(); return; }
       this.sig = sig;
       this.hide();
-      const total = caves.reduce((t, c) => t + c.count, 0);
-      const summary = caves.flatMap((c) => c.items).slice(0, 3).join(', ');
       const p = el('div');
       p.className = 'htt-dp-pill';
-      const txt = el('span', 'font-weight:700;color:var(--muc);flex:1 1 auto;min-width:110px', '🌱 Linh điền chín (' + total + '): ' + summary);
-      const bResow = btn('🔄 Thu & gieo lại', () => { const r = thuTatCaVip(true); toast(r.msg); if (!WIN.el && !POP) safe(() => TT.ui.toast && TT.ui.toast(r.msg)); }, 'nut-chinh');
-      const bThu = btn('🌾 Thu', () => { const r = thuTatCaVip(false); toast(r.msg); if (!WIN.el && !POP) safe(() => TT.ui.toast && TT.ui.toast(r.msg)); }, 'nut-phu');
+      const txt = el('span', 'font-weight:700;color:var(--muc);flex:1 1 auto;min-width:110px', '🏡 Sơn trang sẵn (' + sumEst.total + '): ' + sumEst.parts.join(' · '));
+      const bResow = btn('✨ Thu & lo hết', () => { const r = thuVaLoSonTrangVip(true); toast(r.msg); if (!WIN.el && !POP) safe(() => TT.ui.toast && TT.ui.toast(r.msg)); }, 'nut-chinh');
+      const bThu = btn('🌾 Thu', () => { const r = thuVaLoSonTrangVip(false); toast(r.msg); if (!WIN.el && !POP) safe(() => TT.ui.toast && TT.ui.toast(r.msg)); }, 'nut-phu');
       const bX = btn('✕', () => { this.dismiss = sig; this.hide(); }, 'nut-nho');
       bX.title = 'Ẩn thông báo này';
       bX.style.padding = '2px 6px';
@@ -16338,6 +16964,8 @@ const DP_PILL = {
     isOpen: () => !!WIN.el, close: () => safe(() => WIN.close()), fab: () => FAB,
     vipTravel: { get: () => !!CFG.vipZeroTravel, set: datVipTravel, install: installVipTravelPatch, go: (slot) => vipTeleportTo(ctxNow(), slot) },
     vipLuanHoi: { value: LH_VIP_VAL, get: () => !!CFG.vipLuanHoi, getGoc: () => CFG.vipLuanHoiGoc, set: datVipLuanHoi, sync: syncVipLuanHoi },
+    estateVip: { allOwnCaves, ripeCaves, estateReadySummary, thuVaLoSonTrangVip, vipDongPhuAct, dpPillTick: (f) => DP_PILL.tick(f) },
+    talentScout: { scanTalentDisciples },
     auctionTest: { scanAuctions, auctionHits, canAuctionHoldAny, aucStateSig, AUC },
     open: (g, i) => { CFG.nhom = g; CFG.sub = CFG.sub || {}; CFG.sub['g_' + g] = i; saveCfg(); if (WIN.el) { for (const l of [...LIVE]) safe(() => l.open && l.open(g, i)); } else WIN.open(null); },
     applyReroll: (p) => {
@@ -17157,6 +17785,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🏡 2.7.9: Nâng cấp chuẩn game 0.3.4 — (1) Động phủ VIP hỗ trợ đầy đủ cả Động phủ riêng, Động phủ Tông môn tự mở & Động phủ Gia tộc tự mở (chuyển kho, trận nhãn, nguồn chi quỹ thế lực); (2) Sơn trang VIP từ xa (Linh điền + Ao linh ngư nuôi cá + Chuồng linh cầm + Ủ chế rượu/trà + Làm việc vụ mùa + Khai khu & Thu gộp 1 chạm cạnh nút mèo); (3) Công cụ 🌟 Săn Đệ Tử Thiên Tài trong Hồng Trần → Quan hệ & Tông môn: quét Thiên kiêu/Thiên tài toàn bản đồ, tính % mời thật, vị trí thực tế, nút Mời vào tông / Đi tới / Ghim 1 chạm',
 '🧱 2.7.8: Sửa thẻ Chướng cho game 0.3.3: game đổi tên dữ liệu (pha_chuong thành break_obstacle…) làm mod không thấy sự kiện phá chướng nào nên quét mãi không ra. Giờ quét ra đúng nơi đi tới là sự kiện hiện. Thẻ còn hiện sự kiện game tự đặt khi kẹt bình cảnh đủ 5 năm (Tham, Tình, Danh, Tri kiến) kèm nút tới thẳng, và báo còn bao lâu nữa game mới đặt. Sửa luôn số lần / hồi chiêu của sự kiện (Dị Hỏa, cơ duyên) đọc sai do cùng lỗi đổi tên.',
 '🚶 2.7.7: Bộ xếp lưới (XEP) thêm công tắc "Tán tu: bỏ đồ riêng môn phái" (ở mục Cho phép thêm): không xếp đồ riêng của môn phái / tông môn / gia tộc mà mình chưa có, để run tán tu không phải vào phái làm nhiệm vụ mua đồ. Đồ môn phái đã có trong túi vẫn được dùng.',
 '⚙ 2.7.6: Làm lại Bộ xếp lưới (XEP) cho đúng lối chơi và mạnh nhất: chấm lưới bằng chính mô phỏng trận của game (đánh hình nộm như đấu gương), tính đủ linh lực hồi / cạn, hồi chiêu, độc, tuyệt hồi, ấn, bộ. Tâm pháp hồi linh lực giờ được xếp vào đúng lượng cần, không còn lưới toàn chiêu đánh mà thiếu linh lực, cũng không nhét đồ phẩm thấp.',

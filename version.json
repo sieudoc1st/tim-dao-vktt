@@ -1,15 +1,17 @@
 {
   "id": "tim_dao",
-  "ver": "2.7.8",
-  "ghi": "🧱 Sửa thẻ Chướng cho game 0.3.3: game đổi tên dữ liệu (pha_chuong thành break_obstacle…) làm mod không thấy sự kiện phá chướng nào nên quét",
+  "ver": "2.7.9",
+  "ghi": "Nang cap chuan 0.3.4: Dong phu VIP ca Tong mon & Gia toc, Son trang VIP (ao ca, chuong cam, u che, viec vu mua) & San De Tu Thien Tai",
   "moi": [
-    "🧱 Sửa thẻ Chướng cho game 0.3.3: game đổi tên dữ liệu (pha_chuong thành break_obstacle…) làm mod không thấy sự kiện phá chướng nào nên quét mãi không ra. Giờ quét ra đúng nơi đi tới là sự kiện hiện. Thẻ còn hiện sự kiện game tự đặt khi kẹt bình cảnh đủ 5 năm (Tham, Tình, Danh, Tri kiến) kèm nút tới thẳng, và báo còn bao lâu nữa game mới đặt. Sửa luôn số lần / hồi chiêu của sự kiện (Dị Hỏa, cơ duyên) đọc sai do cùng lỗi đổi tên."
+    "🏡 Động phủ VIP (chuẩn 0.3.4): hỗ trợ đầy đủ cả Động phủ riêng, Động phủ Tông môn tự mở & Động phủ Gia tộc tự mở (chuyển kho, gieo/thu, trận nhãn, khởi tạo từ xa & đổi nguồn chi Túi cá nhân / Kho thế lực).",
+    "🐟 Sơn trang VIP từ xa: Linh điền (lọc bỏ cá khi gieo), Ao linh ngư (khai khu / thả giống / thu / bắt về), Chuồng linh cầm, Ủ chế (2 vò rượu + 1 chảo trà, Thu & ủ lại 1 chạm), Làm việc vụ mùa & nâng cấp nút nổi cạnh mèo thu/lo gộp 1 chạm.",
+    "🌟 Săn Đệ Tử Thiên Tài (Hồng Trần → Quan hệ & lối tắt Tông môn): quét Thiên kiêu / Thiên tài toàn bản đồ, tính tỉ lệ mời thật, phân biệt Tán tu (HC ≥ 50) vs câu người tông khác (HC ≥ 70), tích hợp vị trí thực tế, Chiêu hiền Trưởng lão, nút 📨 Mời vào tông / Đi tới / Ghim 1 chạm."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "F2MHzOUyzNLEDWKJZm7NuMTL/XpLDtS2TeB2AxYHgec=",
-    "mod.yaml": "4fWn3WjROIkr+5gjZR+27Uzci+UrYhzQFoLSMsPWgVE=",
+    "main.js": "BDLPQjIWnEuex1WBC57Mu96E8J9xxsj8rPXBGuCcuXE=",
+    "mod.yaml": "Mf+d5XKCTwO6SP+iUe0VxADyH34xf0s/7IdIJuGTQ6Y=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -17,5 +19,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-18T05:15:37.148Z"
+  "updatedAt": "2026-12-19T03:13:27.793Z"
 }

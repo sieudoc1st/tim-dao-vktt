@@ -1,11 +1,15 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.7.8
+version: 2.7.9
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
   Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro dịch chuyển thẳng 0 năm không giới hạn, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.7.9:
+  · 🏡 Động phủ VIP (chuẩn 0.3.4): hỗ trợ đầy đủ cả Động phủ riêng, Động phủ Tông môn tự mở & Động phủ Gia tộc tự mở (chuyển kho, gieo/thu, trận nhãn, khởi tạo từ xa & đổi nguồn chi Túi cá nhân / Kho thế lực).
+  · 🐟 Sơn trang VIP từ xa: Linh điền (lọc bỏ cá khi gieo), Ao linh ngư (khai khu / thả giống / thu / bắt về), Chuồng linh cầm, Ủ chế (2 vò rượu + 1 chảo trà, Thu & ủ lại 1 chạm), Làm việc vụ mùa & nâng cấp nút nổi cạnh mèo thu/lo gộp 1 chạm.
+  · 🌟 Săn Đệ Tử Thiên Tài (Hồng Trần → Quan hệ & lối tắt Tông môn): quét Thiên kiêu / Thiên tài toàn bản đồ, tính tỉ lệ mời thật, phân biệt Tán tu (HC ≥ 50) vs câu người tông khác (HC ≥ 70), tích hợp vị trí thực tế, Chiêu hiền Trưởng lão, nút 📨 Mời vào tông / Đi tới / Ghim 1 chạm.
   🆕 2.7.8:
   · 🧱 Sửa thẻ Chướng cho game 0.3.3: game đổi tên dữ liệu (pha_chuong thành break_obstacle…) làm mod không thấy sự kiện phá chướng nào nên quét mãi không ra. Giờ quét ra đúng nơi đi tới là sự kiện hiện. Thẻ còn hiện sự kiện game tự đặt khi kẹt bình cảnh đủ 5 năm (Tham, Tình, Danh, Tri kiến) kèm nút tới thẳng, và báo còn bao lâu nữa game mới đặt. Sửa luôn số lần / hồi chiêu của sự kiện (Dị Hỏa, cơ duyên) đọc sai do cùng lỗi đổi tên.
   🆕 2.7.7:
