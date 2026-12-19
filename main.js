@@ -1,4 +1,4 @@
-// Tìm Đạo 2.7.9 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.8.0 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.7.9';
+  const VER = '2.8.0';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -1125,6 +1125,386 @@ window.__TD_KE = (() => {
   // số món mà một sự kiện bốc ngẫu nhiên trong đó có món này (null: sự kiện cho đúng món này)
   const soBoc = (ctx, ev, it) => { if (coMon(ev.choices, it.id) || coMon(ev.scenes, it.id)) return null; let n = 0; for (const v of Object.values(ev.vars || {})) { if (!v || v.from !== 'item' || (v.loai && v.loai !== it.loai)) continue; let k = 0; for (const x of ctx.content.items.values()) if ((!v.loai || x.loai === v.loai) && (x.canh_gioi ?? 0) === (it.canh_gioi ?? 0) && (!v.he || v.he.some((h) => (x.he || []).includes(h))) && !x.thuoc && !(x.tag || []).includes('di_bao')) k++; n = n ? Math.min(n, k) : k; } return n || 1; };
 
+  // ───── v2.8.0: Định vị & Săn quái chính xác 100% (dùng trực tiếp engine core/world/hunt + run.nodes + bí cảnh) ─────
+  const ENEMY_HUNT_IDX = { key: '', byEnemy: new Map(), realmSlots: null };
+  const extractCombatIds = (ev, vars) => {
+    const out = new Set();
+    if (!ev) return out;
+    const scanArr = (arr) => {
+      if (!Array.isArray(arr)) return;
+      for (const f of arr) {
+        if (!f || f.combat === undefined) continue;
+        const ref = f.combat;
+        if (typeof ref !== 'string') continue;
+        const m = ref.match(/^\{([a-z_0-9]+)\}$/i);
+        const id = m ? (vars || {})[m[1]] : ref;
+        if (typeof id === 'string' && id.startsWith('enemy.')) out.add(id);
+      }
+    };
+    const scanChoices = (cs) => {
+      if (!Array.isArray(cs)) return;
+      for (const c of cs) {
+        if (!c) continue;
+        for (const br of ['effects', 'success', 'failure', 'partial']) scanArr(c[br]);
+      }
+    };
+    scanChoices(ev.choices);
+    for (const sc of Object.values(ev.scenes || {})) scanChoices(sc && sc.choices);
+    return out;
+  };
+  const RISK_LABEL = {
+    an_toan: { t: 'An toàn (áp đảo)', c: '#3d8a4a' },
+    ngang_suc: { t: 'Ngang sức (dễ bị thương)', c: '#b36b00' },
+    hiem: { t: 'Hiểm (khó thắng)', c: '#c4472c' },
+    tu_dia: { t: 'Tử địa (nguy hiểm)', c: '#8f1616' },
+    unknown: { t: 'Chưa rõ thực lực', c: '#6b5a45' },
+  };
+  const ensureEnemyHuntIdx = (ctx) => {
+    const r = ctx && ctx.run;
+    if (!r || !ctx.world || !ctx.content) return ENEMY_HUNT_IDX;
+    const k = seedKey() + '|' + Math.floor(r.nam * 12) + '|' + ((r.nhanVat && r.nhanVat.canhGioi) || 0)
+      + '|' + Object.keys(r.noiChon || {}).length + '|' + Object.keys(r.factionOverlay || {}).length;
+    if (ENEMY_HUNT_IDX.key === k) return ENEMY_HUNT_IDX;
+    const byEnemy = new Map();
+    const H = C('world/hunt');
+    if (H && typeof H.huntTargets === 'function') {
+      const slots = ctx.world.slots || [];
+      for (const s of slots) {
+        if (!s || s.an) continue;
+        const L = safe(() => H.huntTargets({ ...ctx, enc: undefined, run: { ...r, viTri: s.id } }), []) || [];
+        for (const h of L) {
+          if (!h || !h.id) continue;
+          let a = byEnemy.get(h.id);
+          if (!a) byEnemy.set(h.id, (a = []));
+          a.push({
+            slot: s.id,
+            months: Number(h.months) || 1,
+            apexMonths: Number(h.apexMonths) || 2,
+            chance: Number(h.chance) || 0,
+            local: !!h.local,
+          });
+        }
+      }
+    }
+    const realmSlots = [];
+    for (const s of ctx.world.slots || []) {
+      if (!s || s.an) continue;
+      const inf = safe(() => ctx.world.info(s.id), null);
+      if (inf && inf.diaDanh && inf.diaDanh.loai === 'bi_canh') {
+        realmSlots.push({
+          slot: s.id,
+          ten: inf.ten || s.id,
+          khuon: inf.diaDanh.khuon || inf.diaDanh.mau || inf.diaDanh.template || '',
+        });
+      }
+    }
+    ENEMY_HUNT_IDX.key = k;
+    ENEMY_HUNT_IDX.byEnemy = byEnemy;
+    ENEMY_HUNT_IDX.realmSlots = realmSlots;
+    return ENEMY_HUNT_IDX;
+  };
+  const findEnemyLocations = (ctx, enemyId, opt) => {
+    const r = ctx && ctx.run;
+    const ct = ctx && ctx.content;
+    if (!r || !ct || !enemyId) return null;
+    const en = ct.enemies && ct.enemies.get ? ct.enemies.get(enemyId) : null;
+    if (!en) return null;
+    const H = C('world/hunt');
+    const maxHunts = Number(H && H.HUNTS_PER_SLOT) || 3;
+    const hApi = HB();
+    const vipOn = opt && opt.vip !== undefined ? !!opt.vip : !!((hApi && hApi.vipTravel && hApi.vipTravel.get()) || (window.__TD_KE && window.__TD_KE.vip()));
+    const heLoOn = opt && opt.heLo !== undefined ? !!opt.heLo : !!(hApi && hApi.getHeLo ? hApi.getHeLo() : false);
+    const nam = r.nam;
+    const idx = ensureEnemyHuntIdx(ctx);
+    const tyOf = (slot) => (r.viTri === slot ? 0 : vipOn ? 0 : (travelY(ctx, slot) ?? 99));
+    // Tầng 1: Truy tìm hoang dã (huntTargets thật — luôn đọc huntCount tươi để không bị stale sau mỗi lượt săn)
+    const huntReady = [];
+    const huntCooldown = [];
+    for (const x of idx.byEnemy.get(enemyId) || []) {
+      const used = Number(safe(() => H.huntCount(ctx, x.slot), 0)) || 0;
+      const huntsLeft = Math.max(0, Math.floor(maxHunts - used));
+      const recoverYears = huntsLeft > 0 ? 0 : Math.max(0.05, (used - (maxHunts - 1)) * 2);
+      const item = {
+        kind: 'hunt',
+        enemyId,
+        enemyName: en.ten,
+        slot: x.slot,
+        place: placeName(ctx, x.slot),
+        terrain: safe(() => ctx.world.info(x.slot)?.diaHinh, '') || '',
+        months: x.months,
+        apexMonths: x.apexMonths,
+        chance: x.chance,
+        local: x.local,
+        used,
+        maxHunts,
+        huntsLeft,
+        recoverYears,
+        atHere: r.viTri === x.slot,
+        discovered: explored(ctx, x.slot),
+        ty: tyOf(x.slot),
+      };
+      if (huntsLeft > 0) huntReady.push(item);
+      else huntCooldown.push(item);
+    }
+    const visRank = (a) => (heLoOn || vipOn || a.discovered ? 0 : 1);
+    huntReady.sort((a, b) => (b.atHere ? 1 : 0) - (a.atHere ? 1 : 0) || visRank(a) - visRank(b) || a.ty - b.ty || a.months - b.months || b.chance - a.chance);
+    huntCooldown.sort((a, b) => visRank(a) - visRank(b) || a.recoverYears - b.recoverYears || a.ty - b.ty);
+    // Tầng 2: Sự kiện đang mở (run.nodes + evExactTrack) & sắp mở (theGioi.lich)
+    const events = [];
+    const scheduled = [];
+    const seenEv = new Set();
+    const wildEncNames = [];
+    let cdEnd = null;
+    for (const q of safe(() => quetNho(ctx), []) || []) {
+      if (!q || !q.ev || (q.het !== undefined && q.het !== null && q.het <= nam)) continue;
+      if (!extractCombatIds(q.ev, q.vars).has(enemyId)) continue;
+      const key = q.slot + '|' + q.ev.id;
+      if (seenEv.has(key)) continue;
+      seenEv.add(key);
+      events.push({
+        kind: 'event',
+        enemyId,
+        enemyName: en.ten,
+        slot: q.slot,
+        place: placeName(ctx, q.slot),
+        encId: q.ev.id,
+        encName: fill(ctx, q.ev.ten, q.vars),
+        het: q.het ?? null,
+        atHere: r.viTri === q.slot,
+        discovered: explored(ctx, q.slot),
+        ty: tyOf(q.slot),
+      });
+    }
+    const rieng = suKienCuaDich(ct, enemyId);
+    const ngoai = rieng.filter((ev) => ev && !trongBC(ev) && !ev.dau_gia && ev.id !== 'ev.truy_tim_yeu' && ev.id !== 'ev.truy_tim_dau_dan');
+    for (const ev of ngoai.slice(0, 12)) {
+      const tenEv = String(ev.ten || ev.id).replace(/\{[^}]*\}/g, '…');
+      const tr = safe(() => evExactTrack(ctx, ev.id, {}), null);
+      if (tr && Array.isArray(tr.active)) {
+        for (const a of tr.active) {
+          if (!a || !a.slot || (a.het && a.het <= nam)) continue;
+          const key = a.slot + '|' + ev.id;
+          if (seenEv.has(key)) continue;
+          seenEv.add(key);
+          events.push({
+            kind: 'event',
+            enemyId,
+            enemyName: en.ten,
+            slot: a.slot,
+            place: placeName(ctx, a.slot),
+            encId: ev.id,
+            encName: a.vars ? fill(ctx, ev.ten, a.vars) : tenEv,
+            het: a.het ?? null,
+            atHere: r.viTri === a.slot,
+            discovered: explored(ctx, a.slot),
+            ty: tyOf(a.slot),
+          });
+        }
+      }
+      if (tr && Array.isArray(tr.scheduled)) {
+        for (const s0 of tr.scheduled) {
+          if (!s0 || !s0.slot || !(s0.tu > nam)) continue;
+          scheduled.push({
+            kind: 'scheduled',
+            enemyId,
+            enemyName: en.ten,
+            slot: s0.slot,
+            place: placeName(ctx, s0.slot),
+            encId: ev.id,
+            encName: tenEv,
+            tu: s0.tu,
+            tenTheCuc: s0.tenTheCuc || '',
+            atHere: r.viTri === s0.slot,
+            discovered: explored(ctx, s0.slot),
+            ty: tyOf(s0.slot),
+          });
+        }
+      }
+      if (tr && tr.cdEnd && (!cdEnd || tr.cdEnd < cdEnd)) cdEnd = tr.cdEnd;
+      if (ev.ten && !wildEncNames.includes(tenEv)) wildEncNames.push(tenEv);
+    }
+    events.sort((a, b) => (b.atHere ? 1 : 0) - (a.atHere ? 1 : 0) || visRank(a) - visRank(b) || a.ty - b.ty);
+    scheduled.sort((a, b) => a.tu - b.tu || a.ty - b.ty);
+    // Tầng 3: Bí cảnh (chỉ khi xuất hiện trong sự kiện bí cảnh)
+    const realmKeys = new Set();
+    for (const ev of rieng) {
+      if (!ev || !trongBC(ev)) continue;
+      for (const rk of (ev.tags && ev.tags.bi_canh) || []) realmKeys.add(String(rk));
+    }
+    const realms = [];
+    for (const rk of realmKeys) {
+      const tpl = safe(() => (ct.realmTemplates.get('bi_canh.' + rk) || ct.realmTemplates.get(rk)
+        || [...ct.realmTemplates.values()].find((z) => z && String(z.id).endsWith(rk))), null);
+      const tenR = (tpl && tpl.ten) || rk.replace(/_/g, ' ');
+      const tplId = tpl ? String(tpl.id) : rk;
+      const matchSlots = (idx.realmSlots || []).filter((rs) => {
+        if (rs.khuon && (rs.khuon === tplId || rs.khuon.endsWith(rk))) return true;
+        const rn = boDau(rs.ten);
+        const tn = boDau(tenR);
+        return !!(tn && tn.length >= 3 && rn.includes(tn));
+      }).map((rs) => ({ ...rs, ty: tyOf(rs.slot), discovered: explored(ctx, rs.slot) }))
+        .sort((a, b) => visRank(a) - visRank(b) || a.ty - b.ty);
+      const m0 = matchSlots[0] || null;
+      realms.push({
+        kind: 'realm',
+        enemyId,
+        enemyName: en.ten,
+        key: rk,
+        ten: tenR,
+        slot: m0 ? m0.slot : undefined,
+        place: m0 ? m0.ten : tenR,
+        atHere: m0 ? r.viTri === m0.slot : false,
+        discovered: m0 ? m0.discovered : false,
+        ty: m0 ? m0.ty : null,
+      });
+    }
+    const best = huntReady[0] || events[0] || huntCooldown[0] || scheduled[0] || realms.find((z) => z.slot) || null;
+    const risk = safe(() => TT && TT.game && typeof TT.game.huntRisk === 'function' ? TT.game.huntRisk(enemyId, false) : null, null)
+      || safe(() => { const CR = C('encounter/choice_risk'); return CR && typeof CR.huntRisk === 'function' ? CR.huntRisk(ctx, enemyId, false) : null; }, null);
+    let summary = '';
+    if (huntReady.length) {
+      const b = huntReady[0];
+      summary = '📍 ' + (b.atHere ? 'Đang ở đây: ' : 'Đang có tại: ') + b.place
+        + ' · còn ' + b.huntsLeft + '/' + b.maxHunts + ' lượt'
+        + (b.atHere ? '' : ' · ' + (vipOn ? '⚡ 0 năm' : diMat(b.ty)))
+        + (huntReady.length > 1 ? ' · +' + (huntReady.length - 1) + ' vùng' : '');
+    } else if (events.length) {
+      const b = events[0];
+      summary = '📜 Sự kiện đang mở: «' + b.encName + '» · ' + b.place
+        + (b.atHere ? ' (đang ở đây)' : ' · ' + (vipOn ? '⚡ 0 năm' : diMat(b.ty)))
+        + (b.het ? ' · hết ' + thoiDiem(b.het) : '');
+    } else if (huntCooldown.length) {
+      const b = huntCooldown[0];
+      summary = '⏳ Đã săn cạn mọi vùng · hồi sớm nhất tại ' + b.place + ' sau ' + yrs(b.recoverYears);
+    } else if (scheduled.length) {
+      const b = scheduled[0];
+      summary = '🗓 Sắp có sự kiện «' + b.encName + '» tại ' + b.place + ' (năm ' + Math.floor(b.tu) + ')';
+    } else if (realms.length) {
+      summary = '🌀 Chỉ trong bí cảnh: ' + realms.map((z) => z.ten).slice(0, 3).join(', ');
+    } else if (wildEncNames.length) {
+      summary = '🎲 Chưa có điểm mở trên bản đồ · sự kiện: ' + wildEncNames.slice(0, 2).join(', ') + (cdEnd ? ' (hồi ' + thoiDiem(cdEnd) + ')' : '');
+    } else if (en.loai === 'tu_si') {
+      summary = '🎲 Chưa có trên bản đồ · gặp ngẫu nhiên khi đi đường / hoang dã';
+    } else {
+      const dh = (en.dia_hinh || []).map((k) => (DIA_HINH_TEN[k] || k.replace(/_/g, ' ')).toLowerCase());
+      summary = '⏳ Lúc này chưa có điểm săn trên bản đồ' + (dh.length ? ' (địa hình: ' + dh.join(', ') + ')' : '');
+    }
+    return { enemyId, enemyName: en.ten, best, huntReady, huntCooldown, events, scheduled, realms, wildEncNames, cdEnd, risk, summary };
+  };
+  const goHuntEnemy = (ctx, target, opts) => {
+    const c0 = safe(() => TT && TT.game && TT.game.readCtx ? TT.game.readCtx() : null, null) || ctx;
+    if (!target || !target.slot) { toast('⚠ Chưa có vị trí cụ thể trên bản đồ để đi tới.'); return false; }
+    const hApi = HB();
+    const vipOn = opts && opts.vip !== undefined ? !!opts.vip : !!((hApi && hApi.vipTravel && hApi.vipTravel.get()) || (window.__TD_KE && window.__TD_KE.vip()));
+    const closeAll = () => { safe(() => WIN.close()); safe(() => hApi && hApi.close && hApi.close()); if (opts && opts.closeFn) safe(opts.closeFn); };
+    if (c0 && c0.run && c0.run.viTri === target.slot) {
+      if (target.kind === 'hunt' && target.huntsLeft > 0) {
+        const blk = safe(() => TT && TT.game && typeof TT.game.targetHuntBlock === 'function' ? TT.game.targetHuntBlock() : null, null);
+        if (blk) { toast('⚠ Chưa thể truy tìm lúc này: ' + blk); return false; }
+        closeAll();
+        try {
+          if (TT && TT.game && typeof TT.game.targetedHunt === 'function') {
+            TT.game.targetedHunt(target.enemyId, !!(opts && opts.apex));
+            toast('⚔ Đang ' + (opts && opts.apex ? 'lùng đầu đàn ' : 'truy tìm ') + target.enemyName + ' tại ' + target.place + '!');
+            return true;
+          }
+          toast('⚠ Bản game thiếu hàm truy tìm quái.');
+          return false;
+        } catch (e) {
+          toast('⚠ ' + String((e && e.message) || e));
+          return false;
+        }
+      }
+      if (target.kind === 'event') {
+        closeAll();
+        safe(() => TT && TT.game && typeof TT.game.enterNode === 'function' && TT.game.enterNode(target.slot));
+        toast('📜 Đang ở đúng ' + target.place + ' — mở sự kiện «' + (target.encName || target.enemyName) + '»!');
+        return true;
+      }
+      if (target.kind === 'hunt') {
+        toast('⏳ Đang ở ' + target.place + ', khu vực này đã săn cạn (hồi 1 lượt sau ~' + yrs(target.recoverYears) + ').');
+        return false;
+      }
+      if (target.kind === 'scheduled') {
+        toast('🗓 Đang ở ' + target.place + ' — chờ sự kiện «' + target.encName + '» mở năm ' + Math.floor(target.tu) + '.');
+        return false;
+      }
+      if (target.kind === 'realm') {
+        toast('🌀 Đang ở cửa bí cảnh ' + target.place + ' — vào bí cảnh để săn ' + target.enemyName + '.');
+        return false;
+      }
+      return false;
+    }
+    if (vipOn) {
+      if (opts && typeof opts.vipGo === 'function') opts.vipGo(target.slot);
+      else if (hApi && hApi.vipTravel && typeof hApi.vipTravel.go === 'function') hApi.vipTravel.go(target.slot);
+      else { ghim(c0, target.slot); return true; }
+      const after = safe(() => TT && TT.game && TT.game.readCtx ? TT.game.readCtx() : null, null) || c0;
+      if (after && after.run && after.run.viTri === target.slot) {
+        toast('⚡ Đã tới ' + target.place + ' săn ' + target.enemyName
+          + (target.kind === 'hunt' && target.huntsLeft > 0 ? ' (còn ' + target.huntsLeft + '/' + target.maxHunts + ' lượt — bấm lại Săn ngay để giao chiến)' : target.encName ? ' («' + target.encName + '»)' : '') + '.');
+        return true;
+      }
+      return false;
+    }
+    if (opts && typeof opts.navFn === 'function') opts.navFn(c0, target.slot);
+    else ghim(c0, target.slot);
+    return true;
+  };
+  const huntBtnLabel = (b, vipOn) => {
+    if (!b) return '';
+    if (b.atHere && b.kind === 'hunt' && b.huntsLeft > 0) return '⚔ Truy tìm ngay';
+    if (b.atHere && b.kind === 'event') return '📜 Mở sự kiện';
+    if ((b.kind === 'hunt' && b.huntsLeft > 0) || b.kind === 'event') return vipOn ? '⚡ Săn quái' : '🎯 Săn quái';
+    return vipOn ? '⚡ Tới chờ' : '📍 Tới nơi';
+  };
+  const renderWhereRow = (ctx, x) => {
+    if (x.enemyId && x.enemyLoc && x.enemyLoc.best && x.enemyLoc.best.slot) {
+      const loc = x.enemyLoc;
+      const b = loc.best;
+      const hApi = HB();
+      const vipOn = !!((hApi && hApi.vipTravel && hApi.vipTravel.get()) || (window.__TD_KE && window.__TD_KE.vip()));
+      const isLive = (b.kind === 'hunt' && b.huntsLeft > 0) || b.kind === 'event';
+      const wrap = el('div', 'display:grid;gap:3px;min-width:0');
+      const t0 = el('div', S.sub + ';flex:1 1 200px;min-width:0', x.t);
+      const goB = btn(huntBtnLabel(b, vipOn), () => goHuntEnemy(ctx, b), isLive ? 'nut-chinh' : 'nut-nho');
+      const allPts = [...loc.huntReady, ...loc.events, ...loc.huntCooldown, ...loc.scheduled];
+      const canExpand = allPts.length > 1 || (b.atHere && b.kind === 'hunt' && b.huntsLeft >= 2);
+      if (!canExpand) {
+        wrap.append(row(t0, goB));
+        return wrap;
+      }
+      const sub = el('div', 'display:none;gap:3px;padding:4px 0 2px 10px;border-left:2px solid var(--vien-hud,#cbbd9f)');
+      let open = false;
+      const tg = btn('▾ ' + allPts.length, () => {
+        open = !open;
+        sub.style.display = open ? 'grid' : 'none';
+        if (open && !sub.childElementCount) {
+          if (b.atHere && b.kind === 'hunt' && b.huntsLeft >= 2) {
+            sub.append(row(el('div', S.sub + ';flex:1 1 180px;min-width:0', '👑 Đánh Đầu đàn tại ' + b.place + ' (tốn 2 lượt, ~' + yrs(b.apexMonths / 12) + ')'),
+              btn('⚔ Đầu đàn', () => goHuntEnemy(ctx, b, { apex: true }), 'nut-chinh')));
+          }
+          for (const pt of allPts.slice(0, 6)) {
+            const desc = pt.kind === 'hunt'
+              ? (pt.huntsLeft > 0
+                ? '📍 ' + pt.place + ' · ' + pt.huntsLeft + '/' + pt.maxHunts + ' lượt · lần dấu ~' + yrs(pt.months / 12) + ' · ' + (pt.atHere ? 'đang ở đây' : (vipOn ? '⚡ 0 năm' : diMat(pt.ty)))
+                : '⏳ ' + pt.place + ' · đã cạn (hồi sau ' + yrs(pt.recoverYears) + ')')
+              : pt.kind === 'event'
+                ? '📜 ' + pt.encName + ' · ' + pt.place + ' · ' + (pt.atHere ? 'đang ở đây' : (vipOn ? '⚡ 0 năm' : diMat(pt.ty)))
+                : '🗓 ' + pt.encName + ' · ' + pt.place + ' (năm ' + Math.floor(pt.tu) + ')';
+            sub.append(row(el('div', S.sub + ';flex:1 1 180px;min-width:0', desc),
+              btn(huntBtnLabel(pt, vipOn), () => goHuntEnemy(ctx, pt), 'nut-nho')));
+          }
+        }
+      }, 'nut-nho');
+      tg.title = 'Xem tất cả vị trí săn quái này';
+      wrap.append(row(t0, goB, tg), sub);
+      return wrap;
+    }
+    const t0 = el('div', S.sub + ';flex:1 1 200px;min-width:0', (x.chac ? '✓ ' : '') + x.t);
+    return x.slot ? row(t0, btn('📍', () => ghim(ctx, x.slot), 'nut-nho')) : t0;
+  };
+
   // mọi chỗ đang / sẽ có món: đấu giá kỳ này & kỳ sau, sự kiện đang chờ, tiệm, bảo khố tông, sự kiện có thể gặp, địch rơi
   const sanWhere = (ctx, it, sm) => { const ct = ctx.content; const nam = ctx.run.nam; const out = [];
     const ph = SX.auc && SX.key === sxKey(ctx) ? sanPhien(ctx, it.id) : null;
@@ -1156,9 +1536,17 @@ window.__TD_KE = (() => {
       const idCua = (re) => [...new Set(ss.filter((x) => re.test(x.kind)).flatMap((x) => String(x.from || '').match(/enemy\.[a-z0-9_]+/g) || []))].map((id) => ct.enemies.get(id)).filter(Boolean).sort((p, q) => (p.canh_gioi || 0) - (q.canh_gioi || 0));
       const mang = idCua(/^enemy/); const daRoi = !!(ctx.run.flags || {})['roi_quy.' + it.id]; const D2 = BT.data && BT.key === btKey(ctx) ? BT.data : null;
       if (mang.length && daRoi && mang.every((e) => !coMon((e.roi || []).filter((r) => r && r.add_item !== undefined), it.id))) out.push({ t: '🚫 Món này đã rơi một lần trong kiếp: quái không rơi lại nữa.' });
-      else if (mang.length) { for (const e of mang.slice(0, 3)) { const truy = D2 && D2.by.get(e.id); const cho = D2 ? D2.tran.filter((x) => x.id === e.id) : []; const dh = (e.dia_hinh || []).map((k) => (DIA_HINH_TEN[k] || k.replace(/_/g, ' ')).toLowerCase());
-          const rieng1 = suKienCuaDich(ct, e.id); const ngoai1 = rieng1.filter((v) => !trongBC(v) && v.ten).map((v) => String(v.ten).replace(/\{[^}]*\}/g, '…'));
-          out.push({ t: '⚔ Mang món này: ' + e.ten + ' (' + cgTen(e.canh_gioi || 0) + ')' + (cho.length ? ' · đang có ở ' + cho.map((x) => placeName(ctx, x.q.slot)).slice(0, 3).join(', ') : truy ? ' · truy tìm được ở ' + truy.slice(0, 2).map((z) => placeName(ctx, z.slot)).join(', ') : D2 ? ' · lúc này không có con nào trên bản đồ' + (ngoai1.length ? ', gặp ở sự kiện ' + ngoai1.slice(0, 2).join(', ') : rieng1.length ? ', chỉ gặp trong bí cảnh' : e.loai === 'tu_si' ? ', gặp ngẫu nhiên khi đi đường, ở hoang dã' : '') : '') + (dh.length && !cho.length && !truy ? ' (' + dh.join(', ') + ')' : ''), slot: cho[0] ? cho[0].q.slot : undefined }); } }
+      else if (mang.length) { void D2; for (const e of mang.slice(0, 3)) { const dh = (e.dia_hinh || []).map((k) => (DIA_HINH_TEN[k] || k.replace(/_/g, ' ')).toLowerCase());
+          const loc = findEnemyLocations(ctx, e.id);
+          const b0 = loc && loc.best;
+          let moE = '';
+          if (loc && loc.huntReady.length) moE = ' · đang có ở ' + b0.place + ' (còn ' + b0.huntsLeft + '/' + b0.maxHunts + ' lượt · ' + (b0.atHere ? 'đang ở đây' : diMat(b0.ty)) + (loc.huntReady.length > 1 ? ' · +' + (loc.huntReady.length - 1) + ' vùng' : '') + ')';
+          else if (loc && loc.events.length) moE = ' · đang có sự kiện «' + b0.encName + '» ở ' + b0.place + ' · ' + (b0.atHere ? 'đang ở đây' : diMat(b0.ty)) + (b0.het ? ' · hết ' + thoiDiem(b0.het) : '');
+          else if (loc && loc.huntCooldown.length) moE = ' · đã săn cạn ở mọi vùng, hồi sớm nhất tại ' + b0.place + ' sau ' + yrs(b0.recoverYears);
+          else if (loc && loc.scheduled.length) moE = ' · sắp có sự kiện «' + b0.encName + '» ở ' + b0.place + ' (năm ' + Math.floor(b0.tu) + ')';
+          else if (loc && loc.realms.length) moE = ' · chỉ gặp trong bí cảnh ' + loc.realms.map((z) => z.ten).slice(0, 3).join(', ');
+          else moE = ' · hiện chưa có trên bản đồ' + (loc && loc.wildEncNames.length ? ' (sự kiện ngẫu nhiên: ' + loc.wildEncNames.slice(0, 2).join(', ') + ')' : e.loai === 'tu_si' ? ' (gặp ngẫu nhiên khi đi đường, ở hoang dã)' : dh.length ? ' (' + dh.join(', ') + ')' : '');
+          out.push({ t: '⚔ Mang món này: ' + e.ten + ' (' + cgTen(e.canh_gioi || 0) + ')' + moE, slot: b0 ? b0.slot : undefined, enemyId: e.id, enemyLoc: loc }); } }
       const bang = idCua(/^loot/).length; if (bang && !mang.length) out.push({ t: '⚔ ' + bang + ' loại tu sĩ có thể rơi, nhưng phải trúng chung với mọi món cùng cấp: không đáng đi săn riêng.' }); }
     const th = String(it.thuoc || '').split(':');
     if (th[0] === 'tong_mon' && th[2] === 'gia_toc') { const q = safe(() => { const m = ctx.world.quocGiaById; return (m.get ? m.get(th[1]) : m[th[1]])?.ten; }, null) || th[1];
@@ -4126,7 +4514,7 @@ window.__TD_KE = (() => {
       const c = card(it.ten + (cm ? ' · ' + cm : ''), [monTom(it, he), monTac(it), extra, db].filter(Boolean).join('\n'), muc !== undefined ? muc : diBao(it) && !cm ? 'do' : f >= 1 ? 'xanh' : 'vang', icon(it.id));
       const box = el('div', 'display:none;gap:3px;padding-top:4px;border-top:1px dotted var(--vien-hud,#cbbd9f)'); let open = false;
       const fillBox = () => { box.replaceChildren(); const sm = srcReady(ctx); const w = sanWhere(ctx, it, sm);
-        for (const x of w) { const t0 = el('div', S.sub + ';flex:1 1 200px;min-width:0', x.t); box.append(x.slot ? row(t0, btn('📍', () => ghim(ctx, x.slot), 'nut-nho')) : t0); }
+        for (const x of w) { box.append(renderWhereRow(ctx, { ...x, chac: false })); }
         if (!w.length) box.append(el('div', S.sub, sm ? 'Chưa thấy nguồn nào trong tầm. ' + gradeRule(it) : 'Đang dò nguồn…'));
         if (!sm) srcWarm(() => { if (box.isConnected && open) fillBox(); }); };
       const tg = btn('📍 Lấy ở đâu', () => { open = !open; box.style.display = open ? 'grid' : 'none'; if (open) fillBox(); }, 'nut-nho');
@@ -7377,7 +7765,7 @@ window.__TD_KE = (() => {
             c.append(hd);
             if (!w.length) c.append(el('div', S.sub, sm ? 'Chưa thấy ở đâu trong tầm. Đấu giá đổi danh mục mỗi kỳ, sự kiện mọc khi bạn đi lại: quay lại xem sau.' : 'Đang dò nguồn…'));
             if (SX.auc && SX.key === sxKey(ctx) && !w.some((x) => x.phien)) c.append(el('div', S.sub, '🔨 Đã soi ' + SX.phien + ' phiên tới năm ' + Math.floor(nam + SX_NAM) + ': không phiên nào bày món này.'));
-            for (const x of w.slice(0, 9)) { const t0 = el('div', S.sub + ';flex:1 1 200px;min-width:0', (x.chac ? '✓ ' : '') + x.t); c.append(x.slot ? row(t0, btn('📍', () => ghim(ctx, x.slot), 'nut-nho')) : t0); }
+            for (const x of w.slice(0, 9)) { c.append(renderWhereRow(ctx, x)); }
             const x = btn('Bỏ săn', () => { CFG.san = CFG.san.filter((i) => i !== it.id); saveCfg(); again(); }, 'nut-nho'); c.append(row(x)); }
           c.append(el('div', S.sub, CFG.xx ? 'Đang bật 🎲 ngẫu nhiên thật: số trận ghi ở đây là trung bình của nhiều lượt thử bằng hàm của game, thực tế hên xui hơn kém vài trận. Đấu giá vẫn chính xác.' : 'Số trận rơi tính cho save lúc này, nếu bạn chỉ đánh đúng loại đó. Đánh trận khác, lên cảnh giới hay rơi món Tiên khác thì số đổi: mở lại trang này là mod tính lại.'));
           b.append(c); }
@@ -8989,7 +9377,7 @@ window.__TD_KE = (() => {
     },
   };
   // gói gộp (build.py): khung ngoài gọi ready và vẽ từng thẻ vào menu Hỗ Trợ Tân Thủ; chạy lẻ thì tự đăng ký như cũ
-  if (window.__TD_BUNDLE) window.__TD_API = { info: DANG_KY, render: (host, m) => { TT = TT || window.tuTien; return view(host, { muc: m }); }, setGop: (v) => { GOP = !!v; }, openRev: () => { CFG.open.rev = true; saveCfg(); moMuc('bd'); }, skMap, timSK, onSaveLoaded: () => { CTX_RUN = null; DAO = null; SHOP.idx = null; TY_KEY = ''; TY = new Map(); CHUONG_SCAN.key = ''; CHUONG_SCAN.res = null; CHUONG_SCAN.stop = true; CHUONG_SCAN.busy = false; }, saveRescue: { rescue: phanTichVaCuuSave, importWithRescue: tryImportWithRescue }, diHoa: { catalog: buildDiHoaCatalog, inspect: inspectDiHoa, scan: scanDiHoaExact, execute: executeDiHoaPlan, stateSig: dhStateSig, findEncInRun }, chuong: { encList: chuongEncList, eligible: chuongEligibleSlots, findHits: findChuongHitsInRun, scan: scanChuongExact, execute: executeChuongPlan, refreshPeriod: chuongRefreshPeriod }, buildDiHoa: { compat: calcDhCompat, state: readSaveDiHoaState, tiers: buildDhTierTable, feed: scanDhFeedItems, skills: buildDhRealmSkills, audit: auditKinhMachWithDh },
+  if (window.__TD_BUNDLE) window.__TD_API = { info: DANG_KY, render: (host, m) => { TT = TT || window.tuTien; return view(host, { muc: m }); }, setGop: (v) => { GOP = !!v; }, openRev: () => { CFG.open.rev = true; saveCfg(); moMuc('bd'); }, skMap, timSK, onSaveLoaded: () => { CTX_RUN = null; DAO = null; SHOP.idx = null; TY_KEY = ''; TY = new Map(); ENEMY_HUNT_IDX.key = ''; CHUONG_SCAN.key = ''; CHUONG_SCAN.res = null; CHUONG_SCAN.stop = true; CHUONG_SCAN.busy = false; }, saveRescue: { rescue: phanTichVaCuuSave, importWithRescue: tryImportWithRescue }, diHoa: { catalog: buildDiHoaCatalog, inspect: inspectDiHoa, scan: scanDiHoaExact, execute: executeDiHoaPlan, stateSig: dhStateSig, findEncInRun }, chuong: { encList: chuongEncList, eligible: chuongEligibleSlots, findHits: findChuongHitsInRun, scan: scanChuongExact, execute: executeChuongPlan, refreshPeriod: chuongRefreshPeriod }, buildDiHoa: { compat: calcDhCompat, state: readSaveDiHoaState, tiers: buildDhTierTable, feed: scanDhFeedItems, skills: buildDhRealmSkills, audit: auditKinhMachWithDh },
     npc: {
       track: npcTrack,
       list: npcTrackList,
@@ -9031,6 +9419,11 @@ window.__TD_KE = (() => {
       evItems,
       buildShopIndex,
       skList,
+    },
+    enemyHunt: {
+      find: findEnemyLocations,
+      go: goHuntEnemy,
+      reset: () => { ENEMY_HUNT_IDX.key = ''; },
     },
     phu: {
       getHoi: () => !!CFG.hoiPhuXa,
@@ -16803,6 +17196,99 @@ function enemyCard(ctx, en) {
 const drops = (en.roi || []).map((r) => r.roi_quy || r.item || r.vat).filter((x) => typeof x === 'string').map((id) => itemName(ctx, id));
 return card(en.ten, realmName(en.canh_gioi || 0, en.tieu_canh_gioi || 0) + (drops.length ? ' · rơi hiếm: ' + drops.join(', ') : ''));
 }
+const RISK_VI = {
+  an_toan: ['An toàn (áp đảo)', '#3d8a4a'],
+  ngang_suc: ['Ngang sức (dễ bị thương)', '#b36b00'],
+  hiem: ['Hiểm (khó thắng)', '#c4472c'],
+  tu_dia: ['Tử địa (nguy hiểm)', '#8f1616'],
+  unknown: ['Chưa rõ thực lực', '#6b5a45'],
+};
+function veHangQuai(ctx, en) {
+  const c0 = enemyCard(ctx, en);
+  const moGoc = (c0.querySelector('div:nth-child(2)') || {}).textContent || realmName(en.canh_gioi || 0, en.tieu_canh_gioi || 0);
+  const eh = window.__TD_API && window.__TD_API.enemyHunt;
+  const loc = eh ? safe(() => eh.find(ctx, en.id, { heLo: !!CFG.heLo, vip: !!CFG.vipZeroTravel }), null) : null;
+  const goTarget = (target, apex) => {
+    if (!eh || !target) return;
+    eh.go(ctx, target, {
+      apex: !!apex,
+      vip: !!CFG.vipZeroTravel,
+      vipGo: (sl) => vipTeleportTo(ctx, sl),
+      closeFn: () => WIN.close(),
+      navFn: (cNow, sl) => {
+        if (CFG.diToi !== 'di' || !explored(cNow, sl)) { ghimSlot(cNow, sl); return; }
+        WIN.close();
+        if (daMo(sl)) { try { TT.game.travelTo(sl); } catch (e) { toast(String(e.message || e)); } }
+        else { DI_MAY = { slot: sl, n: 0, d: 1e9 }; diMay(); }
+      },
+    });
+  };
+  const nhanNut = (b) => {
+    if (!b) return '';
+    if (b.atHere && b.kind === 'hunt' && b.huntsLeft > 0) return '⚔ Săn ngay';
+    if (b.atHere && b.kind === 'event') return '📜 Mở sự kiện';
+    if ((b.kind === 'hunt' && b.huntsLeft > 0) || b.kind === 'event') return CFG.vipZeroTravel ? '⚡ Săn quái' : '🎯 Săn quái';
+    return CFG.vipZeroTravel ? '⚡ Tới nơi' : '📍 Tới nơi';
+  };
+  const nuts = [];
+  if (loc && loc.best && loc.best.slot) {
+    const b = loc.best;
+    const isLive = (b.kind === 'hunt' && b.huntsLeft > 0) || b.kind === 'event';
+    nuts.push(btn(nhanNut(b), () => goTarget(b, false), isLive ? 'nut-chinh' : 'nut-nho'));
+  }
+  const chiTiet = () => {
+    const d = el('div', 'display:grid;gap:4px;padding:4px 2px 2px 8px;border-left:2px solid var(--vien-hud,#cbbd9f)');
+    if (loc && loc.risk && loc.risk.level && RISK_VI[loc.risk.level]) {
+      const rv = RISK_VI[loc.risk.level];
+      d.append(el('div', 'font-weight:700;' + F(12) + ';color:' + rv[1], '⚔ Thực lực so với đạo hữu: ' + rv[0]));
+    }
+    if (loc && loc.huntReady.length) {
+      d.append(el('div', 'font-weight:700;' + F(12) + ';color:#7a1f1a', '🎯 Vùng hoang dã săn được ngay (' + loc.huntReady.length + ')'));
+      for (const pt of loc.huntReady.slice(0, 8)) {
+        const info = pt.place + ' · còn ' + pt.huntsLeft + '/' + pt.maxHunts + ' lượt · lần dấu ~' + yrs(pt.months / 12) + ' · ~' + Math.round((pt.chance || 0) * 100) + '% · ' + (pt.atHere ? 'đang ở đây' : (CFG.vipZeroTravel ? '⚡ 0 năm' : diMat(pt.ty)));
+        const rs = [btn(nhanNut(pt), () => goTarget(pt, false), pt.atHere ? 'nut-chinh' : 'nut-nho')];
+        if (pt.atHere && pt.huntsLeft >= 2) rs.push(btn('⚔ Đầu đàn', () => goTarget(pt, true), 'nut-phu'));
+        d.append(row(el('div', S.sub + ';flex:1 1 170px;min-width:0', info), ...rs));
+      }
+    }
+    if (loc && loc.events.length) {
+      d.append(el('div', 'font-weight:700;' + F(12) + ';color:#7a1f1a', '📜 Sự kiện đang mở (' + loc.events.length + ')'));
+      for (const pt of loc.events.slice(0, 6)) {
+        const info = '«' + pt.encName + '» · ' + pt.place + (pt.atHere ? ' · đang ở đây' : ' · ' + (CFG.vipZeroTravel ? '⚡ 0 năm' : diMat(pt.ty))) + (pt.het ? ' · hết năm ' + Math.floor(pt.het) : '');
+        d.append(row(el('div', S.sub + ';flex:1 1 170px;min-width:0', info), btn(nhanNut(pt), () => goTarget(pt, false), 'nut-chinh')));
+      }
+    }
+    if (loc && loc.scheduled.length) {
+      d.append(el('div', 'font-weight:700;' + F(12) + ';color:#7a1f1a', '🗓 Sắp xuất hiện'));
+      for (const pt of loc.scheduled.slice(0, 4)) {
+        d.append(row(el('div', S.sub + ';flex:1 1 170px;min-width:0', '«' + pt.encName + '» · ' + pt.place + ' (năm ' + Math.floor(pt.tu) + ')'), btn(nhanNut(pt), () => goTarget(pt, false), 'nut-nho')));
+      }
+    }
+    if (loc && loc.huntCooldown.length) {
+      d.append(el('div', 'font-weight:700;' + F(12) + ';color:#6b5a45', '⏳ Vùng đã săn cạn'));
+      for (const pt of loc.huntCooldown.slice(0, 4)) {
+        d.append(row(el('div', S.sub + ';flex:1 1 170px;min-width:0', pt.place + ' · hồi 1 lượt sau ' + yrs(pt.recoverYears)), btn(nhanNut(pt), () => goTarget(pt, false), 'nut-nho')));
+      }
+    }
+    if (loc && loc.realms.length) {
+      d.append(el('div', S.sub, '🌀 Bí cảnh: ' + loc.realms.map((z) => z.ten).join(', ')));
+    }
+    if (loc && loc.wildEncNames.length && !loc.events.length) {
+      d.append(el('div', S.sub, '🎲 Sự kiện ngẫu nhiên: ' + loc.wildEncNames.slice(0, 4).join(', ')));
+    }
+    const dropsAll = (en.roi || []).map((r) => r && (r.roi_quy || r.item || r.vat || (typeof r.add_item === 'string' ? r.add_item : r.add_item && r.add_item.id))).filter((id) => typeof id === 'string').map((id) => itemName(ctx, id));
+    if (dropsAll.length) d.append(el('div', S.sub, '🎁 Rơi đồ: ' + [...new Set(dropsAll)].join(', ')));
+    if (Array.isArray(en.dia_hinh) && en.dia_hinh.length) d.append(el('div', S.sub, '🗺 Địa hình quen thuộc: ' + en.dia_hinh.map((k) => k.replace(/_/g, ' ')).join(', ')));
+    return d;
+  };
+  const h = hangKQ(en.ten, moGoc, nuts, loc ? chiTiet : null);
+  if (loc && loc.summary) {
+    const isLive = loc.huntReady.length > 0 || loc.events.length > 0;
+    const sumEl = el('div', S.sub + ';color:' + (isLive ? '#3d8a4a' : '#6b5a45') + ';font-weight:' + (isLive ? '600' : '400'), loc.summary);
+    h.insertBefore(sumEl, h.children[1] || null);
+  }
+  return h;
+}
 const watchSig = () => aucStateSig(ctxNow()) + '|' + (CFG.heLo ? 1 : 0) + '|' + CFG.watch.join(',');
 const SIZE = { s: 360, m: 430, l: 600 };
 const WIN = {
@@ -16962,6 +17448,7 @@ const DP_PILL = {
   };
   window.__TD_HTT = {
     isOpen: () => !!WIN.el, close: () => safe(() => WIN.close()), fab: () => FAB,
+    getHeLo: () => !!CFG.heLo,
     vipTravel: { get: () => !!CFG.vipZeroTravel, set: datVipTravel, install: installVipTravelPatch, go: (slot) => vipTeleportTo(ctxNow(), slot) },
     vipLuanHoi: { value: LH_VIP_VAL, get: () => !!CFG.vipLuanHoi, getGoc: () => CFG.vipLuanHoiGoc, set: datVipLuanHoi, sync: syncVipLuanHoi },
     estateVip: { allOwnCaves, ripeCaves, estateReadySummary, thuVaLoSonTrangVip, vipDongPhuAct, dpPillTick: (f) => DP_PILL.tick(f) },
@@ -17648,7 +18135,7 @@ if (tat || loai === 'tong') nhomKQ('👤 Người', timTong(ctx, q, '', MAX).map
 if (x.npc) { const ri = relInfo(x.npc); const slot = ri?.place?.slot; const lab = (DANH_PHAN.find((d) => d[0] === x.n.danhPhan) || [0, x.n.danhPhan || 'chưa quen'])[1];
 return hangKQ('👤 ' + x.ten, lab + ' · hảo cảm ' + Math.round(x.n.haoCam || 0) + (slot && x.n.song !== false ? ' · ' + diMat(travelY(ctx, slot)) : ''), [slot && x.n.song !== false ? goBtn(ctx, slot) : null]); }
 const ty = travelY(ctx, x.slot); return hangKQ(x.ten, (x.ma ? 'tà' : 'chính') + (ty !== null ? ' · ' + diMat(ty) : '') + (x.td ? ' · 🟢 tuyển đồ tới năm ' + Math.floor(x.td.denNam) : ''), [qtBtn('tm|' + x.slot, 'Tông môn ' + x.ten, x.slot, 'tm', x.td ? x.td.tuNam : null), goBtn(ctx, x.slot)]); }));
-if (tat || loai === 'quai') nhomKQ('👹 Quái', timQuai(ctx, q, MAX).map((x) => { const c = enemyCard(ctx, x.en); return hangKQ(x.en.ten, (c.querySelector('div:nth-child(2)') || {}).textContent || realmName(x.en.canh_gioi || 0, 0), []); }));
+if (tat || loai === 'quai') nhomKQ('👹 Quái', timQuai(ctx, q, MAX).map((x) => veHangQuai(ctx, x.en)));
 if (tat || loai === 'don') nhomKQ('📜 Đơn phương', timDon(ctx, q, MAX).map((x) => { const nl = (x.dp.chu || []).map((c) => itemName(ctx, c.id) + ' ' + (tui[c.id] || 0) + '/' + c.so); const du = (x.dp.chu || []).every((c) => (tui[c.id] || 0) >= c.so);
 return hangKQ(x.ten, 'Ra: ' + x.ra + ' · ' + (du ? '✓ đủ nguyên liệu' : 'cần: ' + nl.join(', ')) + (x.dp.linh_thach ? ' · ' + num(x.dp.linh_thach) + ' linh thạch' : ''), []); }));
 if (!tong) list.append(el('div', S.sub + ';padding:6px 2px', q ? 'Chưa tìm thấy' + (loai !== 'all' ? ' trong ' + TIM_LOAI.find((x) => x[0] === loai)[1].replace(/^\S+\s/, '') + ' · thử bỏ lọc' : '') + ' hoặc gõ không dấu.' + (CFG.heLo ? '' : ' Thứ game còn giấu chỉ hiện khi bật Hé lộ.') : 'Gõ tên món, sự kiện, tông môn, hệ phái, nơi, quái… hoặc chạm một gợi ý.'));
@@ -17785,6 +18272,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🎯 2.8.0: Thêm nút 🎯 Săn quái chính xác 100% (dùng trực tiếp engine core/world/hunt + run.nodes + bí cảnh 0.3.4) tại cả (1) Build / Lấy ở đâu / Săn đồ (mọi dòng «Mang món này») và (2) Tìm đồ → Tìm → 👹 Quái. Hiện đúng vùng đang có quái, số lượt săn còn lại, thực lực, hồi chiêu/bí cảnh; đi tới hoặc bay thẳng 0 năm (VIP Pro), đang đứng tại chỗ bấm 1 chạm mở Truy tìm / Đầu đàn ngay.',
 '🏡 2.7.9: Nâng cấp chuẩn game 0.3.4 — (1) Động phủ VIP hỗ trợ đầy đủ cả Động phủ riêng, Động phủ Tông môn tự mở & Động phủ Gia tộc tự mở (chuyển kho, trận nhãn, nguồn chi quỹ thế lực); (2) Sơn trang VIP từ xa (Linh điền + Ao linh ngư nuôi cá + Chuồng linh cầm + Ủ chế rượu/trà + Làm việc vụ mùa + Khai khu & Thu gộp 1 chạm cạnh nút mèo); (3) Công cụ 🌟 Săn Đệ Tử Thiên Tài trong Hồng Trần → Quan hệ & Tông môn: quét Thiên kiêu/Thiên tài toàn bản đồ, tính % mời thật, vị trí thực tế, nút Mời vào tông / Đi tới / Ghim 1 chạm',
 '🧱 2.7.8: Sửa thẻ Chướng cho game 0.3.3: game đổi tên dữ liệu (pha_chuong thành break_obstacle…) làm mod không thấy sự kiện phá chướng nào nên quét mãi không ra. Giờ quét ra đúng nơi đi tới là sự kiện hiện. Thẻ còn hiện sự kiện game tự đặt khi kẹt bình cảnh đủ 5 năm (Tham, Tình, Danh, Tri kiến) kèm nút tới thẳng, và báo còn bao lâu nữa game mới đặt. Sửa luôn số lần / hồi chiêu của sự kiện (Dị Hỏa, cơ duyên) đọc sai do cùng lỗi đổi tên.',
 '🚶 2.7.7: Bộ xếp lưới (XEP) thêm công tắc "Tán tu: bỏ đồ riêng môn phái" (ở mục Cho phép thêm): không xếp đồ riêng của môn phái / tông môn / gia tộc mà mình chưa có, để run tán tu không phải vào phái làm nhiệm vụ mua đồ. Đồ môn phái đã có trong túi vẫn được dùng.',
