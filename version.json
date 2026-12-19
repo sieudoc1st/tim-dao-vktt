@@ -1,16 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.8.1",
-  "ghi": "2.8.1: Che do Hunter (luon co 1 quai/boss pham Tien+ tren ban do, chet tu spawn con moi)",
+  "ver": "2.8.2",
+  "ghi": "2.8.2: Hunter Mode ep hang Boss (loot x6) + tuy chon roi do pham Tien+ chac chan / bao hiem",
   "moi": [
-    "🎯 Chế độ Hunter (tắt/bật trong Thêm → Cài đặt): luôn xuất hiện 1 quái/boss mang đồ phẩm Tiên trở lên (Tiên / Thần / Nghịch Thiên) tại ô săn thú hoang dã trên bản đồ; hạ gục xong tự động spawn con mới ngay.",
-    "🔄 Hỗ trợ lọc (Còn đồ chưa rơi / Tất cả phẩm Tiên+ / Ưu tiên đồ đang săn), nút Đổi mục tiêu, vòng đánh dấu đỏ-vàng trên bản đồ, thẻ tóm tắt trong Săn đồ & nút 🎯 Gọi Hunter tại Lấy ở đâu / Tìm → Quái. An toàn 100% với save gốc."
+    "🎁 Sửa triệt để loot Chế độ Hunter: ép mọi mục tiêu Hunter chạy đúng hạng **Boss** (`taoRequest` + `finishCombat`, ngân sách loot ×6 so với quái thường, không còn rớt ~650 linh thạch & rác như `ev.truy_tim_yeu` hạng thường).",
+    "⚙ Thêm 3 mức rơi đồ phẩm Tiên+ trong Thêm → Cài đặt: **Chắc rơi (100%)** (mặc định, trao qua `applyEffects` chính chủ của game khi game không tự rơi, không trao trùng), **Cao (35% · bảo hiểm trận thứ 3)**, và **Gốc game (Boss ×1,5)**."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "m/BAq3lKYm33lURFB89oaQm2pJPeIZgBh3Q9ZI66ddk=",
-    "mod.yaml": "WbLyIXh7jQ1umQ9j6E6cmM60IxoLhCw1jqfGqbe5158=",
+    "main.js": "M17n5BAg6oOUHOwRcAZsJEd4aYUGd99NR9TmGYmo1ZM=",
+    "mod.yaml": "NY08c2yM8kMjBlLm+M6cpgltn4iaL3niMyPM+xLzjkI=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-19T09:07:49.727Z"
+  "updatedAt": "2026-12-19T09:47:39.107Z"
 }

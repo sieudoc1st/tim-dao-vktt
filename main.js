@@ -1,4 +1,4 @@
-// Tìm Đạo 2.8.1 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.8.2 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.8.1';
+  const VER = '2.8.2';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -15345,6 +15345,7 @@ const c = card(String(v.ten || '').replace(/[\u0002\u0003]/g, ''), th + (en ? '\
       place: placeName(ctx, st.slot),
       tienDrops,
       kills: Number(st.kills) || 0,
+      dryStreak: Number(st.dryStreak) || 0,
       spawnedAt: st.spawnedAt || ctx.run.nam,
       atHere,
       ty,
@@ -15394,6 +15395,7 @@ const c = card(String(v.ten || '').replace(/[\u0002\u0003]/g, ''), th + (en ? '\
       enemyId: picked.id,
       slot: pickedSlot.slot,
       kills: o.addKill ? (Number(prev.kills) || 0) + 1 : (Number(prev.kills) || 0),
+      dryStreak: o.dryStreak !== undefined ? Math.max(0, Number(o.dryStreak) || 0) : (Number(prev.dryStreak) || 0),
       lastEnemyId: prev.enemyId || '',
       lastSlot: prev.slot || '',
       spawnedAt: c0.run.nam,
@@ -15468,19 +15470,112 @@ const c = card(String(v.ten || '').replace(/[\u0002\u0003]/g, ''), th + (en ? '\
         }
       }
     });
-    wrapHunterPatch('core/combat/combat', 'finishCombat', (orig) => function (e, req, res) {
-      const out = orig.apply(this, arguments);
-      if (CFG.hunterMode && !HUNTER_BUSY && res && res.thang && req) {
+    wrapHunterPatch('core/combat/combat', 'taoRequest', (orig) => function () {
+      const req = orig.apply(this, arguments);
+      if (CFG.hunterMode && !HUNTER_BUSY && req && req.enemyId) {
+        HUNTER_BUSY = true;
+        try {
+          const e = arguments[0];
+          const act = ensureHunterTarget(e);
+          if (act && req.enemyId === act.enemyId) req.muc = 'boss';
+        } finally {
+          HUNTER_BUSY = false;
+        }
+      }
+      return req;
+    });
+    wrapHunterPatch('core/kernel/effects', 'rareDropChance', (orig) => function (e) {
+      const base = orig.apply(this, arguments);
+      if (CFG.hunterMode && !HUNTER_BUSY && e && e.dropEnemy) {
         HUNTER_BUSY = true;
         try {
           const act = ensureHunterTarget(e);
-          const defeated = [req.enemyId, ...((req.kem || []).map((k) => k && k.enemyId))].filter(Boolean);
-          if (act && defeated.includes(act.enemyId)) {
-            const next = spawnHunterTarget(e, { avoidEnemy: act.enemyId, avoidSlot: act.slot, addKill: true });
-            if (next) {
-              safe(refreshLive);
-              toast('🎯 Đã hạ ' + act.enemyName + '! Mục tiêu Hunter mới: ' + next.enemyName + ' (' + realmName(next.en.canh_gioi || 0, 0).replace(/ Sơ kỳ$/, '') + ') tại ' + next.place + (next.tienDrops.length ? ' · mang ' + next.tienDrops.slice(0, 2).map((d) => d.ten).join(', ') : '') + '!');
+          if (act && e.dropEnemy === act.enemyId) {
+            const lm = CFG.hunterLoot || 'sure';
+            if (lm === 'sure') return 1;
+            if (lm === 'high') return Math.max(Number(base) || 0, 0.35);
+          }
+        } finally {
+          HUNTER_BUSY = false;
+        }
+      }
+      return base;
+    });
+    wrapHunterPatch('core/combat/combat', 'finishCombat', (orig) => function (e, req, res) {
+      let beforeAct = null;
+      let beforeTui = null;
+      let beforeFlags = null;
+      let matched = false;
+      if (CFG.hunterMode && !HUNTER_BUSY && res && res.thang && req) {
+        HUNTER_BUSY = true;
+        try {
+          const act0 = ensureHunterTarget(e);
+          const defeated0 = [req.enemyId, ...((req.kem || []).map((k) => k && k.enemyId))].filter(Boolean);
+          if (act0 && defeated0.includes(act0.enemyId)) {
+            matched = true;
+            beforeAct = act0;
+            if (req.muc !== 'boss') req.muc = 'boss';
+            const tui0 = (e && e.run && e.run.nhanVat && e.run.nhanVat.tuiDo) || {};
+            const fl0 = (e && e.run && e.run.flags) || {};
+            beforeTui = {};
+            beforeFlags = {};
+            for (const d of act0.tienDrops || []) {
+              beforeTui[d.id] = Number(tui0[d.id]) || 0;
+              beforeFlags[d.id] = !!fl0['roi_quy.' + d.id];
             }
+          }
+        } finally {
+          HUNTER_BUSY = false;
+        }
+      }
+      const out = orig.apply(this, arguments);
+      if (matched && beforeAct && !HUNTER_BUSY) {
+        HUNTER_BUSY = true;
+        try {
+          const tui1 = (e && e.run && e.run.nhanVat && e.run.nhanVat.tuiDo) || {};
+          const fl1 = (e && e.run && e.run.flags) || {};
+          const drops = beforeAct.tienDrops || [];
+          const gotNative = drops.some((d) => (Number(tui1[d.id]) || 0) > (beforeTui[d.id] || 0) || (!beforeFlags[d.id] && !!fl1['roi_quy.' + d.id]));
+          const lootMode = CFG.hunterLoot || 'sure';
+          const rawSt = getHunterRaw(e) || { kills: 0, dryStreak: 0 };
+          const dry = Number(rawSt.dryStreak) || 0;
+          let shouldGrant = false;
+          let nextDry = dry;
+          if (gotNative) { shouldGrant = false; nextDry = 0; }
+          else if (lootMode === 'sure') { shouldGrant = true; nextDry = 0; }
+          else if (lootMode === 'high') {
+            if (dry >= 2) { shouldGrant = true; nextDry = 0; }
+            else { shouldGrant = false; nextDry = dry + 1; }
+          }
+          let granted = null;
+          if (shouldGrant && drops.length) {
+            const p1 = drops.filter((d) => !d.looted && !d.owned);
+            const p2 = drops.filter((d) => !d.owned);
+            const p3 = drops.filter((d) => !d.looted);
+            const cand = p1.length ? p1 : p2.length ? p2 : p3.length ? p3 : drops;
+            granted = cand[Math.floor(Math.random() * cand.length)] || cand[0];
+            if (granted) {
+              const effMod = C('kernel/effects');
+              const applyEff = effMod && typeof effMod.applyEffects === 'function' ? effMod.applyEffects : null;
+              if (applyEff) {
+                const prevED = e.enemyDrop;
+                e.enemyDrop = true;
+                try { applyEff([{ add_item: { id: granted.id, so: 1 } }], e); } finally { e.enemyDrop = prevED; }
+              } else if (e && e.run && e.run.nhanVat) {
+                e.run.nhanVat.tuiDo = e.run.nhanVat.tuiDo || {};
+                e.run.nhanVat.tuiDo[granted.id] = (Number(e.run.nhanVat.tuiDo[granted.id]) || 0) + 1;
+              }
+              if (granted.isRare && e && e.run) {
+                e.run.flags = e.run.flags || {};
+                e.run.flags['roi_quy.' + granted.id] = true;
+              }
+            }
+          }
+          const next = spawnHunterTarget(e, { avoidEnemy: beforeAct.enemyId, avoidSlot: beforeAct.slot, addKill: true, dryStreak: nextDry });
+          if (next) {
+            safe(refreshLive);
+            const gTxt = granted ? ' · 🎁 Rơi: ' + granted.ten + ' (' + (PHAM[granted.pham] || 'Tiên') + ')' : '';
+            toast('🎯 Đã hạ ' + beforeAct.enemyName + gTxt + '! Mục tiêu mới: ' + next.enemyName + ' (' + realmName(next.en.canh_gioi || 0, 0).replace(/ Sơ kỳ$/, '') + ') tại ' + next.place + (next.tienDrops.length ? ' · mang ' + next.tienDrops.slice(0, 2).map((d) => d.ten).join(', ') : '') + '!');
           }
         } finally {
           HUNTER_BUSY = false;
@@ -15536,6 +15631,13 @@ const c = card(String(v.ten || '').replace(/[\u0002\u0003]/g, ''), th + (en ? '\
     saveCfg();
     if (CFG.hunterMode) hunterReroll(ctxNow());
     else refreshLive();
+  };
+  const hunterSetLoot = (m) => {
+    CFG.hunterLoot = ['sure', 'high', 'vanilla'].includes(m) ? m : 'sure';
+    saveCfg();
+    const lbl = CFG.hunterLoot === 'sure' ? '🎁 Chắc rơi (100%)' : CFG.hunterLoot === 'high' ? '🎲 Cao (35% · BH 3 trận)' : 'Gốc game (Boss ×1,5)';
+    toast('🎯 Mức rơi đồ Hunter: ' + lbl);
+    refreshLive();
   };
   const vipDongPhuAct = (dpSlot, actFn) => {
     const r0 = runNow();
@@ -17342,6 +17444,13 @@ a.append(hopCapNhat());
         btn('Tất cả phẩm Tiên+', () => hunterSetFilter('all'), flt === 'all' ? 'nut-chinh' : 'nut-phu'),
         btn('Ưu tiên đồ đang săn', () => hunterSetFilter('pin'), flt === 'pin' ? 'nut-chinh' : 'nut-phu')
       ));
+      const lm = CFG.hunterLoot || 'sure';
+      boxH.append(el('div', S.sub, '⚔ Mục tiêu Hunter luôn giao chiến & tính thưởng ở hạng Boss (ngân sách loot ×6 so với quái thường).'));
+      boxH.append(row(
+        btn('🎁 Chắc rơi (100%)', () => hunterSetLoot('sure'), lm === 'sure' ? 'nut-chinh' : 'nut-phu'),
+        btn('🎲 Cao (35% · BH 3 trận)', () => hunterSetLoot('high'), lm === 'high' ? 'nut-chinh' : 'nut-phu'),
+        btn('Gốc game (Boss ×1,5)', () => hunterSetLoot('vanilla'), lm === 'vanilla' ? 'nut-chinh' : 'nut-phu')
+      ));
       a.append(boxH);
     }
   }
@@ -17902,7 +18011,7 @@ const DP_PILL = {
     isOpen: () => !!WIN.el, close: () => safe(() => WIN.close()), fab: () => FAB,
     getHeLo: () => !!CFG.heLo,
     vipTravel: { get: () => !!CFG.vipZeroTravel, set: datVipTravel, install: installVipTravelPatch, go: (slot) => vipTeleportTo(ctxNow(), slot) },
-    hunter: { get: () => !!CFG.hunterMode, set: datHunterMode, current: (c) => ensureHunterTarget(c || ctxNow()), pool: (c) => buildHunterPool(c || ctxNow()), reroll: hunterReroll, summon: hunterSummon, setFilter: hunterSetFilter, install: installHunterPatch },
+    hunter: { get: () => !!CFG.hunterMode, set: datHunterMode, current: (c) => ensureHunterTarget(c || ctxNow()), pool: (c) => buildHunterPool(c || ctxNow()), reroll: hunterReroll, summon: hunterSummon, setFilter: hunterSetFilter, setLoot: hunterSetLoot, getLoot: () => CFG.hunterLoot || 'sure', install: installHunterPatch },
     vipLuanHoi: { value: LH_VIP_VAL, get: () => !!CFG.vipLuanHoi, getGoc: () => CFG.vipLuanHoiGoc, set: datVipLuanHoi, sync: syncVipLuanHoi },
     estateVip: { allOwnCaves, ripeCaves, estateReadySummary, thuVaLoSonTrangVip, vipDongPhuAct, dpPillTick: (f) => DP_PILL.tick(f) },
     talentScout: { scanTalentDisciples },
@@ -18725,6 +18834,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🎁 2.8.2: Sửa triệt để loot Chế độ Hunter — (1) Ép hạng Boss thật trong taoRequest & finishCombat (ngân sách loot ×6, không còn bị đánh/rớt đồ như quái thường 650 linh thạch); (2) Tăng tỉ lệ rareDropChance & thêm 3 chế độ rơi đồ Tiên+ trong Cài đặt: 🎁 Chắc rơi 100% (mặc định), 🎲 Cao 35% (bảo hiểm trận 3), Gốc game (Boss ×1,5). Không trao trùng nếu game đã rơi.',
 '🎯 2.8.1: Thêm 🎯 Chế độ Hunter (bật/tắt trong Thêm → Cài đặt): luôn duy trì 1 quái/boss mang đồ phẩm Tiên trở lên (Tiên / Thần / Nghịch Thiên) trên ô săn thú hoang dã; hạ gục tự động spawn con khác kèm thông báo & vòng đỏ trên bản đồ. Hỗ trợ lọc (Còn đồ chưa rơi / Tất cả Tiên+ / Ưu tiên đồ đang săn), Đổi mục tiêu & nút 🎯 Gọi Hunter ngay tại Lấy ở đâu / Tìm → Quái. Không ghi dữ liệu lạ vào save gốc.',
 '🎯 2.8.0: Thêm nút 🎯 Săn quái chính xác 100% (dùng trực tiếp engine core/world/hunt + run.nodes + bí cảnh 0.3.4) tại cả (1) Build / Lấy ở đâu / Săn đồ (mọi dòng «Mang món này») và (2) Tìm đồ → Tìm → 👹 Quái. Hiện đúng vùng đang có quái, số lượt săn còn lại, thực lực, hồi chiêu/bí cảnh; đi tới hoặc bay thẳng 0 năm (VIP Pro), đang đứng tại chỗ bấm 1 chạm mở Truy tìm / Đầu đàn ngay.',
 '🏡 2.7.9: Nâng cấp chuẩn game 0.3.4 — (1) Động phủ VIP hỗ trợ đầy đủ cả Động phủ riêng, Động phủ Tông môn tự mở & Động phủ Gia tộc tự mở (chuyển kho, trận nhãn, nguồn chi quỹ thế lực); (2) Sơn trang VIP từ xa (Linh điền + Ao linh ngư nuôi cá + Chuồng linh cầm + Ủ chế rượu/trà + Làm việc vụ mùa + Khai khu & Thu gộp 1 chạm cạnh nút mèo); (3) Công cụ 🌟 Săn Đệ Tử Thiên Tài trong Hồng Trần → Quan hệ & Tông môn: quét Thiên kiêu/Thiên tài toàn bản đồ, tính % mời thật, vị trí thực tế, nút Mời vào tông / Đi tới / Ghim 1 chạm',
