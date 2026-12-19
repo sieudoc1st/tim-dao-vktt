@@ -1,11 +1,14 @@
 id: tim_dao
 name: Tìm Đạo
-version: 2.8.0
+version: 2.8.1
 api_version: 1
 game_version: "0.3.2"
 author: Cộng đồng Vạn Kiếp Tu Tiên · đồ họa 2.0 của Antigravity · gộp Hỗ Trợ Tân Thủ 4.16.1 của Mèo Lão Tổ (với sự cho phép của tác giả)
 description: |
   Trợ thủ tu luyện, bản 2.5 GỘP CHUNG với Hỗ Trợ Tân Thủ 4.16.1 (Mèo Lão Tổ) vào 1 menu 6 nhóm thống nhất (`Tu luyện · Build · Tự động · Tìm đồ · Hồng Trần · Thêm`, đặt `Săn đồ` và `Canh đồ` cùng nhóm `Tìm đồ`), tích hợp ⚡ VIP Pro dịch chuyển thẳng 0 năm không giới hạn, 👑 Động phủ VIP, 📍 Nhân mạch Đón đầu, ☠ Tà đạo cân bằng và tự động cập nhật GitHub.
+  🆕 2.8.1:
+  · 🎯 Chế độ Hunter (tắt/bật trong Thêm → Cài đặt): luôn xuất hiện 1 quái/boss mang đồ phẩm Tiên trở lên (Tiên / Thần / Nghịch Thiên) tại ô săn thú hoang dã trên bản đồ; hạ gục xong tự động spawn con mới ngay.
+  · 🔄 Hỗ trợ lọc (Còn đồ chưa rơi / Tất cả phẩm Tiên+ / Ưu tiên đồ đang săn), nút Đổi mục tiêu, vòng đánh dấu đỏ-vàng trên bản đồ, thẻ tóm tắt trong Săn đồ & nút 🎯 Gọi Hunter tại Lấy ở đâu / Tìm → Quái. An toàn 100% với save gốc.
   🆕 2.8.0:
   · 🎯 Săn quái chính xác 100% (chuẩn 0.3.4): thêm định vị quái sống bằng đúng engine `core/world/hunt.huntTargets`, `huntCount`, `run.nodes` & bí cảnh tại cả `Lấy ở đâu` / `Săn đồ` (`Mang món này`) và `Tìm đồ → Tìm → 👹 Quái`.
   · ⚔ Hiện đúng vị trí đang có quái, lượt săn còn lại, thời gian hồi chiêu, so sánh thực lực & phân biệt rõ quái hoang dã / sự kiện đang mở / bí cảnh. Bấm 1 chạm để đi tới (hỗ trợ ⚡ VIP Pro 0 năm) hoặc mở Truy tìm / Đầu đàn ngay khi đứng tại chỗ.

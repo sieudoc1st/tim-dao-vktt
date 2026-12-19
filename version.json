@@ -1,16 +1,16 @@
 {
   "id": "tim_dao",
-  "ver": "2.8.0",
-  "ghi": "2.8.0: Nut San quai chinh xac 100% (huntTargets + run.nodes + bi canh) tai Lay o dau & Tim Quai",
+  "ver": "2.8.1",
+  "ghi": "2.8.1: Che do Hunter (luon co 1 quai/boss pham Tien+ tren ban do, chet tu spawn con moi)",
   "moi": [
-    "🎯 Săn quái chính xác 100% (chuẩn 0.3.4): thêm định vị quái sống bằng đúng engine `core/world/hunt.huntTargets`, `huntCount`, `run.nodes` & bí cảnh tại cả `Lấy ở đâu` / `Săn đồ` (`Mang món này`) và `Tìm đồ → Tìm → 👹 Quái`.",
-    "⚔ Hiện đúng vị trí đang có quái, lượt săn còn lại, thời gian hồi chiêu, so sánh thực lực & phân biệt rõ quái hoang dã / sự kiện đang mở / bí cảnh. Bấm 1 chạm để đi tới (hỗ trợ ⚡ VIP Pro 0 năm) hoặc mở Truy tìm / Đầu đàn ngay khi đứng tại chỗ."
+    "🎯 Chế độ Hunter (tắt/bật trong Thêm → Cài đặt): luôn xuất hiện 1 quái/boss mang đồ phẩm Tiên trở lên (Tiên / Thần / Nghịch Thiên) tại ô săn thú hoang dã trên bản đồ; hạ gục xong tự động spawn con mới ngay.",
+    "🔄 Hỗ trợ lọc (Còn đồ chưa rơi / Tất cả phẩm Tiên+ / Ưu tiên đồ đang săn), nút Đổi mục tiêu, vòng đánh dấu đỏ-vàng trên bản đồ, thẻ tóm tắt trong Săn đồ & nút 🎯 Gọi Hunter tại Lấy ở đâu / Tìm → Quái. An toàn 100% với save gốc."
   ],
   "khan": "",
   "zip": "https://raw.githubusercontent.com/sieudoc1st/tim-dao-vktt/main/tim-dao.zip",
   "tep": {
-    "main.js": "vZ1dPvoyI6msXSNJdREAnuo/5skyZBYfz25t0/7MSXM=",
-    "mod.yaml": "0jZ2awJE8omAvaLtjjwXNwKmfLVz1W29TsKj3dtL5e4=",
+    "main.js": "m/BAq3lKYm33lURFB89oaQm2pJPeIZgBh3Q9ZI66ddk=",
+    "mod.yaml": "WbLyIXh7jQ1umQ9j6E6cmM60IxoLhCw1jqfGqbe5158=",
     "CREDITS.md": "s/sc0LsNj80iUDYEjF4r7Qa0+zbERDfv4+C2P179yHw="
   },
   "cai": [
@@ -18,5 +18,5 @@
     "mod.yaml",
     "CREDITS.md"
   ],
-  "updatedAt": "2026-12-19T04:37:52.144Z"
+  "updatedAt": "2026-12-19T09:07:49.727Z"
 }

@@ -1,4 +1,4 @@
-// Tìm Đạo 2.8.0 · Cộng đồng Vạn Kiếp Tu Tiên
+// Tìm Đạo 2.8.1 · Cộng đồng Vạn Kiếp Tu Tiên
 // ============================================================================
 // LUẬT ƯU TIÊN #1 (BẮT BUỘC CHO MỌI BẢN SỬA / CẬP NHẬT SAU):
 // - Khi người dùng đóng mod (nút ✕ / nút mèo) hoặc tải lại trang (F5), mở lại PHẢI giữ
@@ -74,7 +74,7 @@ window.__TD_KE = (() => {
   'use strict';
   const ID = 'tim_dao';
   const NAME = 'Tìm Đạo';
-  const VER = '2.8.0';
+  const VER = '2.8.1';
   const LS = 'mod:' + ID + ':';
 
   let TT = null;
@@ -1358,14 +1358,50 @@ window.__TD_KE = (() => {
         ty: m0 ? m0.ty : null,
       });
     }
+    const hunterApi = hApi && hApi.hunter && hApi.hunter.get && hApi.hunter.get() ? hApi.hunter : null;
+    const hAct = hunterApi ? safe(() => hunterApi.current(ctx), null) : null;
+    const isHunterTarget = !!(hAct && hAct.enemyId === enemyId && hAct.slot);
+    if (isHunterTarget) {
+      const exIdx = huntReady.findIndex((x) => x.slot === hAct.slot);
+      if (exIdx >= 0) {
+        const [ex] = huntReady.splice(exIdx, 1);
+        ex.isHunter = true;
+        ex.huntsLeft = Math.max(1, ex.huntsLeft);
+        huntReady.unshift(ex);
+      } else {
+        const cdIdx = huntCooldown.findIndex((x) => x.slot === hAct.slot);
+        const old = cdIdx >= 0 ? huntCooldown.splice(cdIdx, 1)[0] : null;
+        huntReady.unshift({
+          kind: 'hunt',
+          enemyId,
+          enemyName: en.ten,
+          slot: hAct.slot,
+          place: hAct.place || placeName(ctx, hAct.slot),
+          terrain: (old && old.terrain) || safe(() => ctx.world.info(hAct.slot)?.diaHinh, '') || '',
+          months: (old && old.months) || 1,
+          apexMonths: (old && old.apexMonths) || 2,
+          chance: 1,
+          local: true,
+          used: old ? old.used : 0,
+          maxHunts,
+          huntsLeft: Math.max(1, (old && old.huntsLeft) || 1),
+          recoverYears: 0,
+          atHere: r.viTri === hAct.slot,
+          discovered: explored(ctx, hAct.slot),
+          ty: tyOf(hAct.slot),
+          isHunter: true,
+        });
+      }
+    }
+    const canSummonHunter = !!(hunterApi && !isHunterTarget && safe(() => (hunterApi.pool(ctx) || []).some((p) => p && p.id === enemyId), false));
     const best = huntReady[0] || events[0] || huntCooldown[0] || scheduled[0] || realms.find((z) => z.slot) || null;
     const risk = safe(() => TT && TT.game && typeof TT.game.huntRisk === 'function' ? TT.game.huntRisk(enemyId, false) : null, null)
       || safe(() => { const CR = C('encounter/choice_risk'); return CR && typeof CR.huntRisk === 'function' ? CR.huntRisk(ctx, enemyId, false) : null; }, null);
     let summary = '';
     if (huntReady.length) {
       const b = huntReady[0];
-      summary = '📍 ' + (b.atHere ? 'Đang ở đây: ' : 'Đang có tại: ') + b.place
-        + ' · còn ' + b.huntsLeft + '/' + b.maxHunts + ' lượt'
+      summary = (b.isHunter ? '🎯 Mục tiêu Hunter tại: ' : '📍 ' + (b.atHere ? 'Đang ở đây: ' : 'Đang có tại: ')) + b.place
+        + (b.isHunter ? ' · luôn săn được' : ' · còn ' + b.huntsLeft + '/' + b.maxHunts + ' lượt')
         + (b.atHere ? '' : ' · ' + (vipOn ? '⚡ 0 năm' : diMat(b.ty)))
         + (huntReady.length > 1 ? ' · +' + (huntReady.length - 1) + ' vùng' : '');
     } else if (events.length) {
@@ -1389,7 +1425,7 @@ window.__TD_KE = (() => {
       const dh = (en.dia_hinh || []).map((k) => (DIA_HINH_TEN[k] || k.replace(/_/g, ' ')).toLowerCase());
       summary = '⏳ Lúc này chưa có điểm săn trên bản đồ' + (dh.length ? ' (địa hình: ' + dh.join(', ') + ')' : '');
     }
-    return { enemyId, enemyName: en.ten, best, huntReady, huntCooldown, events, scheduled, realms, wildEncNames, cdEnd, risk, summary };
+    return { enemyId, enemyName: en.ten, best, huntReady, huntCooldown, events, scheduled, realms, wildEncNames, cdEnd, risk, summary, isHunterTarget, canSummonHunter };
   };
   const goHuntEnemy = (ctx, target, opts) => {
     const c0 = safe(() => TT && TT.game && TT.game.readCtx ? TT.game.readCtx() : null, null) || ctx;
@@ -1459,19 +1495,23 @@ window.__TD_KE = (() => {
     return vipOn ? '⚡ Tới chờ' : '📍 Tới nơi';
   };
   const renderWhereRow = (ctx, x) => {
-    if (x.enemyId && x.enemyLoc && x.enemyLoc.best && x.enemyLoc.best.slot) {
+    if (x.enemyId && x.enemyLoc && (x.enemyLoc.best && x.enemyLoc.best.slot || x.enemyLoc.canSummonHunter)) {
       const loc = x.enemyLoc;
-      const b = loc.best;
+      const b = loc.best && loc.best.slot ? loc.best : null;
       const hApi = HB();
       const vipOn = !!((hApi && hApi.vipTravel && hApi.vipTravel.get()) || (window.__TD_KE && window.__TD_KE.vip()));
-      const isLive = (b.kind === 'hunt' && b.huntsLeft > 0) || b.kind === 'event';
+      const isLive = !!(b && ((b.kind === 'hunt' && b.huntsLeft > 0) || b.kind === 'event'));
       const wrap = el('div', 'display:grid;gap:3px;min-width:0');
       const t0 = el('div', S.sub + ';flex:1 1 200px;min-width:0', x.t);
-      const goB = btn(huntBtnLabel(b, vipOn), () => goHuntEnemy(ctx, b), isLive ? 'nut-chinh' : 'nut-nho');
+      const goB = b ? btn(huntBtnLabel(b, vipOn), () => goHuntEnemy(ctx, b), isLive ? 'nut-chinh' : 'nut-nho') : null;
+      const summonB = loc.canSummonHunter && hApi && hApi.hunter ? btn('🎯 Gọi Hunter', () => {
+        const next = safe(() => hApi.hunter.summon(ctx, x.enemyId), null);
+        if (next) safe(() => goHuntEnemy(ctx, { kind: 'hunt', enemyId: next.enemyId, enemyName: next.enemyName, slot: next.slot, place: next.place, huntsLeft: 1, maxHunts: 3, isHunter: true }));
+      }, isLive ? 'nut-nho' : 'nut-chinh') : null;
       const allPts = [...loc.huntReady, ...loc.events, ...loc.huntCooldown, ...loc.scheduled];
-      const canExpand = allPts.length > 1 || (b.atHere && b.kind === 'hunt' && b.huntsLeft >= 2);
+      const canExpand = !!(b && (allPts.length > 1 || (b.atHere && b.kind === 'hunt' && b.huntsLeft >= 2)));
       if (!canExpand) {
-        wrap.append(row(t0, goB));
+        wrap.append(row(t0, goB, summonB));
         return wrap;
       }
       const sub = el('div', 'display:none;gap:3px;padding:4px 0 2px 10px;border-left:2px solid var(--vien-hud,#cbbd9f)');
@@ -1498,7 +1538,7 @@ window.__TD_KE = (() => {
         }
       }, 'nut-nho');
       tg.title = 'Xem tất cả vị trí săn quái này';
-      wrap.append(row(t0, goB, tg), sub);
+      wrap.append(row(t0, goB, summonB, tg), sub);
       return wrap;
     }
     const t0 = el('div', S.sub + ';flex:1 1 200px;min-width:0', (x.chac ? '✓ ' : '') + x.t);
@@ -1540,7 +1580,7 @@ window.__TD_KE = (() => {
           const loc = findEnemyLocations(ctx, e.id);
           const b0 = loc && loc.best;
           let moE = '';
-          if (loc && loc.huntReady.length) moE = ' · đang có ở ' + b0.place + ' (còn ' + b0.huntsLeft + '/' + b0.maxHunts + ' lượt · ' + (b0.atHere ? 'đang ở đây' : diMat(b0.ty)) + (loc.huntReady.length > 1 ? ' · +' + (loc.huntReady.length - 1) + ' vùng' : '') + ')';
+          if (loc && loc.huntReady.length) moE = (b0.isHunter ? ' · 🎯 Mục tiêu Hunter ở ' : ' · đang có ở ') + b0.place + ' (' + (b0.isHunter ? 'luôn săn được' : 'còn ' + b0.huntsLeft + '/' + b0.maxHunts + ' lượt') + ' · ' + (b0.atHere ? 'đang ở đây' : diMat(b0.ty)) + (loc.huntReady.length > 1 ? ' · +' + (loc.huntReady.length - 1) + ' vùng' : '') + ')';
           else if (loc && loc.events.length) moE = ' · đang có sự kiện «' + b0.encName + '» ở ' + b0.place + ' · ' + (b0.atHere ? 'đang ở đây' : diMat(b0.ty)) + (b0.het ? ' · hết ' + thoiDiem(b0.het) : '');
           else if (loc && loc.huntCooldown.length) moE = ' · đã săn cạn ở mọi vùng, hồi sớm nhất tại ' + b0.place + ' sau ' + yrs(b0.recoverYears);
           else if (loc && loc.scheduled.length) moE = ' · sắp có sự kiện «' + b0.encName + '» ở ' + b0.place + ' (năm ' + Math.floor(b0.tu) + ')';
@@ -7753,6 +7793,25 @@ window.__TD_KE = (() => {
     function tabSan(root, ctx) {
       const run = ctx.run; const nv = run.nhanVat; const ct = ctx.content; const nam = run.nam;
       root.append(el('div', S.sub, '🎯 Dòng có ✓ là chắc chắn có: đấu giá cả bản đồ trong ' + SX_NAM + ' năm tới' + (CFG.xx ? '' : ', trận đang chờ và thú truy tìm được') + ', đều tính bằng đúng hàm của game. Dòng không có ✓ là may rủi.'));
+      {
+        const hApi = HB();
+        const hOn = !!(hApi && hApi.hunter && hApi.hunter.get && hApi.hunter.get());
+        if (hOn) {
+          const curH = safe(() => hApi.hunter.current(ctx), null);
+          if (curH) {
+            const vipOn = !!((hApi.vipTravel && hApi.vipTravel.get()) || (window.__TD_KE && window.__TD_KE.vip()));
+            const atH = ctx.run.viTri === curH.slot;
+            const dropsTxt = curH.tienDrops.slice(0, 3).map((d) => (d.looted ? '✓ ' : '') + d.ten).join(', ');
+            const hc = card('🎯 Hunter: ' + curH.enemyName + ' (' + cgTen(curH.en.canh_gioi || 0) + ')',
+              '📍 ' + curH.place + ' · ' + (atH ? 'đang ở đây' : (vipOn ? '⚡ 0 năm' : diMat(curH.ty))) + ' · đã hạ ' + (curH.kills || 0) + ' con' + (dropsTxt ? '\n🎁 Đồ Tiên+: ' + dropsTxt : ''), 'do');
+            hc.append(row(
+              btn(atH ? '⚔ Truy tìm ngay' : (vipOn ? '⚡ Săn ngay' : '🎯 Săn quái'), () => goHuntEnemy(ctx, { kind: 'hunt', enemyId: curH.enemyId, enemyName: curH.enemyName, slot: curH.slot, place: curH.place, huntsLeft: 1, maxHunts: 3, isHunter: true }), 'nut-chinh'),
+              btn('🔄 Đổi con khác', () => { hApi.hunter.reroll(ctx); ENEMY_HUNT_IDX.key = ''; }, 'nut-nho')
+            ));
+            root.append(hc);
+          }
+        }
+      }
       ((b) => {
         const auc = aucScan(ctx) || []; const evs = safe(() => quetNho(ctx), []) || [];
         const tien = nv.linhThach || 0; const pins = (CFG.san || []).map((id) => ct.items.get(id)).filter(Boolean);
@@ -9420,6 +9479,7 @@ window.__TD_KE = (() => {
       buildShopIndex,
       skList,
     },
+    sanPins: () => (Array.isArray(CFG.san) ? CFG.san.slice() : []),
     enemyHunt: {
       find: findEnemyLocations,
       go: goHuntEnemy,
@@ -13296,6 +13356,7 @@ if (CFG.map.dibao && !missing('dibao').length) for (const r of buildRelics(ctx))
 if (CFG.map.thu) for (const [id, n] of Object.entries(ctx.run.npc || {})) if (n && !n.chuaGap && n.song !== false && n.danhPhan === 'ke_thu') { const s = relInfo(id)?.place?.slot; if (s) ring(s, COL.thu, 7); }
 if (CFG.map.ghim !== false) for (const m of (window.__TD_API && window.__TD_API.npc && window.__TD_API.npc.mapMarks ? window.__TD_API.npc.mapMarks() : [])) ring(m.slot, m.mau, 7.5);
 for (const m of (window.__TD_API && window.__TD_API.skMap ? window.__TD_API.skMap() : [])) ring(m.slot, m.mau, 5);
+if (CFG.hunterMode) safe(() => { const hAct = ensureHunterTarget(ctx); if (hAct && hAct.slot) { const hs = safe(() => ctx.world.slot(hAct.slot), null); if (hs) { if (v8) { G.circle(hs.x, hs.y, 10).stroke({ width: 2.2, color: 0xd62828, alpha: 0.98 }); G.circle(hs.x, hs.y, 6).stroke({ width: 1.6, color: 0xf4a261, alpha: 0.95 }); G.circle(hs.x, hs.y, 2.5).fill({ color: 0xd62828, alpha: 1 }); } else { G.lineStyle(2.2, 0xd62828, 0.98); G.drawCircle(hs.x, hs.y, 10); G.lineStyle(1.6, 0xf4a261, 0.95); G.drawCircle(hs.x, hs.y, 6); G.beginFill(0xd62828, 1); G.drawCircle(hs.x, hs.y, 2.5); G.endFill(); } } } });
 LAYER.addChild(G); safe(() => TT.map.requestRender());
 }
 window.__TD_MAP_VE = () => cdChay('map', redrawMap);
@@ -15123,6 +15184,359 @@ const c = card(String(v.ten || '').replace(/[\u0002\u0003]/g, ''), th + (en ? '\
     act('VIP Pro dịch chuyển thẳng ' + slot);
     toast('⚡ Đã dịch chuyển tới ' + placeName(c0, slot) + ' (0 năm).');
   };
+  // ════════ v2.8.1: 🎯 Chế độ Hunter (luôn có 1 quái/boss phẩm Tiên+ trên bản đồ, chết tự spawn con mới) ════════
+  let HUNTER_ORIG_TARGETS = null;
+  let HUNTER_BUSY = false;
+  let HUNTER_PATCHED = false;
+  const wrapHunterPatch = (modKey, fnName, makeWrapper) => {
+    const P = safe(() => globalThis.__tuTienPatch && globalThis.__tuTienPatch[modKey], null);
+    if (!P || typeof P[0] !== 'string' || typeof P[1] !== 'function' || !Array.isArray(P[2])) return false;
+    const idx = P[0].split(',').indexOf(fnName);
+    if (idx < 0 || typeof P[2][idx] !== 'function') return false;
+    const cur = safe(() => P[1]()[idx], null);
+    if (typeof cur !== 'function') return false;
+    if (cur.__tdHunterWrapped) return true;
+    const wrapped = makeWrapper(cur);
+    wrapped.__tdHunterWrapped = true;
+    P[2][idx](wrapped);
+    return true;
+  };
+  const hunterSeedKey = (ctx) => {
+    const r = (ctx && ctx.run) || runNow();
+    return r ? String(r.seed) + ':' + String(r.namBatDau ?? 0) : '';
+  };
+  const getHunterRaw = (ctx) => {
+    const sk = hunterSeedKey(ctx);
+    if (!sk) return null;
+    return (CFG.hunterMap && CFG.hunterMap[sk]) || null;
+  };
+  const setHunterRaw = (ctx, st) => {
+    const sk = hunterSeedKey(ctx);
+    if (!sk) return;
+    CFG.hunterMap = Object.assign({}, CFG.hunterMap || {});
+    CFG.hunterMap[sk] = st;
+    const ks = Object.keys(CFG.hunterMap);
+    while (ks.length > 20) delete CFG.hunterMap[ks.shift()];
+    saveCfg();
+  };
+  const buildHunterPool = (ctx) => {
+    if (!ctx || !ctx.content || !ctx.content.enemies) return [];
+    const ct = ctx.content;
+    const r = ctx.run || {};
+    const tui = (r.nhanVat && r.nhanVat.tuiDo) || {};
+    const flags = r.flags || {};
+    const tdPins = safe(() => (window.__TD_API && window.__TD_API.sanPins ? window.__TD_API.sanPins() : []), []) || [];
+    const pinSet = new Set([...(Array.isArray(CFG.watch) ? CFG.watch : []), ...tdPins]);
+    const sm = safe(() => srcMap(ctx), null);
+    const extraByEnemy = new Map();
+    if (sm && sm.entries) {
+      for (const [itId, srcs] of sm.entries()) {
+        const it = ct.items && ct.items.get ? ct.items.get(itId) : null;
+        if (!it || (it.pham_cap || 0) < 6) continue;
+        for (const s of srcs || []) {
+          if (!s || !/^enemy/.test(String(s.kind || ''))) continue;
+          const ms = String(s.from || '').match(/enemy\.[a-z0-9_]+/g) || [];
+          for (const eid of ms) {
+            let set = extraByEnemy.get(eid);
+            if (!set) extraByEnemy.set(eid, (set = new Set()));
+            set.add(itId);
+          }
+        }
+      }
+    }
+    const out = [];
+    for (const en of ct.enemies.values()) {
+      if (!en || !en.id || en.guong) continue;
+      const dropMap = new Map();
+      const addDrop = (itId, isRare) => {
+        if (typeof itId !== 'string') return;
+        const it = ct.items && ct.items.get ? ct.items.get(itId) : null;
+        if (!it || (it.pham_cap || 0) < 6) return;
+        const prev = dropMap.get(itId);
+        if (prev) { if (isRare) prev.isRare = true; return; }
+        dropMap.set(itId, {
+          id: itId,
+          ten: it.ten || itId,
+          pham: it.pham_cap || 6,
+          isRare: !!isRare,
+          looted: isRare ? !!flags['roi_quy.' + itId] : false,
+          owned: !!(tui[itId] > 0),
+        });
+      };
+      for (const d of en.roi || []) {
+        if (!d || typeof d !== 'object') continue;
+        if (typeof d.roi_quy === 'string') addDrop(d.roi_quy, true);
+        if (typeof d.add_item === 'string') addDrop(d.add_item, false);
+        else if (d.add_item && typeof d.add_item.id === 'string') addDrop(d.add_item.id, false);
+        if (typeof d.item === 'string') addDrop(d.item, false);
+        if (typeof d.vat === 'string') addDrop(d.vat, false);
+      }
+      const exSet = extraByEnemy.get(en.id);
+      if (exSet) for (const itId of exSet) addDrop(itId, true);
+      if (!dropMap.size) continue;
+      const tienDrops = [...dropMap.values()].sort((a, b) => b.pham - a.pham || a.ten.localeCompare(b.ten));
+      out.push({
+        id: en.id,
+        en,
+        tienDrops,
+        hasFresh: tienDrops.some((d) => !d.looted),
+        matchesPin: tienDrops.some((d) => pinSet.has(d.id)),
+        terrains: Array.isArray(en.dia_hinh) ? en.dia_hinh : [],
+      });
+    }
+    return out;
+  };
+  const hunterWildSlots = (ctx) => {
+    const H = C('world/hunt') || {};
+    const origT = HUNTER_ORIG_TARGETS || H.huntTargets;
+    const maxHunts = Number(H.HUNTS_PER_SLOT) || 3;
+    const out = [];
+    const r = ctx && ctx.run;
+    if (!r || !ctx.world) return out;
+    const slots = ctx.world.slots || [];
+    for (const s of slots) {
+      if (!s || s.an) continue;
+      const isWild = typeof origT === 'function'
+        ? ((safe(() => origT({ ...ctx, enc: undefined, run: { ...r, viTri: s.id } }), []) || []).length > 0)
+        : false;
+      if (!isWild) continue;
+      const inf = safe(() => ctx.world.info(s.id), null) || {};
+      out.push({
+        slot: s.id,
+        terrain: inf.diaHinh || '',
+        used: Number(safe(() => H.huntCount && H.huntCount(ctx, s.id), 0)) || 0,
+        maxHunts,
+        discovered: explored(ctx, s.id),
+      });
+    }
+    if (!out.length) {
+      for (const s of slots) {
+        if (!s || s.an) continue;
+        const inf = safe(() => ctx.world.info(s.id), null) || {};
+        const loai = inf.diaDanh && inf.diaDanh.loai;
+        if (['thon', 'tran', 'thanh', 'kinh_do', 'tong_mon', 'bi_canh'].includes(loai)) continue;
+        out.push({
+          slot: s.id,
+          terrain: inf.diaHinh || '',
+          used: Number(safe(() => H.huntCount && H.huntCount(ctx, s.id), 0)) || 0,
+          maxHunts,
+          discovered: explored(ctx, s.id),
+        });
+      }
+    }
+    return out;
+  };
+  const hydrateHunter = (ctx, st) => {
+    if (!ctx || !ctx.run || !ctx.content || !st || !st.enemyId || !st.slot) return null;
+    const en = ctx.content.enemies.get(st.enemyId);
+    const sl = safe(() => ctx.world.slot(st.slot), null);
+    if (!en || !sl || sl.an) return null;
+    const pool = buildHunterPool(ctx);
+    const pItem = pool.find((x) => x.id === st.enemyId);
+    const tienDrops = pItem ? pItem.tienDrops : [];
+    const atHere = ctx.run.viTri === st.slot;
+    const ty = atHere ? 0 : (CFG.vipZeroTravel ? 0 : (travelY(ctx, st.slot) ?? 99));
+    return {
+      enemyId: st.enemyId,
+      enemyName: en.ten,
+      en,
+      realm: realmName(en.canh_gioi || 0, en.tieu_canh_gioi || 0),
+      slot: st.slot,
+      place: placeName(ctx, st.slot),
+      tienDrops,
+      kills: Number(st.kills) || 0,
+      spawnedAt: st.spawnedAt || ctx.run.nam,
+      atHere,
+      ty,
+      poolSize: pool.length,
+    };
+  };
+  const spawnHunterTarget = (ctx, opts) => {
+    const c0 = ctx || ctxNow();
+    if (!c0 || !c0.run || !c0.content || !c0.world) return null;
+    const o = opts || {};
+    const prev = getHunterRaw(c0) || { kills: 0 };
+    const pool = buildHunterPool(c0);
+    let picked = null;
+    if (o.forceEnemyId) {
+      picked = pool.find((x) => x.id === o.forceEnemyId) || null;
+      if (!picked && c0.content.enemies.has(o.forceEnemyId)) {
+        const en = c0.content.enemies.get(o.forceEnemyId);
+        picked = { id: en.id, en, tienDrops: [], hasFresh: false, matchesPin: false, terrains: Array.isArray(en.dia_hinh) ? en.dia_hinh : [] };
+      }
+    }
+    if (!picked && pool.length) {
+      const flt = CFG.hunterFilter || 'fresh';
+      let cand = pool;
+      if (flt === 'pin') {
+        const p1 = pool.filter((x) => x.matchesPin);
+        cand = p1.length ? p1 : (pool.filter((x) => x.hasFresh).length ? pool.filter((x) => x.hasFresh) : pool);
+      } else if (flt === 'fresh') {
+        const f1 = pool.filter((x) => x.hasFresh);
+        cand = f1.length ? f1 : pool;
+      }
+      if (o.avoidEnemy && cand.length > 1) cand = cand.filter((x) => x.id !== o.avoidEnemy);
+      picked = cand[Math.floor(Math.random() * cand.length)] || cand[0];
+    }
+    if (!picked) return null;
+    const wilds = hunterWildSlots(c0);
+    if (!wilds.length) return null;
+    const matchTerrain = (w) => !picked.terrains.length || picked.terrains.some((t) => String(w.terrain || '').includes(t));
+    const tiers = [
+      wilds.filter((w) => matchTerrain(w) && w.used < w.maxHunts && w.slot !== o.avoidSlot),
+      wilds.filter((w) => w.used < w.maxHunts && w.slot !== o.avoidSlot),
+      wilds.filter((w) => w.slot !== o.avoidSlot),
+      wilds,
+    ];
+    const slotCand = tiers.find((arr) => arr.length > 0) || wilds;
+    const pickedSlot = slotCand[Math.floor(Math.random() * slotCand.length)] || wilds[0];
+    const nextRaw = {
+      enemyId: picked.id,
+      slot: pickedSlot.slot,
+      kills: o.addKill ? (Number(prev.kills) || 0) + 1 : (Number(prev.kills) || 0),
+      lastEnemyId: prev.enemyId || '',
+      lastSlot: prev.slot || '',
+      spawnedAt: c0.run.nam,
+    };
+    setHunterRaw(c0, nextRaw);
+    safe(() => window.__TD_API && window.__TD_API.enemyHunt && window.__TD_API.enemyHunt.reset && window.__TD_API.enemyHunt.reset());
+    cdChay('map', redrawMap);
+    return hydrateHunter(c0, nextRaw);
+  };
+  const ensureHunterTarget = (ctx) => {
+    if (!CFG.hunterMode) return null;
+    const c0 = ctx || ctxNow();
+    if (!c0 || !c0.run || c0.run.ketThuc) return null;
+    const st = getHunterRaw(c0);
+    const hy = hydrateHunter(c0, st);
+    if (hy) return hy;
+    return spawnHunterTarget(c0, {});
+  };
+  const installHunterPatch = () => {
+    if (HUNTER_PATCHED) return true;
+    const okHunt = wrapHunterPatch('core/world/hunt', 'huntTargets', (orig) => {
+      if (!HUNTER_ORIG_TARGETS) HUNTER_ORIG_TARGETS = orig;
+      return function (e) {
+        const base = orig.apply(this, arguments) || [];
+        if (!CFG.hunterMode || HUNTER_BUSY || !e || !e.run) return base;
+        HUNTER_BUSY = true;
+        try {
+          const act = ensureHunterTarget(e);
+          if (!act || e.run.viTri !== act.slot) return base;
+          const idx = base.findIndex((x) => x && x.id === act.enemyId);
+          const hEntry = idx >= 0
+            ? { ...base[idx], ten: '🎯 [Hunter] ' + act.enemyName, _hunter: true }
+            : { id: act.enemyId, ten: '🎯 [Hunter] ' + act.enemyName, months: 1, apexMonths: 2, chance: 1, local: true, drops: act.tienDrops.slice(0, 3).map((d) => d.ten), _hunter: true };
+          const rest = idx >= 0 ? base.filter((_, i) => i !== idx) : base;
+          return [hEntry, ...rest];
+        } finally {
+          HUNTER_BUSY = false;
+        }
+      };
+    });
+    wrapHunterPatch('core/world/hunt', 'targetHuntBlock', (orig) => function (e) {
+      const blk = orig.apply(this, arguments);
+      if (!blk || !CFG.hunterMode || HUNTER_BUSY || !e || !e.run) return blk;
+      if ((e.run.active && e.run.active.id !== 'ev.san_yeu') || e.run.tran || e.run.bienCo) return blk;
+      HUNTER_BUSY = true;
+      try {
+        const act = ensureHunterTarget(e);
+        if (act && e.run.viTri === act.slot && !/đang có việc|nơi chốn/i.test(String(blk))) return undefined;
+      } finally {
+        HUNTER_BUSY = false;
+      }
+      return blk;
+    });
+    wrapHunterPatch('core/world/hunt', 'startTargetedHunt', (orig) => function (e, n, t) {
+      if (!CFG.hunterMode || HUNTER_BUSY || !e || !e.run) return orig.apply(this, arguments);
+      HUNTER_BUSY = true;
+      let act = null;
+      try { act = ensureHunterTarget(e); } finally { HUNTER_BUSY = false; }
+      if (!act || n !== act.enemyId || e.run.viTri !== act.slot) return orig.apply(this, arguments);
+      const H = C('world/hunt') || {};
+      const maxH = Number(H.HUNTS_PER_SLOT) || 3;
+      const used = Number(safe(() => H.huntCount && H.huntCount(e, act.slot), 0)) || 0;
+      if (used < maxH) return orig.apply(this, arguments);
+      const saved = e.run.sanYeu && e.run.sanYeu[act.slot];
+      if (saved) delete e.run.sanYeu[act.slot];
+      try {
+        return orig.call(this, e, n, t);
+      } finally {
+        if (saved) {
+          e.run.sanYeu = e.run.sanYeu || {};
+          e.run.sanYeu[act.slot] = saved;
+        }
+      }
+    });
+    wrapHunterPatch('core/combat/combat', 'finishCombat', (orig) => function (e, req, res) {
+      const out = orig.apply(this, arguments);
+      if (CFG.hunterMode && !HUNTER_BUSY && res && res.thang && req) {
+        HUNTER_BUSY = true;
+        try {
+          const act = ensureHunterTarget(e);
+          const defeated = [req.enemyId, ...((req.kem || []).map((k) => k && k.enemyId))].filter(Boolean);
+          if (act && defeated.includes(act.enemyId)) {
+            const next = spawnHunterTarget(e, { avoidEnemy: act.enemyId, avoidSlot: act.slot, addKill: true });
+            if (next) {
+              safe(refreshLive);
+              toast('🎯 Đã hạ ' + act.enemyName + '! Mục tiêu Hunter mới: ' + next.enemyName + ' (' + realmName(next.en.canh_gioi || 0, 0).replace(/ Sơ kỳ$/, '') + ') tại ' + next.place + (next.tienDrops.length ? ' · mang ' + next.tienDrops.slice(0, 2).map((d) => d.ten).join(', ') : '') + '!');
+            }
+          }
+        } finally {
+          HUNTER_BUSY = false;
+        }
+      }
+      return out;
+    });
+    HUNTER_PATCHED = okHunt;
+    return okHunt;
+  };
+  const datHunterMode = (on) => {
+    const next = !!on;
+    if (next && !installHunterPatch()) {
+      toast('⚠ Bản game hiện tại chưa mở móc core/world/hunt để bật Chế độ Hunter.');
+      return false;
+    }
+    CFG.hunterMode = next;
+    saveCfg();
+    safe(() => window.__TD_API && window.__TD_API.enemyHunt && window.__TD_API.enemyHunt.reset && window.__TD_API.enemyHunt.reset());
+    if (next) {
+      const cur = ensureHunterTarget(ctxNow());
+      if (cur) toast('🎯 Đã bật Chế độ Hunter! Mục tiêu: ' + cur.enemyName + ' (' + cur.realm.replace(/ Sơ kỳ$/, '') + ') tại ' + cur.place + '.');
+      else toast('🎯 Đã bật Chế độ Hunter (vào kiếp chơi để spawn mục tiêu phẩm Tiên+).');
+    } else {
+      toast('Đã tắt Chế độ Hunter — săn thú trở về mặc định của game.');
+    }
+    cdChay('map', redrawMap);
+    refreshLive();
+    return true;
+  };
+  const hunterSummon = (ctx, enemyId) => {
+    if (!CFG.hunterMode && !datHunterMode(true)) return null;
+    const c0 = ctx || ctxNow();
+    const next = spawnHunterTarget(c0, { forceEnemyId: enemyId });
+    if (next) {
+      toast('🎯 Đã gọi mục tiêu Hunter: ' + next.enemyName + ' tại ' + next.place + '!');
+      refreshLive();
+    }
+    return next;
+  };
+  const hunterReroll = (ctx) => {
+    const c0 = ctx || ctxNow();
+    const cur = getHunterRaw(c0);
+    const next = spawnHunterTarget(c0, { avoidEnemy: cur && cur.enemyId, avoidSlot: cur && cur.slot });
+    if (next) {
+      toast('🔄 Mục tiêu Hunter mới: ' + next.enemyName + ' tại ' + next.place + '.');
+      refreshLive();
+    }
+    return next;
+  };
+  const hunterSetFilter = (f) => {
+    CFG.hunterFilter = ['fresh', 'all', 'pin'].includes(f) ? f : 'fresh';
+    saveCfg();
+    if (CFG.hunterMode) hunterReroll(ctxNow());
+    else refreshLive();
+  };
   const vipDongPhuAct = (dpSlot, actFn) => {
     const r0 = runNow();
     if (!r0 || r0.ketThuc) return 'Chưa vào kiếp chơi';
@@ -16900,6 +17314,38 @@ a.append(hopCapNhat());
   a.append(theThe('#b36b00', '🪙 VIP · 99.999 Điểm luân hồi: ' + (onLh ? 'Bật' : 'Tắt'),
     onLh ? 'Đang BẬT (giữ ' + num(CFG.vipLuanHoiGoc || 0) + ' điểm gốc): tự giữ 99.999 điểm luân hồi khi mua Mở Khóa / chọn Thiên Mệnh tạo kiếp mới. Bấm Tắt để trả đúng số điểm gốc.' : 'Bật để đặt 99.999 Điểm luân hồi tạo kiếp mới & mở khóa thoải mái (mod lưu riêng điểm gốc hiện tại để khôi phục khi tắt).',
     btn(onLh ? 'Tắt' : 'Bật', () => { datVipLuanHoi(!CFG.vipLuanHoi); }, onLh ? 'nut-phu' : 'nut-chinh'))); }
+{ const onH = !!CFG.hunterMode;
+  a.append(theThe('#9e1f1f', '🎯 Chế độ Hunter · Săn Boss phẩm Tiên+: ' + (onH ? 'Bật' : 'Tắt'),
+    onH ? 'Đang BẬT: luôn có 1 quái/boss mang đồ phẩm Tiên trở lên trên bản đồ tại ô săn thú hoang dã. Hạ gục là tự spawn con mới ngay! Không ghi dữ liệu lạ vào save gốc.' : 'Bật để luôn xuất hiện 1 quái/boss mang đồ phẩm Tiên+ (Tiên / Thần / Nghịch Thiên) trên bản đồ để săn liên tục — hạ xong tự spawn con khác.',
+    btn(onH ? 'Tắt' : 'Bật', () => { datHunterMode(!CFG.hunterMode); }, onH ? 'nut-phu' : 'nut-chinh')));
+  if (onH) {
+    const cH = ctxNow();
+    const curH = cH ? safe(() => ensureHunterTarget(cH), null) : null;
+    if (curH) {
+      const boxH = el('div', 'display:grid;gap:4px;padding:7px 9px;border:1px solid #9e1f1f;border-radius:6px;background:rgba(158,31,31,.06)');
+      const dTxt = curH.tienDrops.slice(0, 4).map((d) => (d.looted ? '✓ ' : '') + d.ten + ' (' + (PHAM[d.pham] || 'Tiên') + ')').join(', ');
+      boxH.append(el('div', 'font-weight:700;' + F(13) + ';color:#7a1f1a', '🎯 Mục tiêu: ' + curH.enemyName + ' · ' + curH.realm.replace(/ Sơ kỳ$/, '')));
+      boxH.append(el('div', S.sub, '📍 ' + curH.place + ' · ' + (curH.atHere ? 'đang ở đây' : (CFG.vipZeroTravel ? '⚡ 0 năm' : diMat(curH.ty))) + ' · đã hạ ' + curH.kills + ' con · pool ' + curH.poolSize + ' loài'));
+      if (dTxt) boxH.append(el('div', S.sub, '🎁 Đồ Tiên+: ' + dTxt));
+      const goH = () => {
+        const eh = window.__TD_API && window.__TD_API.enemyHunt;
+        const tgt = { kind: 'hunt', enemyId: curH.enemyId, enemyName: curH.enemyName, slot: curH.slot, place: curH.place, huntsLeft: 1, maxHunts: 3, isHunter: true };
+        if (eh) eh.go(cH, tgt, { vip: !!CFG.vipZeroTravel, vipGo: (sl) => vipTeleportTo(cH, sl), closeFn: () => WIN.close() });
+      };
+      boxH.append(row(
+        btn(curH.atHere ? '⚔ Truy tìm ngay' : (CFG.vipZeroTravel ? '⚡ Săn ngay' : '🎯 Săn quái'), goH, 'nut-chinh'),
+        btn('🔄 Đổi mục tiêu', () => hunterReroll(cH), 'nut-nho')
+      ));
+      const flt = CFG.hunterFilter || 'fresh';
+      boxH.append(row(
+        btn('Còn đồ chưa rơi', () => hunterSetFilter('fresh'), flt === 'fresh' ? 'nut-chinh' : 'nut-phu'),
+        btn('Tất cả phẩm Tiên+', () => hunterSetFilter('all'), flt === 'all' ? 'nut-chinh' : 'nut-phu'),
+        btn('Ưu tiên đồ đang săn', () => hunterSetFilter('pin'), flt === 'pin' ? 'nut-chinh' : 'nut-phu')
+      ));
+      a.append(boxH);
+    }
+  }
+}
 a.append(nhom('Thông báo',
 pick('Mức báo', 'bao', [['quan', 'Quan trọng'], ['tat_ca', 'Tất cả'], ['tat', 'Tắt']], tip4('Dấu ! trên nút mèo.', 'Quan trọng: chỉ tin đỏ lên dấu !; Tất cả: tin vàng cũng lên.', 'không dấu, chỉ ghi Nhật ký.', 'Quan trọng')),
 fold('gt_bao', 'Từng loại tin', 'Đỏ · Vàng · Nhật ký · Tắt', (body) => {
@@ -17231,10 +17677,16 @@ function veHangQuai(ctx, en) {
     return CFG.vipZeroTravel ? '⚡ Tới nơi' : '📍 Tới nơi';
   };
   const nuts = [];
+  const isBestLive = !!(loc && loc.best && loc.best.slot && ((loc.best.kind === 'hunt' && loc.best.huntsLeft > 0) || loc.best.kind === 'event'));
   if (loc && loc.best && loc.best.slot) {
     const b = loc.best;
-    const isLive = (b.kind === 'hunt' && b.huntsLeft > 0) || b.kind === 'event';
-    nuts.push(btn(nhanNut(b), () => goTarget(b, false), isLive ? 'nut-chinh' : 'nut-nho'));
+    nuts.push(btn(nhanNut(b), () => goTarget(b, false), isBestLive ? 'nut-chinh' : 'nut-nho'));
+  }
+  if (CFG.hunterMode && loc && loc.canSummonHunter) {
+    nuts.push(btn('🎯 Gọi', () => {
+      const next = hunterSummon(ctx, en.id);
+      if (next) goTarget({ kind: 'hunt', enemyId: next.enemyId, enemyName: next.enemyName, slot: next.slot, place: next.place, huntsLeft: 1, maxHunts: 3, isHunter: true }, false);
+    }, isBestLive ? 'nut-nho' : 'nut-chinh'));
   }
   const chiTiet = () => {
     const d = el('div', 'display:grid;gap:4px;padding:4px 2px 2px 8px;border-left:2px solid var(--vien-hud,#cbbd9f)');
@@ -17450,6 +17902,7 @@ const DP_PILL = {
     isOpen: () => !!WIN.el, close: () => safe(() => WIN.close()), fab: () => FAB,
     getHeLo: () => !!CFG.heLo,
     vipTravel: { get: () => !!CFG.vipZeroTravel, set: datVipTravel, install: installVipTravelPatch, go: (slot) => vipTeleportTo(ctxNow(), slot) },
+    hunter: { get: () => !!CFG.hunterMode, set: datHunterMode, current: (c) => ensureHunterTarget(c || ctxNow()), pool: (c) => buildHunterPool(c || ctxNow()), reroll: hunterReroll, summon: hunterSummon, setFilter: hunterSetFilter, install: installHunterPatch },
     vipLuanHoi: { value: LH_VIP_VAL, get: () => !!CFG.vipLuanHoi, getGoc: () => CFG.vipLuanHoiGoc, set: datVipLuanHoi, sync: syncVipLuanHoi },
     estateVip: { allOwnCaves, ripeCaves, estateReadySummary, thuVaLoSonTrangVip, vipDongPhuAct, dpPillTick: (f) => DP_PILL.tick(f) },
     talentScout: { scanTalentDisciples },
@@ -18272,6 +18725,7 @@ if (x < 8) x = fr ? Math.min(W - kr.width - 8, fr.right + 8) : 8; y = Math.max(8
 k.style.left = Math.max(8, x) + 'px'; k.style.top = y + 'px'; return k;
 };
 const MOI_BAN_TD = [
+'🎯 2.8.1: Thêm 🎯 Chế độ Hunter (bật/tắt trong Thêm → Cài đặt): luôn duy trì 1 quái/boss mang đồ phẩm Tiên trở lên (Tiên / Thần / Nghịch Thiên) trên ô săn thú hoang dã; hạ gục tự động spawn con khác kèm thông báo & vòng đỏ trên bản đồ. Hỗ trợ lọc (Còn đồ chưa rơi / Tất cả Tiên+ / Ưu tiên đồ đang săn), Đổi mục tiêu & nút 🎯 Gọi Hunter ngay tại Lấy ở đâu / Tìm → Quái. Không ghi dữ liệu lạ vào save gốc.',
 '🎯 2.8.0: Thêm nút 🎯 Săn quái chính xác 100% (dùng trực tiếp engine core/world/hunt + run.nodes + bí cảnh 0.3.4) tại cả (1) Build / Lấy ở đâu / Săn đồ (mọi dòng «Mang món này») và (2) Tìm đồ → Tìm → 👹 Quái. Hiện đúng vùng đang có quái, số lượt săn còn lại, thực lực, hồi chiêu/bí cảnh; đi tới hoặc bay thẳng 0 năm (VIP Pro), đang đứng tại chỗ bấm 1 chạm mở Truy tìm / Đầu đàn ngay.',
 '🏡 2.7.9: Nâng cấp chuẩn game 0.3.4 — (1) Động phủ VIP hỗ trợ đầy đủ cả Động phủ riêng, Động phủ Tông môn tự mở & Động phủ Gia tộc tự mở (chuyển kho, trận nhãn, nguồn chi quỹ thế lực); (2) Sơn trang VIP từ xa (Linh điền + Ao linh ngư nuôi cá + Chuồng linh cầm + Ủ chế rượu/trà + Làm việc vụ mùa + Khai khu & Thu gộp 1 chạm cạnh nút mèo); (3) Công cụ 🌟 Săn Đệ Tử Thiên Tài trong Hồng Trần → Quan hệ & Tông môn: quét Thiên kiêu/Thiên tài toàn bản đồ, tính % mời thật, vị trí thực tế, nút Mời vào tông / Đi tới / Ghim 1 chạm',
 '🧱 2.7.8: Sửa thẻ Chướng cho game 0.3.3: game đổi tên dữ liệu (pha_chuong thành break_obstacle…) làm mod không thấy sự kiện phá chướng nào nên quét mãi không ra. Giờ quét ra đúng nơi đi tới là sự kiện hiện. Thẻ còn hiện sự kiện game tự đặt khi kẹt bình cảnh đủ 5 năm (Tham, Tình, Danh, Tri kiến) kèm nút tới thẳng, và báo còn bao lâu nữa game mới đặt. Sửa luôn số lần / hồi chiêu của sự kiện (Dị Hỏa, cơ duyên) đọc sai do cùng lỗi đổi tên.',
@@ -18462,6 +18916,7 @@ if (khac.length) notify('mod', 'trung|' + khac.map((m) => m.id).join(','), 'Có 
 if (!ms.length && notiList().some((x) => x.k === 'bancu')) { NOTI = notiList().filter((x) => x.k !== 'bancu'); notiSave(); notiPaint(); }
 if (ms.length) notify('mod', 'bancu', 'Còn bản Hỗ Trợ Tân Thủ cũ đang bật', ms.map((m) => m.name).join(', ') + ': vào Cấu hình → Mods gỡ bản cũ rồi tải lại trang, để khỏi chạy trùng.', { open: ['them', 'hd'] }); }), 4000);
 if (!CFG.ban3) { CFG.ban3 = 1; CFG.heLo = false; CFG.dinhVi = true; CFG.sangMap = false; CFG.map = { ghim: true, hen: false, canh: false, dibao: false, thu: false }; if (CFG.daChao) CFG.tour = 3; saveCfg(); }
+if (CFG.hunterMode) safe(installHunterPatch);
 if (!CFG.daChao) { CFG.daChao = VER; saveCfg(); }
 else if (CFG.daChao !== VER) { CFG.daChao = VER; saveCfg(); feed('Đã lên ' + NAME_FULL + '. Xem Thêm → Hướng dẫn → Có gì mới.'); }
 safe(() => tt.on('breakthrough', () => safe(() => { const ctx = ctxNow(); if (!ctx) return; const cg = ctx.run.nhanVat.canhGioi | 0;
